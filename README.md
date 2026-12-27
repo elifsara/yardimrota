@@ -168,3 +168,5 @@ Dal adları, commit ve PR kuralları için → [CONTRIBUTING.md](CONTRIBUTING.md
 ## Lisans
 
 [MIT](LICENSE)
+
+Kod MIT lisanslıdır. `backend/app/planlama/veri/sokak_agi.json.gz` sokak verisi © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcılarıdır ve [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) ile lisanslıdır; bu dosya MIT kapsamında değildir. Uygulamadaki harita karoları da OpenStreetMap'tendir, atıf haritanın köşesinde görünür.

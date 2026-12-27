@@ -66,6 +66,10 @@ com.yardimrota.app
 
 Form ve durak detayı ayrı sayfa değil, **alt sayfa** (`ModalBottomSheet`): ViewModel tek kalır, geri tuşu sayfayı kapatır. Sayı alanları "12,5" ve "12.5" kabul eder.
 
+**Sokak çizgisi:** Rota yanıtında `yol_cizgisi` varsa (plan sokak haritasıyla üretildiyse, bkz. docs/07) her bacak sokaklar üzerinden, yoksa düz çizilir. Haritanın köşesinde OpenStreetMap atfı görünür.
+
+<img src="../docs/ekran-goruntuleri/sofor-sokak-rotasi.jpg" width="240" alt="Sokak haritasıyla planlanmış rota">
+
 ## Ekranlar için veri (Meryem)
 
 Ekranlar veriyi ViewModel'lerden alır, API'ye veya Room'a doğrudan dokunmaz. Sunucu hazır olana kadar `SAHTE_API = true` (`app/build.gradle.kts`): veriler `SahteApiServisi` içinde (3 nokta, 2 araç).

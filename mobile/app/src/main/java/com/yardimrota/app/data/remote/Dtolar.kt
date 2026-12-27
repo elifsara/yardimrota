@@ -96,17 +96,26 @@ data class DurakDto(
      * Bir önceki duraktan (ilk durakta depodan) bu durağa giderken geçilen noktalar, uçlar hariç.
      * Eski planlarda alan yoktur ve Gson null bırakır: [gecisler] kullan.
      */
-    @SerializedName("gecilecek_noktalar") val gecilecekNoktalar: List<GecisNoktasiDto>? = null
+    @SerializedName("gecilecek_noktalar") val gecilecekNoktalar: List<GecisNoktasiDto>? = null,
+    /**
+     * Sokak haritasıyla planlanan rotada önceki duraktan bu durağa sokak çizgisi, iki uç dahil (docs/07).
+     * Kuş uçuşu planlarda yoktur (null).
+     */
+    @SerializedName("yol_cizgisi") val yolCizgisi: List<List<Double>>? = null
 ) {
     val gecisler: List<GecisNoktasiDto> get() = gecilecekNoktalar.orEmpty()
 }
 
 /**
  * Haritada çizilecek çizginin noktaları: başlangıç → (geçişler → durak) × n.
- * [baslangic] aracın deposunun konumu; Meryem Polyline'a sırayla verir.
+ * Durakta `yol_cizgisi` varsa o bacak sokaklar üzerinden çizilir; ilk noktası önceki uç olduğu için atlanır.
+ * [baslangic] aracın deposunun konumu.
  */
 fun RotaDto.cizgiNoktalari(baslangic: List<Double>): List<List<Double>> =
-    listOf(baslangic) + duraklar.sortedBy { it.sira }.flatMap { d -> d.gecisler.map { it.konum } + listOf(d.konum) }
+    listOf(baslangic) + duraklar.sortedBy { it.sira }.flatMap { d ->
+        val sokak = d.yolCizgisi
+        if (!sokak.isNullOrEmpty()) sokak.drop(1) else d.gecisler.map { it.konum } + listOf(d.konum)
+    }
 
 data class RotaDto(
     @SerializedName("plan_id") val planId: String,

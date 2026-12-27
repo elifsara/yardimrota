@@ -20,6 +20,7 @@ import com.yardimrota.app.data.remote.RotaDto
 import com.yardimrota.app.data.remote.cizgiNoktalari
 import com.yardimrota.app.ui.ortak.oncelikRengi
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
@@ -56,6 +57,8 @@ fun RotaHaritasi(
             controller.setCenter(depo?.geo() ?: GeoPoint(38.6748, 39.2225))
         }
     }
+    // OSM karo kullanım kuralı: "© OpenStreetMap contributors" haritada görünmeli.
+    val atif = remember { CopyrightOverlay(context) }
     // Aynı rota için haritayı her çizimde yeniden ortalamamak için son ortalanan rota tutulur.
     val ortalanan = remember { arrayOfNulls<Any>(1) }
     DisposableEffect(Unit) {
@@ -64,6 +67,7 @@ fun RotaHaritasi(
     }
     AndroidView(factory = { harita }, modifier = modifier.clipToBounds(), update = { m ->
         m.overlays.clear()
+        m.overlays += atif
         if (rota != null && depo != null) {
             val noktalar = rota.cizgiNoktalari(depo).map { it.geo() }
             m.overlays += Polyline(m).apply {
