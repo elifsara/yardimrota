@@ -41,6 +41,14 @@ class KayitDeposu(
         return id
     }
 
+    /** Sokak ağlı senaryo: haritada işaretlenen kapalı yer [enlem, boylam]. */
+    suspend fun yolKapanmasiKaydet(senaryoId: String, konum: List<Double>): String {
+        val id = yeniKimlik()
+        ekle(id, KayitTuru.YOL_KAPANMASI, YolKapanmasiIstegi(id, senaryoId, zaman = simdi(), konum = konum))
+        OlcumKaydi.olay(OlcumKaydi.YOL_KAPANMASI_KAYDEDILDI, "id=$id konum=${konum.joinToString(",")}")
+        return id
+    }
+
     suspend fun teslimatKaydet(planId: String, aracId: String, noktaId: String, teslimEdilen: Miktarlar): String {
         val id = yeniKimlik()
         ekle(id, KayitTuru.TESLIMAT, TeslimatIstegi(id, planId, aracId, noktaId, teslimEdilen, simdi()))

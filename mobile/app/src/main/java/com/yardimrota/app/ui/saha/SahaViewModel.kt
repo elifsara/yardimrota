@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.yardimrota.app.YardimRotaApp
+import com.yardimrota.app.data.remote.DepoDto
 import com.yardimrota.app.data.remote.IhtiyacNoktasiDto
 import com.yardimrota.app.data.remote.Miktarlar
 import com.yardimrota.app.data.repo.KayitDeposu
@@ -20,8 +21,10 @@ import kotlinx.coroutines.launch
 data class SahaDurumu(
     val yukleniyor: Boolean = true,
     val noktalar: List<IhtiyacNoktasiDto> = emptyList(),
-    /** Yol kapanması için seçilebilen yerler: (id, ad), önce depolar. */
-    val yerler: List<Pair<String, String>> = emptyList(),
+    /** Haritada gösterilir. */
+    val depolar: List<DepoDto> = emptyList(),
+    /** Kapalı yerler: sunucudaki (senaryo) + bu cihazdan bildirilip henüz senaryoya yansımamış olanlar. */
+    val kapaliYerler: List<List<Double>> = emptyList(),
     val yuklemeHatasi: String? = null,
     /** Dolu ise internet yok, noktalar bu zamanda (ms) alınmış önbellekten geliyor. Ekran uyarı gösterir. */
     val onbellekZamani: Long? = null,
@@ -59,7 +62,8 @@ class SahaViewModel(
                     it.copy(
                         yukleniyor = false,
                         noktalar = sonuc.veri.ihtiyacNoktalari,
-                        yerler = sonuc.veri.depolar.map { d -> d.id to d.ad } + sonuc.veri.ihtiyacNoktalari.map { n -> n.id to n.ad },
+                        depolar = sonuc.veri.depolar,
+                        kapaliYerler = (sonuc.veri.kapaliYerler + it.kapaliYerler).distinct(),
                         onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten }
                     )
                 }
@@ -87,11 +91,13 @@ class SahaViewModel(
         return null
     }
 
-    fun yolKapanmasiBildir(a: String, b: String): String? {
-        if (a == b) return "İki farklı nokta seçin"
+    /** Haritada dokunulan kapalı yer [enlem, boylam] (K9). Sunucu en yakın sokağı iki kavşak arasında kapatır. */
+    fun yolKapanmasiBildir(konum: List<Double>): String? {
+        if (konum.size != 2 || konum[0] !in -90.0..90.0 || konum[1] !in -180.0..180.0) return "Geçersiz konum"
         viewModelScope.launch {
-            kayitDeposu.yolKapanmasiKaydet(senaryoId, a, b)
-            _durum.update { it.copy(mesaj = "Kapalı yol bildirildi.") }
+            kayitDeposu.yolKapanmasiKaydet(senaryoId, konum)
+            _durum.update { it.copy(kapaliYerler = it.kapaliYerler + listOf(konum),
+                mesaj = "Kapalı yol bildirildi. İnternet gelince gönderilecek.") }
         }
         return null
     }

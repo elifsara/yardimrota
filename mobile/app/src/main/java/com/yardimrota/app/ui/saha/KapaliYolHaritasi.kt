@@ -1,0 +1,139 @@
+package com.yardimrota.app.ui.saha
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.yardimrota.app.R
+import com.yardimrota.app.data.remote.DepoDto
+import com.yardimrota.app.data.remote.IhtiyacNoktasiDto
+import com.yardimrota.app.ui.ortak.LACIVERT
+import com.yardimrota.app.ui.ortak.atifKatmani
+import com.yardimrota.app.ui.ortak.geo
+import com.yardimrota.app.ui.ortak.haritaKur
+import com.yardimrota.app.ui.ortak.kapaliYolIsareti
+import com.yardimrota.app.ui.ortak.numaraliIsaret
+import com.yardimrota.app.ui.ortak.oncelikRengi
+import org.osmdroid.events.MapEventsReceiver
+import org.osmdroid.util.BoundingBox
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.overlay.MapEventsOverlay
+import org.osmdroid.views.overlay.Marker
+
+/**
+ * Kapalı yolu haritadan bildirme (K9): saha görevlisi kapalı yolun üzerine dokunur, "Bildir" der.
+ * Sunucu dokunulan yere en yakın sokağı (100 m içinde) iki kavşak arasında kapatır.
+ * Noktalar, depolar ve önceden bildirilmiş kapalı yollar haritada görünür.
+ */
+@Composable
+fun KapaliYolHaritasi(
+    noktalar: List<IhtiyacNoktasiDto>,
+    depolar: List<DepoDto>,
+    kapaliYerler: List<List<Double>>,
+    kapat: () -> Unit,
+    bildir: (List<Double>) -> String?
+) {
+    var secili by rememberSaveable { mutableStateOf<List<Double>?>(null) }
+    var hata by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val kapaliAdi = stringResource(R.string.kapali_yol)
+    val seciliAdi = stringResource(R.string.saha_secilen_yer)
+    val harita = remember { haritaKur(context, depolar.firstOrNull()?.konum?.geo()) }
+    val atif = remember { atifKatmani(context) }
+    val dokunma = remember {
+        MapEventsOverlay(object : MapEventsReceiver {
+            override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
+                secili = listOf(p.latitude, p.longitude); hata = null; return true
+            }
+            override fun longPressHelper(p: GeoPoint) = false
+        })
+    }
+    val ortalandi = remember { booleanArrayOf(false) }
+    DisposableEffect(Unit) {
+        harita.onResume()
+        onDispose { harita.onPause(); harita.onDetach() }
+    }
+
+    Dialog(onDismissRequest = kapat, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).statusBarsPadding().navigationBarsPadding()) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.saha_kapali_yol), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                IconButton(onClick = kapat) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.iptal)) }
+            }
+            Text(stringResource(R.string.saha_yol_harita_aciklama), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+            AndroidView(factory = { harita }, modifier = Modifier.fillMaxWidth().weight(1f).clipToBounds(), update = { m ->
+                m.overlays.clear()
+                m.overlays += atif
+                m.overlays += dokunma  // en altta: işaretlere dokunma önce onlara gider
+                depolar.forEach { d ->
+                    m.overlays += Marker(m).apply {
+                        position = d.konum.geo(); title = d.ad
+                        icon = numaraliIsaret(m.context, "D", LACIVERT, boyutDp = 26)
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    }
+                }
+                noktalar.forEach { n ->
+                    m.overlays += Marker(m).apply {
+                        position = n.konum.geo(); title = n.ad
+                        icon = numaraliIsaret(m.context, n.id.trimStart('N', '0').ifEmpty { "0" }, oncelikRengi(n.oncelik).toArgb(), boyutDp = 24)
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    }
+                }
+                kapaliYerler.forEach { m.overlays += kapaliYolIsareti(m, it, kapaliAdi) }
+                secili?.let { m.overlays += kapaliYolIsareti(m, it, seciliAdi).apply { alpha = 0.75f } }
+                if (!ortalandi[0]) {
+                    val hepsi = (depolar.map { it.konum } + noktalar.map { it.konum }).map { it.geo() }
+                    if (hepsi.size > 1) {
+                        ortalandi[0] = true
+                        m.post { m.zoomToBoundingBox(BoundingBox.fromGeoPoints(hepsi).increaseByScale(1.15f), false) }
+                    }
+                }
+                m.invalidate()
+            })
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    secili?.let { stringResource(R.string.saha_secilen_konum, it[0], it[1]) } ?: stringResource(R.string.saha_yer_sec),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                hata?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = kapat) { Text(stringResource(R.string.iptal)) }
+                    Button(onClick = { secili?.let { hata = bildir(it) } }, enabled = secili != null) {
+                        Text(stringResource(R.string.saha_bildir))
+                    }
+                }
+            }
+        }
+    }
+}

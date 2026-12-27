@@ -44,8 +44,14 @@ data class SenaryoDto(
     val ad: String,
     val depolar: List<DepoDto> = emptyList(),
     @SerializedName("ihtiyac_noktalari") val ihtiyacNoktalari: List<IhtiyacNoktasiDto>,
-    val araclar: List<AracDto> = emptyList()
-)
+    val araclar: List<AracDto> = emptyList(),
+    /** "sokak": kapalı yol haritadan konumla bildirilir (K9). Eski sunucuda yok (null). */
+    @SerializedName("yol_agi") val yolAgi: String? = null,
+    /** Kapanan yerlerin [enlem, boylam] konumları (yalnızca sokak ağlı senaryoda). */
+    @SerializedName("kapali_sokaklar") val kapaliSokaklar: List<List<Double>>? = null
+) {
+    val kapaliYerler: List<List<Double>> get() = kapaliSokaklar.orEmpty()
+}
 
 data class AktifPlanDto(
     @SerializedName("plan_id") val planId: String,
@@ -63,12 +69,17 @@ data class IhtiyacIstegi(
     val zaman: String                 // ISO 8601
 )
 
+/**
+ * Sokak ağlı senaryoda [konum] (haritada dokunulan yer), kuş uçuşu senaryoda [a] ve [b] (docs/07).
+ * Gson null alanları göndermez, sunucu ikisinden yalnızca birini görür.
+ */
 data class YolKapanmasiIstegi(
     @SerializedName("cihaz_kayit_id") val cihazKayitId: String,
     @SerializedName("senaryo_id") val senaryoId: String,
-    val a: String,
-    val b: String,
-    val zaman: String
+    val a: String? = null,
+    val b: String? = null,
+    val zaman: String,
+    val konum: List<Double>? = null
 )
 
 data class TeslimatIstegi(

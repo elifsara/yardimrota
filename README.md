@@ -32,15 +32,15 @@ Afetten sonra depolardaki yardım malzemeleri (su, gıda, battaniye, ilaç) topl
 
 ## Ekran görüntüleri
 
-Ekranların ilk sürümü: emülatör (Android 16), **S1 senaryosu** (3 depo, 20 nokta, 5 araç) ve gerçek sunucu. Görsel tasarım üzerinde çalışılıyor ([#12](https://github.com/elifsara/yardimrota/issues/12)). Haritadaki çizgiler durakları düz bağlar, çünkü planlar şimdilik kuş uçuşu × 1,3 mesafeyle yapılıyor; sokak üzerinden rota motorda hazır ([#54](https://github.com/elifsara/yardimrota/pull/54)).
+Ekranların ilk sürümü: emülatör (Android 16), **S1 senaryosu** (3 depo, 20 nokta, 5 araç) ve gerçek sunucu. Görsel tasarım üzerinde çalışılıyor ([#12](https://github.com/elifsara/yardimrota/issues/12)). Rotalar gerçek sokak ağıyla planlanır ve haritada sokakları izler; kapalı yol haritaya dokunarak bildirilir (karar K9).
 
-**Saha görevlisi:** ihtiyaç noktalarını görür, güncel ihtiyacı girer, kapalı yolu bildirir. Kayıt önce telefona yazılır, internet gelince gönderilir.
+**Saha görevlisi:** ihtiyaç noktalarını görür, güncel ihtiyacı girer, kapalı yolu haritada işaretleyip bildirir. Kayıt önce telefona yazılır, internet gelince gönderilir.
 
 <table>
   <tr>
     <td align="center"><img src="docs/ekran-goruntuleri/saha-noktalar.jpg" width="220" alt="İhtiyaç noktaları listesi"><br><sub>Öncelikli ihtiyaç noktaları</sub></td>
     <td align="center"><img src="docs/ekran-goruntuleri/saha-ihtiyac-formu.jpg" width="220" alt="İhtiyaç formu"><br><sub>İhtiyaç formu (doğrulamalı)</sub></td>
-    <td align="center"><img src="docs/ekran-goruntuleri/saha-kapali-yol.jpg" width="220" alt="Kapalı yol bildirimi"><br><sub>Kapalı yol bildirimi</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/saha-kapali-yol.jpg" width="220" alt="Kapalı yol bildirimi"><br><sub>Kapalı yol: haritada yola dokun</sub></td>
   </tr>
 </table>
 
@@ -48,13 +48,13 @@ Ekranların ilk sürümü: emülatör (Android 16), **S1 senaryosu** (3 depo, 20
 
 <table>
   <tr>
-    <td align="center"><img src="docs/ekran-goruntuleri/sofor-rota.jpg" width="220" alt="Rota haritası"><br><sub>Rota: depo → numaralı duraklar</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/sofor-rota.jpg" width="220" alt="Rota haritası"><br><sub>Rota sokaklardan: depo → numaralı duraklar</sub></td>
     <td align="center"><img src="docs/ekran-goruntuleri/sofor-durak-detayi.jpg" width="220" alt="Durak detayı"><br><sub>Durak detayı ve teslim onayı</sub></td>
     <td align="center"><img src="docs/ekran-goruntuleri/sofor-teslim-edildi.jpg" width="220" alt="Teslim edilen durak"><br><sub>Teslim edilen durak gri</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/ekran-goruntuleri/sofor-rota-guncellendi.jpg" width="220" alt="Rota güncellendi"><br><sub>N01–N04 yolu kapandı: rota depo üzerinden, sürüm 2</sub></td>
-    <td align="center"><img src="docs/ekran-goruntuleri/sofor-cevrimdisi.jpg" width="220" alt="Çevrimdışı rota"><br><sub>Sunucu kapalı: son rota telefondan</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/sofor-rota-guncellendi.jpg" width="220" alt="Rota güncellendi"><br><sub>Sokak kapandı (✕): yeni rota birkaç saniyede geldi</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/sofor-cevrimdisi.jpg" width="220" alt="Çevrimdışı rota"><br><sub>Sunucu kapalı: son rota telefondan, teslim kalıcı</sub></td>
     <td></td>
   </tr>
 </table>
@@ -71,8 +71,8 @@ flowchart LR
   F -- "teslim onayı" --> A
 ```
 
-1. Saha görevlisi ihtiyacı ya da kapalı yolu girer. Kayıt telefonda bir kuyruğa yazılır ve bağlantı olunca gönderilir. Aynı kayıt iki kez gelirse sunucu bir kez sayar.
-2. Motor önce malzemeyi dağıtır (kritik noktalar önce), sonra araç rotalarını kurar. Kapalı yolun etrafından dolaşır.
+1. Saha görevlisi ihtiyacı girer ya da kapalı yolu haritada işaretler. Kayıt telefonda bir kuyruğa yazılır ve bağlantı olunca gönderilir. Aynı kayıt iki kez gelirse sunucu bir kez sayar.
+2. Motor önce malzemeyi dağıtır (kritik noktalar önce), sonra araç rotalarını gerçek sokak ağında kurar (OpenStreetMap). Kapalı sokağın etrafından dolaşır.
 3. Yol kapanınca yalnızca etkilenen araçların rotası yeniden hesaplanır ve plan sürümü artar.
 4. Şoför uygulaması sürümü 5 saniyede bir sorar. Değişmişse yeni rotayı indirir. Son rota telefonda saklanır.
 

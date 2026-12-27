@@ -13,7 +13,7 @@
 
     <!-- Ortak -->
     <string name="geri">Geri</string>
-    <string name="guncel">Güncel</string>
+    <string name="guncel">Bekleyen kayıt yok</string>
     <string name="kayit_bekliyor">%1$d kayıt gönderilmeyi bekliyor</string>
     <string name="yukleniyor">Yükleniyor…</string>
     <string name="tekrar_dene">Tekrar dene</string>
@@ -39,10 +39,12 @@
     <string name="saha_ihtiyac_baslik">İhtiyaç bildir: %1$s</string>
     <string name="saha_ihtiyac_aciklama">Noktadaki güncel ihtiyacı girin. İnternet yoksa telefonda saklanır, bağlantı gelince gönderilir.</string>
     <string name="kaydet">Kaydet</string>
-    <string name="saha_yol_aciklama">Arasındaki yol kapalı olan iki yeri seçin. Plan yeniden hesaplanır, şoförler yeni rotayı görür.</string>
-    <string name="saha_yol_a">Birinci yer</string>
-    <string name="saha_yol_b">İkinci yer</string>
     <string name="saha_bildir">Bildir</string>
+    <string name="saha_yol_harita_aciklama">Kapalı yolun üzerine dokunun. En yakın sokak iki kavşak arasında kapatılır, şoförler yeni rotayı görür.</string>
+    <string name="saha_yer_sec">Haritada kapalı yolun üzerine dokunun.</string>
+    <string name="saha_secilen_konum">Seçilen yer: %1$.5f, %2$.5f</string>
+    <string name="saha_secilen_yer">Bildirilecek yer</string>
+    <string name="kapali_yol">Kapalı yol</string>
     <string name="saha_reddedilen">Sunucu %1$d kaydı kabul etmedi</string>
 
     <!-- Şoför -->

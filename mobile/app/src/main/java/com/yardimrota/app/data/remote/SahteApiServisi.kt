@@ -17,6 +17,7 @@ class SahteApiServisi(private val gecikmeMs: Long = 400) : ApiServisi {
     private val senaryo = SenaryoDto(
         id = "ornek",
         ad = "Biçim örneği (sahte veri)",
+        yolAgi = "sokak",
         depolar = listOf(DepoDto("D1", "Merkez depo", listOf(38.6748, 39.2225))),
         ihtiyacNoktalari = listOf(
             IhtiyacNoktasiDto("N01", "Toplanma alanı 1", listOf(38.6810, 39.2260), 120, "kritik",
