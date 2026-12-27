@@ -5,7 +5,9 @@ Yeni toplantı en üste eklenir. Kararlar ayrıca [Karar kaydı](#karar-kaydı) 
 
 ---
 
-## H1 · Açılış toplantısı · 4 Ocak 2027 (Pazartesi), 50 dk
+## H1 · Açılış toplantısı · 4 Ocak 2027 · **yapılmadı (K8)**
+
+> Ekip planın önünde olduğu için toplantı yapılmadı. Gündemdeki konular aşağıdaki issue'larda yazılı karara bağlanır: roller ve H1 görevleri #10, sözleşmenin dondurulması #6 (önce #56), ekranların devri #12, telefon testi günü #3, sokak rotalaması #54. Gündem başvuru için duruyor.
 
 **Katılımcılar:** Elif, Rua, Rümeysa, Kübra, Meryem, Nazar
 
@@ -92,3 +94,4 @@ Yeni toplantı en üste eklenir. Kararlar ayrıca [Karar kaydı](#karar-kaydı) 
 | K5 | 27.12.2026 | Rota yanıtına `gecilecek_noktalar` eklenecek | Harita kapalı yolun üstünden çizgi çizmesin (#28) | Elif |
 | K7 | 27.12.2026 | T3 ve T4 telefon testleri **Elif'in ve Meryem'in telefonlarıyla** yapılır (biri saha, biri şoför). İki telefon da Android 8.0 veya üstü olmalı. **iOS gerekmez.** | Uygulama yalnızca Android (proje kartında iOS kapsam dışı). Biri iPhone ise ikinci Android telefon ekipten bulunur; o da yoksa saha tarafı emülatörle yapılır ve raporda belirtilir. | Elif |
 | K6 | 27.12.2026 | **T2 ölçütü değişti.** Eski: bütün noktaların ortalama teslim süresi basit plana göre ≥ %20 kısa. Yeni: **kritik noktaların** ortalama teslim süresi ≥ %20 kısa, S1 ve S3'te ölçülür. Bütün noktaların ortalaması ikincil gösterge olarak raporlanmaya devam eder. S2'de iki plan farklı sayıda kritik noktaya ulaştığı için süre karşılaştırılmaz, kritik talep T1 ile ölçülür. | Eşikler başta tahmindi, ilk testlerden sonra güncelleneceği yazılmıştı. Motor baştan kritik noktaları öne alacak şekilde tasarlandı (öncelik ağırlıklı amaç), yani asıl iddiası bu. **Karar sonuçlar görüldükten sonra alındı:** ilk ölçümde (20 nokta, 4 örnek) bütün noktalardaki kazanç %2–11, kritik noktalarda %0–55 (ort. ~%39); 50–150 noktada (12 örnek) kritik noktalarda %33–54, bütün noktalarda 8 örnekte basit plandan biraz uzun (#38). Eski ölçütün sonucu raporda gizlenmez. | Elif (öneri: Rümeysa) |
+| K8 | 27.12.2026 | 4 Ocak açılış toplantısı yapılmaz; kararlar ilgili issue veya PR'da yazılı alınır ve bu tabloya işlenir. Haftalık toplantı gerektiğinde yapılır, perşembe yazılı durum devam eder. | Ekip planın önünde, gündemin çoğu GitHub'da zaten konuşuldu | Elif |
