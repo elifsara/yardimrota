@@ -56,6 +56,8 @@
 
 `gecilecek_noktalar`: Araç kapalı yolun etrafından dolaşıyorsa, bir önceki duraktan (ilk durakta depodan) bu durağa giderken geçtiği nokta ve depolar, sırasıyla. Bacağın iki ucu listeye girmez. Dolaşma yoksa boş liste `[]` döner, alan her durakta bulunur. Araç bu noktalarda durmaz, harita çizgisi bunların üzerinden çizilir.
 
+`yol_cizgisi` (isteğe bağlı): Plan gerçek sokak haritasıyla üretildiyse (#54), bir önceki duraktan (ilk durakta depodan) bu durağa sokaklar üzerinden çizilecek `[enlem, boylam]` listesi, **iki uç dahil**. Kuş uçuşu planlarda alan yoktur. Mobil alan varsa ve boş değilse onu çizer, yoksa depo → `gecilecek_noktalar` → durak düz çizgisini çizer. Aracın bütün rotası için yaklaşık 7–18 KB (gzip ile 2–4 KB); rota yalnızca `surum` değişince çekildiği için 5 sn'lik sorguyu büyütmez.
+
 `POST /teslimatlar`
 ```json
 {
