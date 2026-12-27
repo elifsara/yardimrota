@@ -48,7 +48,7 @@ flowchart LR
 
 ## Model ayrıntıları
 
-**Mesafe ve süre:** Haversine mesafesi × 1,3 yol katsayısı (varsayım). Süre = mesafe / araç hızı + durak başına 10 dk boşaltma. Kapalı yol çifti matriste çok büyük bir değer alır.
+**Mesafe ve süre:** Senaryoda `yol_agi: "sokak"` ise (S1–S3, karar K9) mesafe gerçek sokak ağında en kısa yoldur (Dijkstra, OpenStreetMap verisi `planlama/veri/sokak_agi.json.gz`, tek yönlere uyulur). Kapalı sokak konumla verilir, en yakın sokak iki kavşak arasında iki yönde kapanır. `kus_ucusu` senaryoda (testler, ilk ölçüm) Haversine × 1,3 yol katsayısı kullanılır, kapalı yol çifti matriste çok büyük bir değer alır. Süre = mesafe / araç hızı + durak başına 10 dk boşaltma.
 
 **Öncelik ağırlıkları (varsayım):** kritik = 3, yüksek = 2, normal = 1. Stok yetmezse önce bütün kritik noktalar talebin %100'üne kadar, sonra yüksek ve normal noktalar orantılı doldurulur.
 
