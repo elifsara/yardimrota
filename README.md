@@ -32,7 +32,7 @@ Afetten sonra depolardaki yardım malzemeleri (su, gıda, battaniye, ilaç) topl
 
 ## Ekran görüntüleri
 
-Ekranların ilk sürümü, emülatörde örnek veriyle (Android 16). Görsel tasarım üzerinde çalışılıyor ([#12](https://github.com/elifsara/yardimrota/issues/12)).
+Ekranların ilk sürümü: emülatör (Android 16), **S1 senaryosu** (3 depo, 20 nokta, 5 araç) ve gerçek sunucu. Görsel tasarım üzerinde çalışılıyor ([#12](https://github.com/elifsara/yardimrota/issues/12)). Haritadaki çizgiler durakları düz bağlar, çünkü planlar şimdilik kuş uçuşu × 1,3 mesafeyle yapılıyor; sokak üzerinden rota motorda hazır ([#54](https://github.com/elifsara/yardimrota/pull/54)).
 
 **Saha görevlisi:** ihtiyaç noktalarını görür, güncel ihtiyacı girer, kapalı yolu bildirir. Kayıt önce telefona yazılır, internet gelince gönderilir.
 
@@ -53,8 +53,8 @@ Ekranların ilk sürümü, emülatörde örnek veriyle (Android 16). Görsel tas
     <td align="center"><img src="docs/ekran-goruntuleri/sofor-teslim-edildi.jpg" width="220" alt="Teslim edilen durak"><br><sub>Teslim edilen durak gri</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/ekran-goruntuleri/sofor-rota-guncellendi.jpg" width="220" alt="Rota güncellendi"><br><sub>Yol kapandı, rota güncellendi (gerçek sunucu)</sub></td>
-    <td align="center"><img src="docs/ekran-goruntuleri/sofor-cevrimdisi.jpg" width="220" alt="Çevrimdışı rota"><br><sub>Sunucu yok: son rota telefondan</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/sofor-rota-guncellendi.jpg" width="220" alt="Rota güncellendi"><br><sub>N01–N04 yolu kapandı: rota depo üzerinden, sürüm 2</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/sofor-cevrimdisi.jpg" width="220" alt="Çevrimdışı rota"><br><sub>Sunucu kapalı: son rota telefondan</sub></td>
     <td></td>
   </tr>
 </table>
@@ -168,3 +168,5 @@ Dal adları, commit ve PR kuralları için → [CONTRIBUTING.md](CONTRIBUTING.md
 ## Lisans
 
 [MIT](LICENSE)
+
+Kod MIT lisanslıdır. `backend/app/planlama/veri/sokak_agi.json.gz` sokak verisi © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcılarıdır ve [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) ile lisanslıdır; bu dosya MIT kapsamında değildir. Uygulamadaki harita karoları da OpenStreetMap'tendir, atıf haritanın köşesinde görünür.
