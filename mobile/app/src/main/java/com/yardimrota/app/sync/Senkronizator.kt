@@ -45,13 +45,17 @@ class Senkronizator(
             when (yanit.code()) {
                 in 200..299 -> {
                     dao.sil(kayit.cihazKayitId); gonderilen++
-                    if (kayit.tur == KayitTuru.YOL_KAPANMASI) {
-                        OlcumKaydi.olay(OlcumKaydi.YOL_KAPANMASI_ILETILDI, "id=${kayit.cihazKayitId} http=${yanit.code()}")
+                    val olay = when (kayit.tur) {
+                        KayitTuru.YOL_KAPANMASI -> OlcumKaydi.YOL_KAPANMASI_ILETILDI
+                        KayitTuru.IHTIYAC -> OlcumKaydi.IHTIYAC_ILETILDI
+                        KayitTuru.TESLIMAT -> null
                     }
+                    olay?.let { OlcumKaydi.olay(it, "id=${kayit.cihazKayitId} http=${yanit.code()}") }
                 }
                 in 400..499 -> {
                     val mesaj = HataCevirici.kullaniciMesaji(yanit.code(), yanit.errorBody()?.string())
                     dao.hataliIsaretle(kayit.cihazKayitId, mesaj)
+                    OlcumKaydi.olay(OlcumKaydi.KAYIT_REDDEDILDI, "id=${kayit.cihazKayitId} tur=${kayit.tur} http=${yanit.code()}")
                     hatali++
                 }
                 else -> { dao.denemeArttir(kayit.cihazKayitId); bekleyen++ }

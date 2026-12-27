@@ -30,6 +30,7 @@ class KayitDeposu(
     suspend fun ihtiyacKaydet(senaryoId: String, noktaId: String, kisi: Int, oncelik: String, talep: Miktarlar): String {
         val id = yeniKimlik()
         ekle(id, KayitTuru.IHTIYAC, IhtiyacIstegi(id, senaryoId, noktaId, kisi, oncelik, talep, simdi()))
+        OlcumKaydi.olay(OlcumKaydi.IHTIYAC_KAYDEDILDI, "id=$id nokta=$noktaId")
         return id
     }
 

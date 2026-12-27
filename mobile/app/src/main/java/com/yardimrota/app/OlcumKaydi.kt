@@ -3,7 +3,7 @@ package com.yardimrota.app
 import android.util.Log
 
 /**
- * T3 ölçümü için zaman damgalı olaylar (docs/06, T3). İki telefondan `mobile/araclar/t3-olc.sh` toplar.
+ * T3 ve T4 ölçümleri için zaman damgalı olaylar (docs/06). `mobile/araclar/t3_olc.py` ve `t4_say.py` toplar.
  * Satır biçimi: `<olay> t=<epoch ms> <ayrıntı>`, etiket [ETIKET].
  */
 object OlcumKaydi {
@@ -16,6 +16,10 @@ object OlcumKaydi {
     const val YOL_KAPANMASI_KAYDEDILDI = "yol_kapanmasi_kaydedildi"
     const val YOL_KAPANMASI_ILETILDI = "yol_kapanmasi_iletildi"
     const val YENI_ROTA_EKRANDA = "yeni_rota_ekranda"
+    const val IHTIYAC_KAYDEDILDI = "ihtiyac_kaydedildi"
+    const val IHTIYAC_ILETILDI = "ihtiyac_iletildi"
+    /** Sunucu 4xx ile reddetti; kayıt tekrar gönderilmez. Ayrıntı: id, tur, http. */
+    const val KAYIT_REDDEDILDI = "kayit_reddedildi"
 
     fun olay(ad: String, ayrinti: String = "") = yazici("$ad t=${saat()} $ayrinti".trimEnd())
 }

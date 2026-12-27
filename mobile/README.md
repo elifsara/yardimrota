@@ -160,3 +160,26 @@ Uygulama yol kapanması kaydında, kaydın sunucuya ulaşmasında ve yeni rotan�
 ```
 
 Rota değişmeyen bir kapanmada sürüm artmaz, o deneme "yeni rota gelmedi" görünür ve sayılmaz.
+
+## T4 ölçümü (çevrimdışı kayıt)
+
+Uygulama her ihtiyaç kaydında ve kaydın sunucuya ulaşmasında `YardimRotaT3` etiketiyle bir satır yazar (`ihtiyac_kaydedildi`, `ihtiyac_iletildi`, reddedilirse `kayit_reddedildi`). `araclar/t4_say.py` telefondaki kayıt kimliklerini sunucunun veritabanıyla (`backend/yardimrota.db`) eşleştirir. Sunucu aynı bilgisayarda çalışmalıdır.
+
+1. Saha telefonu USB ile bağlanır, uygulama sunucuya bağlı açılır ve noktalar görünür.
+2. `python araclar/t4_say.py SAHA_SERI --temizle`
+3. Uçak modu açılır, 20 ihtiyaç kaydı girilir ("20 kayıt gönderilmeyi bekliyor" görünür). Uçak modu kapatılır, "Güncel" yazısı beklenir.
+4. `python araclar/t4_say.py SAHA_SERI` telefonda oluşan, sunucuya ulaşan ve eksik kayıtları sayar. Veritabanı başka yerdeyse `--db YOL`.
+
+Örnek çıktı (emülatör ve yerel sunucu, S1, 20 kayıt; bağlantı gelince 6 sn içinde hepsi iletildi):
+
+```text
+Telefonda oluşan ihtiyaç kaydı : 20 (20 benzersiz kimlik, beklenen 20)
+Sunucuda bulunan             : 20
+Eksik                        : 0
+Tekrar (sunucuda)            : 0 (cihaz_kayit_id birincil anahtar)
+Aynı kimliğin yineli iletimi : 0 (sunucu ikinci kez işlemedi)
+
+T4: geçti · ölçüt 20 benzersiz kayıt, 0 eksik, 0 tekrar
+```
+
+Eksik bir kayıt varsa kimliği ve nedeni (hiç iletilmedi, sunucu reddetti, iletildi ama sunucuda yok) ayrıca yazılır.

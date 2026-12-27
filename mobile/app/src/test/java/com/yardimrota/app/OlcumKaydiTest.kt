@@ -3,6 +3,8 @@ package com.yardimrota.app
 import androidx.lifecycle.viewModelScope
 import com.yardimrota.app.data.SahteOnbellekDao
 import com.yardimrota.app.data.remote.ApiServisi
+import com.yardimrota.app.data.remote.IhtiyacIstegi
+import com.yardimrota.app.data.remote.Miktarlar
 import com.yardimrota.app.data.remote.SahteApiServisi
 import com.yardimrota.app.data.repo.KayitDeposu
 import com.yardimrota.app.data.repo.OnbellekliVeri
@@ -19,8 +21,10 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.Response
 
-/** T3 ölçüm olayları doğru anda ve bir kez yazılıyor mu? (araclar/t3_olc.py bunlara güvenir) */
+/** T3 ve T4 ölçüm olayları doğru anda ve bir kez yazılıyor mu? (araclar/t3_olc.py ve t4_say.py bunlara güvenir) */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OlcumKaydiTest {
 
@@ -70,5 +74,26 @@ class OlcumKaydiTest {
         assertEquals(listOf("yeni_rota_ekranda"), olaylar())
         assertEquals("yeni_rota_ekranda t=5000 plan=p-sahte surum=2 arac=A1", satirlar.single())
         vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun ihtiyac_kaydedilince_ve_iletilince_yazilir() = runTest(dispatcher) {
+        depo.ihtiyacKaydet("ornek", "N01", 40, "kritik", Miktarlar(suL = 100.0))
+        assertEquals("ihtiyac_kaydedildi t=5000 id=k1 nokta=N01", satirlar.single())
+        Senkronizator(dao, SahteApiServisi(gecikmeMs = 0)).calistir()
+        assertEquals("ihtiyac_iletildi t=5000 id=k1 http=201", satirlar[1])
+    }
+
+    @Test
+    fun reddedilen_kayit_yazilir() = runTest(dispatcher) {
+        depo.ihtiyacKaydet("ornek", "N99", 40, "kritik", Miktarlar(suL = 100.0))
+        val api = SahteApiServisi(gecikmeMs = 0)
+        val reddeden = object : ApiServisi by api {
+            override suspend fun ihtiyacGonder(istek: IhtiyacIstegi): Response<Unit> =
+                Response.error(404, """{"hata":"nokta_bulunamadi","mesaj":"N99 senaryoda yok"}""".toResponseBody())
+        }
+        Senkronizator(dao, reddeden).calistir()
+        assertEquals(listOf("ihtiyac_kaydedildi", "kayit_reddedildi"), olaylar())
+        assertEquals("kayit_reddedildi t=5000 id=k1 tur=IHTIYAC http=404", satirlar[1])
     }
 }
