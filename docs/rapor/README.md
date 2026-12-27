@@ -24,6 +24,7 @@ YardımRota, saha ekiplerinin bildirdiği ihtiyaçları depo stokları ve araç 
 | 6. Arayüz ve harita | Meryem | [Ekran görüntüleri](../ekran-goruntuleri/) taslağa eklendi. Arayüz açıklamalarının incelemesi bekleniyor. |
 | 7. [Testler ve bulgular](test.md) | Rua | T1 ve T2 sonuçları, T3 ve T4 ölçüm planı |
 | 8. Sonuç ve sınırlılıklar | Rua | Telefon ölçümlerinden sonra güncellenecek |
+| Video | Meryem | [Senaryo](video-senaryosu.md) hazır, çekim bekleniyor |
 
 ## Sonuç ve sınırlılıklar
 
