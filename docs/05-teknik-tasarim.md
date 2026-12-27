@@ -8,13 +8,13 @@
 | **B. Mobil uygulama + sunucuda optimizasyon** | Sahadan gelen ihtiyaç ve yol bilgisiyle sunucu dağıtım ve rotayı optimize eder | İki ölçüt doğrudan ölçülebilir, plan sahaya göre güncellenir | Daha çok geliştirme işi | ✅ **Seçildi** |
 | **C. Tamamen çevrimdışı ağ (mesh) / SMS** | Telefonlar birbirine veya SMS ile veri aktarır, plan cihazda hesaplanır | Bağlantı yokken dayanıklı | Donanıma bağımlı, 8 haftada zor | Elendi (B'de çevrimdışı kayıt ile kısmen karşılanıyor) |
 
-**Zorunlu kısıtlar:** Ücretsiz araçlar, 3 kişi, 8 hafta, gerçek saha verisi yok. B bu kısıtların hepsini karşılıyor.
+**Zorunlu kısıtlar:** Ücretsiz araçlar, 5 kişi, 8 hafta, gerçek saha verisi yok. B bu kısıtların hepsini karşılıyor.
 
 ## Blok şema
 
 ```mermaid
 flowchart LR
-  subgraph Mobil[Android uygulaması - Elif]
+  subgraph Mobil[Android uygulaması - Elif + Meryem]
     S[Saha ekranı<br>ihtiyaç, yol kapanması]
     D[Şoför ekranı<br>rota, teslim onayı]
     R[(Room<br>yerel kayıt)]
@@ -23,7 +23,7 @@ flowchart LR
     D --> R
     R --> W
   end
-  subgraph Sunucu[Sunucu - Rümeysa]
+  subgraph Sunucu[Sunucu - Kübra API, Rümeysa algoritma]
     API[FastAPI]
     DB[(SQLite)]
     M1[Aşama 1<br>dağıtım]

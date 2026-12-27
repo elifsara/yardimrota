@@ -6,4 +6,4 @@ Closes #  · İP-
 ## Nasıl test edildi?
 - [ ] `cd backend && pytest`
 - [ ] Mobil: emülatörde / telefonda denendi
-- [ ] API sözleşmesi değiştiyse Rümeysa ve Elif onayladı
+- [ ] API sözleşmesi değiştiyse Kübra ve Elif onayladı

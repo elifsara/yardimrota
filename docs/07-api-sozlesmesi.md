@@ -1,6 +1,6 @@
 # 07 · API sözleşmesi
 
-**Durum: TASLAK.** 24 Ocak 2027'de Rümeysa ve Elif tarafından dondurulur. Sonraki değişiklikler PR ile ve iki tarafın onayıyla yapılır.
+**Durum: TASLAK.** 24 Ocak 2027'de Kübra (sunucu) ve Elif (mobil) tarafından, Rümeysa'nın plan çıktısı onayıyla dondurulur. Sonraki değişiklikler PR ile ve iki tarafın onayıyla yapılır.
 
 - Biçim: JSON, UTF-8. Zamanlar ISO 8601 (`2027-02-01T10:15:00+03:00`).
 - Miktarlar: `su_l` (litre), `gida_koli`, `battaniye`, `ilac_kiti` (adet).

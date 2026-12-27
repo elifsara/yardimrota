@@ -10,4 +10,4 @@ description: YardımRota'da docs/07-api-sozlesmesi.md ile backend (FastAPI) ve m
 3. `mobile/` içinde Retrofit arayüzünü (`@GET`, `@POST`) ve DTO sınıflarını (`@Serializable`) bul.
 4. Üçlü karşılaştırma tablosu çıkar: uç / sözleşme / backend / mobil / durum (uyumlu, eksik, alan adı farklı, tür farklı).
 5. Özellikle kontrol et: `cihaz_kayit_id` her mobil POST'ta var mı ve backend tekrar gelen kaydı tek kez işliyor mu.
-6. Sözleşme donmuşsa (24 Ocak 2027 sonrası) kodu sözleşmeye uydurmayı öner; sözleşmeyi değiştirmek gerekiyorsa bunu Rümeysa ve Elif'in onayına bırakılacak ayrı bir PR olarak öner.
+6. Sözleşme donmuşsa (24 Ocak 2027 sonrası) kodu sözleşmeye uydurmayı öner; sözleşmeyi değiştirmek gerekiyorsa bunu Kübra ve Elif'in onayına bırakılacak ayrı bir PR olarak öner.

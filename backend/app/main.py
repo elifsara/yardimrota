@@ -1,6 +1,7 @@
 """YardımRota API iskeleti. Sözleşme: docs/07-api-sozlesmesi.md
 
-Sorumlu: Rümeysa. TODO işaretli uçlar İP-3 kapsamında doldurulacak.
+Sorumlu: Kübra (API, veritabanı). Planlama fonksiyonları app/planlama/ altında, sorumlu Rümeysa.
+TODO işaretli uçlar İP-3 kapsamında doldurulacak.
 """
 from fastapi import FastAPI, HTTPException
 

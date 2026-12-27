@@ -26,9 +26,11 @@ Afetten sonra depolardaki yardım malzemeleri (su, gıda, battaniye, ilaç) topl
 
 | Kişi | GitHub | Rol |
 |---|---|---|
-| **Rua Melhem** | [@RUAMELHEM](https://github.com/RUAMELHEM) | Takım lideri: gereksinimler, senaryo verisi, karşılaştırma planı (baseline), test, rapor, video |
-| **Rümeysa Akbulut** | [@RumeysaAkbulut](https://github.com/RumeysaAkbulut) | Algoritma ve sunucu: dağıtım ve rota modeli, API, veritabanı |
-| **Elif Sara Han** | [@elifsara](https://github.com/elifsara) | Mobil uygulama: saha ve şoför ekranları, harita, çevrimdışı çalışma |
+| **Elif Sara Han** | [@elifsara](https://github.com/elifsara) | **Takım lideri** + mobil veri katmanı: API bağlantısı, yerel kayıt, senkronizasyon |
+| **Rua Melhem** | [@RUAMELHEM](https://github.com/RUAMELHEM) | Veri, test, rapor: senaryolar, karşılaştırma planı (baseline), testler, rapor editörlüğü |
+| **Rümeysa Akbulut** | [@RumeysaAkbulut](https://github.com/RumeysaAkbulut) | Planlama algoritması: dağıtım, rota (OR-Tools), metrikler, yeniden planlama |
+| **Kübra Tüten** | [@KubraTuten](https://github.com/KubraTuten) | Sunucu API ve veritabanı: FastAPI uçları, SQLite, tekil kayıt, CI |
+| **Meryem** | [@Meryemtekeli](https://github.com/Meryemtekeli) | Mobil ekranlar ve arayüz tasarımı: saha ve şoför ekranları, harita, video |
 
 Kimin hangi hafta ne yapacağı → **[docs/02-roller-ve-gorevler.md](docs/02-roller-ve-gorevler.md)**
 
@@ -49,10 +51,10 @@ Kimin hangi hafta ne yapacağı → **[docs/02-roller-ve-gorevler.md](docs/02-ro
 
 ```
 yardimrota/
-├── backend/            # Rümeysa: planlama motoru + FastAPI
+├── backend/            # Kübra: FastAPI + veritabanı · Rümeysa: app/planlama/
 │   ├── app/
 │   └── tests/
-├── mobile/             # Elif: Android uygulaması (Kotlin + Compose)
+├── mobile/             # Android (Kotlin + Compose) · Elif: veri/senkron · Meryem: ekranlar
 ├── data/senaryolar/    # Rua: temsili senaryo JSON dosyaları
 ├── docs/               # Plan, tasarım, test, rapor
 ├── .claude/skills/     # Claude Code ile çalışırken kullanılabilecek proje becerileri

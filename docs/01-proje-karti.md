@@ -36,4 +36,4 @@ Afetten sonra bir ilçedeki **saha koordinatörleri**, sınırlı araç ve stokl
 | 3 | Dahil | İnternet yokken kayıt tutma ve sonradan senkronizasyon |
 | 4 | Dahil | 3 temsili senaryo, test tablosu, rapor, video |
 | 5 | Kapsam dışı | Gerçek saha kullanımı, gerçek araç takibi, kullanıcı yetkilendirmesinin tam güvenlik denetimi |
-| 6 | Kısıt ve varsayım | Ücretsiz araçlar (OpenStreetMap, OR-Tools); 3 kişi, 8 hafta; mesafeler kuş uçuşu × yol katsayısı ile hesaplanır |
+| 6 | Kısıt ve varsayım | Ücretsiz araçlar (OpenStreetMap, OR-Tools); 5 kişi, 8 hafta; mesafeler kuş uçuşu × yol katsayısı ile hesaplanır |

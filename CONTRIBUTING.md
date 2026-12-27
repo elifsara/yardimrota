@@ -13,12 +13,12 @@
 
 ## PR
 - PR açıklamasında ilgili issue (`Closes #12`) ve iş paketi (`İP-3`) yazılır.
-- En az bir kişi onaylar. Klasör sahibi son onayı verir: `backend/` Rümeysa, `mobile/` Elif, `docs/` ve `data/` Rua.
-- `docs/07-api-sozlesmesi.md` değişikliğini **hem Rümeysa hem Elif** onaylar.
+- En az bir kişi onaylar. Klasör sahibi son onayı verir: `backend/app/planlama/` Rümeysa, `backend/` (geri kalanı) Kübra, `mobile/.../ui/` Meryem, `mobile/` (geri kalanı) Elif, `data/` ve `docs/06` Rua, diğer `docs/` Elif.
+- `docs/07-api-sozlesmesi.md` değişikliğini **hem Kübra hem Elif** onaylar (algoritma çıktısını etkiliyorsa Rümeysa da).
 
 ## Issue
 - Her iş bir issue. Sorumlu atanır, `İP-x` etiketi ve alan etiketi (`backend`, `mobile`, `veri`, `test`, `rapor`) konur.
 - Bir issue en fazla 2–3 günlük iş olmalı; büyükse bölünür.
 
 ## Toplantı
-Pazartesi 20 dk: geçen hafta ne bitti · bu hafta ne yapılacak · ne engelliyor. Notlar issue yorumu ya da `docs/toplanti-notlari.md` olarak tutulur.
+Pazartesi 20 dk, yöneten Elif: geçen hafta ne bitti · bu hafta ne yapılacak · ne engelliyor. Notlar issue yorumu ya da `docs/toplanti-notlari.md` olarak tutulur.

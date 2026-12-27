@@ -5,11 +5,11 @@
 | Kod | İş paketi | Teslimat ve kabul ölçütü | Sorumlu | Önce bitmesi gereken |
 |---|---|---|---|---|
 | İP-1 | Gereksinimler ve senaryo | Gereksinim listesi + 3 senaryo JSON dosyası, şemaya uygun | Rua | – |
-| İP-2 | Tasarım | Blok şema, ekran taslakları, donmuş API sözleşmesi | Rümeysa + Elif | İP-1 |
-| İP-3 | Planlama motoru | S1'i ≤ 30 sn'de çözen, basit ve optimize plan dönen API | Rümeysa | İP-2 |
-| İP-4 | Mobil uygulama | İhtiyaç girme → rota görme → teslim onayı akışı (mock ile) | Elif | İP-2 (İP-3 ile paralel) |
+| İP-2 | Tasarım | Blok şema, ekran taslakları, donmuş API sözleşmesi | Kübra + Elif (API), Meryem (ekranlar) | İP-1 |
+| İP-3 | Planlama motoru | S1'i ≤ 30 sn'de çözen, basit ve optimize plan dönen API | Rümeysa (algoritma), Kübra (API) | İP-2 |
+| İP-4 | Mobil uygulama | İhtiyaç girme → rota görme → teslim onayı akışı (mock ile) | Elif (veri, senkron), Meryem (ekranlar) | İP-2 (İP-3 ile paralel) |
 | İP-5 | Entegrasyon ve test | Baştan sona akış + 3 senaryonun dolu test tablosu | Rua (+ hepsi) | İP-3, İP-4 |
-| İP-6 | Rapor, video ve teslim | Rapor, 2–3 dk video, teslim makbuzu | Rua | İP-5 |
+| İP-6 | Rapor, video ve teslim | Rapor, 2–3 dk video, teslim makbuzu | Rua (rapor), Meryem (video), Elif (teslim) | İP-5 |
 
 ## Bağımlılık
 
@@ -30,11 +30,11 @@ flowchart LR
 | Faaliyet | H1<br>4 Oca | H2<br>11 Oca | H3<br>18 Oca | H4<br>25 Oca | H5<br>1 Şub | H6<br>8 Şub | H7<br>15 Şub | H8<br>22 Şub |
 |---|---|---|---|---|---|---|---|---|
 | İP-1 Gereksinim ve senaryo (Rua) | ██ | ██ | | | | | | |
-| İP-2 Tasarım (Rümeysa + Elif) | | ██ | ██ ◆24 Oca | | | | | |
-| İP-3 Planlama motoru (Rümeysa) | | | ██ | ██ | ██ | | | |
-| İP-4 Mobil uygulama (Elif) | | | ██ | ██ | ██ | | | |
+| İP-2 Tasarım (Kübra + Elif + Meryem) | | ██ | ██ ◆24 Oca | | | | | |
+| İP-3 Planlama motoru (Rümeysa + Kübra) | | | ██ | ██ | ██ | | | |
+| İP-4 Mobil uygulama (Elif + Meryem) | | | ██ | ██ | ██ | | | |
 | İP-5 Entegrasyon ve test (Rua + hepsi) | | | | | ██ | ██ | ██ | |
-| İP-6 Rapor ve video (Rua) | | | | | | | ██ ◆21 Şub | |
+| İP-6 Rapor ve video (Rua + Meryem) | | | | | | | ██ ◆21 Şub | |
 | Tampon (7 gün) | | | | | | | | ██ |
 
 ◆ 24 Ocak: API sözleşmesi donar · ◆ 21 Şubat: iç hedef
@@ -43,16 +43,24 @@ flowchart LR
 gantt
   dateFormat YYYY-MM-DD
   title YardımRota 8 haftalık plan
+  section Elif (lider)
+  Proje yönetimi             :2027-01-04, 56d
+  API sözleşmesi (mobil)     :2027-01-11, 14d
+  Mobil veri ve senkron      :2027-01-18, 28d
   section Rua
-  İP-1 Gereksinim ve senaryo :ip1, 2027-01-04, 14d
-  İP-5 Entegrasyon ve test   :ip5, 2027-02-01, 21d
-  İP-6 Rapor ve video        :ip6, 2027-02-15, 7d
+  İP-1 Gereksinim ve senaryo :2027-01-04, 14d
+  İP-5 Test                  :2027-02-01, 21d
+  İP-6 Rapor                 :2027-02-15, 7d
   section Rümeysa
-  İP-2 Tasarım ve API        :ip2a, 2027-01-11, 14d
-  İP-3 Planlama motoru       :ip3, 2027-01-18, 21d
-  section Elif
-  İP-2 Ekran tasarımı ve API :ip2b, 2027-01-11, 14d
-  İP-4 Mobil uygulama        :ip4, 2027-01-18, 21d
+  Algoritma ön çalışma       :2027-01-04, 14d
+  İP-3 Planlama algoritması  :2027-01-18, 28d
+  section Kübra
+  Veritabanı ve API sözleşmesi :2027-01-11, 14d
+  İP-3 API uçları            :2027-01-25, 21d
+  section Meryem
+  Ekran taslakları           :2027-01-11, 7d
+  İP-4 Ekranlar ve harita    :2027-01-18, 28d
+  Video                      :2027-02-15, 7d
   section Kilometre taşları
   API sözleşmesi donar       :milestone, 2027-01-24, 0d
   İç hedef                   :milestone, 2027-02-21, 0d
