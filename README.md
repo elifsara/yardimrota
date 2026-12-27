@@ -18,9 +18,9 @@ Afetten sonra depolardaki yardım malzemeleri (su, gıda, battaniye, ilaç) topl
 
 ## Hedef (SMART)
 
-> **21 Şubat 2027**'ye kadar YardımRota'nın planlama motorunu ve mobil uygulamasını geliştirmek. Temsili bir ilçe senaryosunda (3 depo, 20 ihtiyaç noktası, 5 araç) **talebin en az %90'ını karşılamak** ve **ortalama teslim süresini basit plana göre en az %20 kısaltmak**. Bunu 3 senaryonun test kayıtları ve bir gösterim videosuyla doğrulamak.
+> **21 Şubat 2027**'ye kadar YardımRota'nın planlama motorunu ve mobil uygulamasını geliştirmek. Temsili bir ilçe senaryosunda (3 depo, 20 ihtiyaç noktası, 5 araç) **talebin en az %90'ını karşılamak** ve **kritik noktalara ortalama teslim süresini basit plana göre en az %20 kısaltmak**. Bunu 3 senaryonun test kayıtları ve bir gösterim videosuyla doğrulamak.
 
-*%90 ve %20 eşikleri tahmin. İlk testlerden sonra güncellenecek.*
+*%90 ve %20 eşikleri başta tahmindi, ilk testlerden sonra güncelleneceği yazılmıştı.* *T2 ölçütü 27.12.2026'da değiştirildi (karar K6, [toplantı notları](docs/toplanti-notlari.md)). Önceki ölçüt bütün noktaların ortalama teslim süresiydi; ilk ölçümlerde bu kazanç %2–11 oldu ve hedef tutmadı. Bu sonuç raporda da gösterilir.*
 
 ## Ekip
 

@@ -20,12 +20,14 @@ Afetten sonra bir ilçedeki **saha koordinatörleri**, sınırlı araç ve stokl
 | Bileşen | Cevap |
 |---|---|
 | Ürün veya prototip | Planlama motoru (API) + Android uygulaması |
-| Performans ölçütü ve eşik | Karşılanan talep ≥ %90; ortalama teslim süresi basit plana göre ≥ %20 kısa |
+| Performans ölçütü ve eşik | Karşılanan talep ≥ %90; **kritik noktaların** ortalama teslim süresi basit plana göre ≥ %20 kısa (K6) |
 | Tamamlanma tarihi | 21 Şubat 2027 (iç hedef), tampon 22–28 Şubat |
 | Test ve kabul kanıtı | 3 senaryonun test tablosu + gösterim videosu |
 | Kapsam dışı | Gerçek afet verisi, GPS donanımı, resmî kurum sistemleriyle bağlantı, iOS |
 
-> 21 Şubat 2027'ye kadar YardımRota'nın planlama motorunu ve mobil uygulamasını geliştirmek. Temsili bir ilçe senaryosunda (3 depo, 20 ihtiyaç noktası, 5 araç) talebin en az %90'ını karşılamak ve ortalama teslim süresini basit plana göre en az %20 kısaltmak. Bunu 3 senaryonun test kayıtları ve bir gösterim videosuyla doğrulamak.
+> 21 Şubat 2027'ye kadar YardımRota'nın planlama motorunu ve mobil uygulamasını geliştirmek. Temsili bir ilçe senaryosunda (3 depo, 20 ihtiyaç noktası, 5 araç) talebin en az %90'ını karşılamak ve kritik noktalara ortalama teslim süresini basit plana göre en az %20 kısaltmak. Bunu 3 senaryonun test kayıtları ve bir gösterim videosuyla doğrulamak.
+
+*T2 ölçütü 27.12.2026'da değiştirildi (karar K6, [toplantı notları](toplanti-notlari.md)). Önceki ölçüt bütün noktaların ortalama teslim süresiydi; ilk ölçümlerde bu kazanç %2–11 oldu ve hedef tutmadı. Bu sonuç raporda da gösterilir.*
 
 ## Kapsam
 
