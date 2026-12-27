@@ -86,6 +86,20 @@ Harita çizgisi: `durum.rota?.cizgiNoktalari(depoKonumu)` depo → (geçişler �
 
 `viewModel(...)` için `androidx.lifecycle.viewmodel.compose.viewModel` import edilir.
 
+## İnternet yokken okuma (önbellek)
+
+Senaryo, aktif plan ve rota her başarılı yanıtta Room'daki `onbellek` tablosuna yazılır (`OnbellekliVeri`). Ağ yoksa ya da sunucu 5xx dönerse son yanıt gösterilir. 4xx (ör. `plan_yok`) önbelleğe düşmez, çünkü sunucu "yok" diyorsa eski veri yanıltır.
+
+Ekran için: `durum.onbellekZamani` doluysa veri o zamandan (ms) kalmadır. Üstte "Çevrimdışı · son güncelleme 14:32" gibi bir uyarı gösterilmeli.
+
+## Veritabanı değişikliği
+
+Telefondaki gönderilmemiş kayıtlar uygulama güncellenince **silinmez**. Şema değişirse:
+
+1. `YardimRotaVeritabani` içinde `version`'ı artır ve yeni bir `Migration` yaz, `MIGRASYONLAR`'a ekle.
+2. Derle: Room yeni şemayı `app/schemas/` altına yazar, bu dosyayı commit et.
+3. `MigrasyonTest`'e bir test ekle ve emülatörde çalıştır: `./gradlew connectedDebugAndroidTest`
+
 ## Çevrimdışı kural
 
 Her kayıt önce Room'a `cihaz_kayit_id = UUID.randomUUID()` ile yazılır, sonra WorkManager ile gönderilir. Sunucu aynı kimliği iki kez işlemez (bkz. [API sözleşmesi](../docs/07-api-sozlesmesi.md)). Test: T4 ([test planı](../docs/06-test-plani.md)).

@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)            // Room için kod üretici
+    alias(libs.plugins.room)           // şema dosyaları (app/schemas) ve geçiş testleri
 }
 
 android {
@@ -47,6 +48,11 @@ android {
     }
 }
 
+// Room şema geçmişi: commit edilir, MigrasyonTest bunlarla eski sürümden geçişi sınar.
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -67,7 +73,11 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.osmdroid.android)
+    implementation(libs.kotlinx.serialization.core)   // bkz. libs.versions.toml notu
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.androidx.room.testing)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

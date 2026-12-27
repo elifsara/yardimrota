@@ -1,0 +1,90 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "1500b2d218ee9ef659b9a82950b9b2bd",
+    "entities": [
+      {
+        "tableName": "bekleyen_kayitlar",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`cihazKayitId` TEXT NOT NULL, `tur` TEXT NOT NULL, `govdeJson` TEXT NOT NULL, `olusturmaZamani` INTEGER NOT NULL, `denemeSayisi` INTEGER NOT NULL, `kaliciHata` TEXT, PRIMARY KEY(`cihazKayitId`))",
+        "fields": [
+          {
+            "fieldPath": "cihazKayitId",
+            "columnName": "cihazKayitId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tur",
+            "columnName": "tur",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "govdeJson",
+            "columnName": "govdeJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "olusturmaZamani",
+            "columnName": "olusturmaZamani",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "denemeSayisi",
+            "columnName": "denemeSayisi",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kaliciHata",
+            "columnName": "kaliciHata",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "cihazKayitId"
+          ]
+        }
+      },
+      {
+        "tableName": "onbellek",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`anahtar` TEXT NOT NULL, `json` TEXT NOT NULL, `zaman` INTEGER NOT NULL, PRIMARY KEY(`anahtar`))",
+        "fields": [
+          {
+            "fieldPath": "anahtar",
+            "columnName": "anahtar",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "json",
+            "columnName": "json",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "zaman",
+            "columnName": "zaman",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "anahtar"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1500b2d218ee9ef659b9a82950b9b2bd')"
+    ]
+  }
+}

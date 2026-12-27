@@ -6,10 +6,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.yardimrota.app.YardimRotaApp
-import com.yardimrota.app.data.remote.ApiServisi
 import com.yardimrota.app.data.remote.Miktarlar
 import com.yardimrota.app.data.remote.RotaDto
 import com.yardimrota.app.data.repo.KayitDeposu
+import com.yardimrota.app.data.repo.OnbellekliVeri
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +28,9 @@ data class SoforDurumu(
     val rota: RotaDto? = null,
     /** Bu cihazda "teslim edildi" denen duraklar (sunucuya gitmemiş olsa da). */
     val teslimEdilenler: Set<String> = emptySet(),
-    val hata: String? = null
+    val hata: String? = null,
+    /** Dolu ise internet yok, rota bu zamanda (ms) alınmış önbellekten geliyor. Ekran uyarı gösterir. */
+    val onbellekZamani: Long? = null
 )
 
 /**
@@ -43,7 +45,7 @@ data class SoforDurumu(
  * 5 sn: T3 hedefi "yol kapanmasından şoför ekranına ≤ 10 sn" (karar: PR #25).
  */
 class SoforViewModel(
-    private val api: ApiServisi,
+    private val veri: OnbellekliVeri,
     private val kayitDeposu: KayitDeposu,
     private val senaryoId: String,
     private val kontrolAraligiMs: Long = 5_000
@@ -59,9 +61,13 @@ class SoforViewModel(
         _durum.update { it.copy(yukleniyor = true, hata = null) }
         viewModelScope.launch {
             try {
-                val plan = api.aktifPlan(senaryoId)
+                val sonuc = veri.aktifPlan(senaryoId)
+                val plan = sonuc.veri
                 _durum.update {
-                    it.copy(yukleniyor = false, planId = plan.planId, planSurumu = plan.surum, araclar = plan.aracIdleri)
+                    it.copy(
+                        yukleniyor = false, planId = plan.planId, planSurumu = plan.surum, araclar = plan.aracIdleri,
+                        onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten }
+                    )
                 }
                 _durum.value.seciliArac?.let { rotayiYukle(it) }
             } catch (e: Exception) {
@@ -96,7 +102,9 @@ class SoforViewModel(
 
     internal suspend fun surumuKontrolEt() {
         try {
-            val plan = api.aktifPlan(senaryoId)
+            val sonuc = veri.aktifPlan(senaryoId)
+            if (sonuc.onbellekten) return          // çevrimdışı: eldeki rota ile devam
+            val plan = sonuc.veri
             if (plan.surum != _durum.value.planSurumu || plan.planId != _durum.value.planId) {
                 _durum.update { it.copy(planId = plan.planId, planSurumu = plan.surum, araclar = plan.aracIdleri) }
                 _durum.value.seciliArac?.let { rotayiYukle(it) }
@@ -109,10 +117,11 @@ class SoforViewModel(
     private suspend fun rotayiYukle(aracId: String) {
         val planId = _durum.value.planId ?: return
         try {
-            val rota = api.rota(planId, aracId)
-            _durum.update { it.copy(rota = rota, hata = null) }
+            val sonuc = veri.rota(planId, aracId)
+            _durum.update {
+                it.copy(rota = sonuc.veri, hata = null, onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten })
+            }
         } catch (e: Exception) {
-            // TODO (İP-4a): son rotayı Room'da önbelleğe al
             _durum.update { it.copy(hata = "Rota yüklenemedi: ${e.message}") }
         }
     }
@@ -121,7 +130,7 @@ class SoforViewModel(
         val Fabrika = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as YardimRotaApp
-                SoforViewModel(app.api, app.kayitDeposu, app.senaryoId)
+                SoforViewModel(app.veri, app.kayitDeposu, app.senaryoId)
             }
         }
     }

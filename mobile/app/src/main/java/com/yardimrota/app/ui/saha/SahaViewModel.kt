@@ -6,10 +6,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.yardimrota.app.YardimRotaApp
-import com.yardimrota.app.data.remote.ApiServisi
 import com.yardimrota.app.data.remote.IhtiyacNoktasiDto
 import com.yardimrota.app.data.remote.Miktarlar
 import com.yardimrota.app.data.repo.KayitDeposu
+import com.yardimrota.app.data.repo.OnbellekliVeri
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +21,8 @@ data class SahaDurumu(
     val yukleniyor: Boolean = true,
     val noktalar: List<IhtiyacNoktasiDto> = emptyList(),
     val yuklemeHatasi: String? = null,
+    /** Dolu ise internet yok, noktalar bu zamanda (ms) alınmış önbellekten geliyor. Ekran uyarı gösterir. */
+    val onbellekZamani: Long? = null,
     /** Son kaydetme denemesinin sonucu; ekran gösterdikten sonra mesajGosterildi() çağırır. */
     val mesaj: String? = null
 )
@@ -36,7 +38,7 @@ val ONCELIKLER = listOf("kritik", "yuksek", "normal")
  * ```
  */
 class SahaViewModel(
-    private val api: ApiServisi,
+    private val veri: OnbellekliVeri,
     private val kayitDeposu: KayitDeposu,
     private val senaryoId: String
 ) : ViewModel() {
@@ -50,10 +52,15 @@ class SahaViewModel(
         _durum.update { it.copy(yukleniyor = true, yuklemeHatasi = null) }
         viewModelScope.launch {
             try {
-                val senaryo = api.senaryo(senaryoId)
-                _durum.update { it.copy(yukleniyor = false, noktalar = senaryo.ihtiyacNoktalari) }
+                val sonuc = veri.senaryo(senaryoId)
+                _durum.update {
+                    it.copy(
+                        yukleniyor = false,
+                        noktalar = sonuc.veri.ihtiyacNoktalari,
+                        onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten }
+                    )
+                }
             } catch (e: Exception) {
-                // TODO (İP-4a): son senaryoyu Room'da önbelleğe al, çevrimdışıyken oradan göster
                 _durum.update { it.copy(yukleniyor = false, yuklemeHatasi = "Noktalar yüklenemedi: ${e.message}") }
             }
         }
@@ -92,7 +99,7 @@ class SahaViewModel(
         val Fabrika = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as YardimRotaApp
-                SahaViewModel(app.api, app.kayitDeposu, app.senaryoId)
+                SahaViewModel(app.veri, app.kayitDeposu, app.senaryoId)
             }
         }
     }

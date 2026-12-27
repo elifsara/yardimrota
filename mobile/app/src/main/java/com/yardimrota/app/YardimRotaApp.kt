@@ -6,6 +6,7 @@ import com.yardimrota.app.data.remote.AgIstemcisi
 import com.yardimrota.app.data.remote.ApiServisi
 import com.yardimrota.app.data.remote.SahteApiServisi
 import com.yardimrota.app.data.repo.KayitDeposu
+import com.yardimrota.app.data.repo.OnbellekliVeri
 import com.yardimrota.app.sync.SenkronPlanlayici
 import org.osmdroid.config.Configuration
 
@@ -22,6 +23,7 @@ class YardimRotaApp : Application() {
     val kayitDeposu by lazy {
         KayitDeposu(veritabani.bekleyenKayitDao(), senkronuTetikle = { SenkronPlanlayici.planla(this) })
     }
+    val veri by lazy { OnbellekliVeri(api, veritabani.onbellekDao()) }
     val senaryoId: String get() = BuildConfig.SENARYO_ID
 
     override fun onCreate() {

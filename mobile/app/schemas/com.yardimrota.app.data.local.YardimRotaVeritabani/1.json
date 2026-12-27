@@ -1,0 +1,55 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "dbbf89281bb53bc8536417294b3b602d",
+    "entities": [
+      {
+        "tableName": "bekleyen_kayitlar",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`cihazKayitId` TEXT NOT NULL, `tur` TEXT NOT NULL, `govdeJson` TEXT NOT NULL, `olusturmaZamani` INTEGER NOT NULL, `denemeSayisi` INTEGER NOT NULL, PRIMARY KEY(`cihazKayitId`))",
+        "fields": [
+          {
+            "fieldPath": "cihazKayitId",
+            "columnName": "cihazKayitId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tur",
+            "columnName": "tur",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "govdeJson",
+            "columnName": "govdeJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "olusturmaZamani",
+            "columnName": "olusturmaZamani",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "denemeSayisi",
+            "columnName": "denemeSayisi",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "cihazKayitId"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'dbbf89281bb53bc8536417294b3b602d')"
+    ]
+  }
+}

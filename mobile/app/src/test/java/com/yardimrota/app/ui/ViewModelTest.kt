@@ -5,6 +5,8 @@ import com.yardimrota.app.data.local.KayitTuru
 import com.yardimrota.app.data.remote.Miktarlar
 import com.yardimrota.app.data.remote.SahteApiServisi
 import com.yardimrota.app.data.repo.KayitDeposu
+import com.yardimrota.app.data.repo.OnbellekliVeri
+import com.yardimrota.app.data.SahteOnbellekDao
 import com.yardimrota.app.ui.saha.SahaViewModel
 import com.yardimrota.app.ui.sofor.SoforViewModel
 import androidx.lifecycle.viewModelScope
@@ -31,13 +33,14 @@ class ViewModelTest {
     private var tetiklenme = 0
     private val depo = KayitDeposu(dao, senkronuTetikle = { tetiklenme++ })
     private val api = SahteApiServisi(gecikmeMs = 0)
+    private val veri = OnbellekliVeri(api, SahteOnbellekDao())
 
     @Before fun kur() = Dispatchers.setMain(dispatcher)
     @After fun temizle() = Dispatchers.resetMain()
 
     @Test
     fun saha_noktalari_yukler_ve_gecerli_ihtiyaci_kuyruga_yazar() = runTest(dispatcher) {
-        val vm = SahaViewModel(api, depo, "ornek")
+        val vm = SahaViewModel(veri, depo, "ornek")
         advanceUntilIdle()
         assertEquals(3, vm.durum.value.noktalar.size)
 
@@ -50,7 +53,7 @@ class ViewModelTest {
 
     @Test
     fun saha_gecersiz_girisi_reddeder() = runTest(dispatcher) {
-        val vm = SahaViewModel(api, depo, "ornek")
+        val vm = SahaViewModel(veri, depo, "ornek")
         advanceUntilIdle()
         assertEquals("Kişi sayısı negatif olamaz", vm.ihtiyacKaydet("N01", -1, "kritik", Miktarlar(suL = 1.0)))
         assertEquals("Miktarlar negatif olamaz", vm.ihtiyacKaydet("N01", 5, "kritik", Miktarlar(suL = -1.0)))
@@ -63,7 +66,7 @@ class ViewModelTest {
 
     @Test
     fun sofor_rota_yukler_ve_ayni_duragi_iki_kez_teslim_ettirmez() = runTest(dispatcher) {
-        val vm = SoforViewModel(api, depo, "ornek")
+        val vm = SoforViewModel(veri, depo, "ornek")
         advanceUntilIdle()
         assertEquals(listOf("A1", "A2"), vm.durum.value.araclar)
 
@@ -89,7 +92,7 @@ class ViewModelTest {
             override suspend fun aktifPlan(senaryoId: String) = api.aktifPlan(senaryoId).copy(surum = surum)
             override suspend fun rota(planId: String, aracId: String) = api.rota(planId, aracId).also { rotaCagrisi++ }
         }
-        val vm = SoforViewModel(degisenApi, depo, "ornek", kontrolAraligiMs = 1_000)
+        val vm = SoforViewModel(OnbellekliVeri(degisenApi, SahteOnbellekDao()), depo, "ornek", kontrolAraligiMs = 1_000)
         dispatcher.scheduler.runCurrent()
         vm.aracSec("A1")
         dispatcher.scheduler.runCurrent()
