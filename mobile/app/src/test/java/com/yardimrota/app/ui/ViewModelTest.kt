@@ -56,6 +56,8 @@ class ViewModelTest {
         assertEquals("Miktarlar negatif olamaz", vm.ihtiyacKaydet("N01", 5, "kritik", Miktarlar(suL = -1.0)))
         assertEquals("En az bir malzeme miktarı girin", vm.ihtiyacKaydet("N01", 5, "kritik", Miktarlar()))
         assertEquals("Nokta bulunamadı", vm.ihtiyacKaydet("N99", 5, "kritik", Miktarlar(suL = 1.0)))
+        assertEquals("İki nokta seçin", vm.yolKapanmasiBildir("", ""))
+        assertEquals("Nokta bulunamadı", vm.yolKapanmasiBildir("N99", "N01"))
         assertEquals("İki farklı nokta seçin", vm.yolKapanmasiBildir("N01", "N01"))
         advanceUntilIdle()
         assertTrue(dao.kayitlar.value.isEmpty())

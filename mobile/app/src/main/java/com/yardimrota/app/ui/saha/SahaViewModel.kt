@@ -78,6 +78,10 @@ class SahaViewModel(
     }
 
     fun yolKapanmasiBildir(a: String, b: String): String? {
+        if (a.isBlank() || b.isBlank()) return "İki nokta seçin"
+        if (_durum.value.noktalar.none { it.id == a } || _durum.value.noktalar.none { it.id == b }) {
+            return "Nokta bulunamadı"
+        }
         if (a == b) return "İki farklı nokta seçin"
         viewModelScope.launch {
             kayitDeposu.yolKapanmasiKaydet(senaryoId, a, b)
