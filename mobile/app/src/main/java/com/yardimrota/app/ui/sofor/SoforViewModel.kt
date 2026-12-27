@@ -9,6 +9,7 @@ import com.yardimrota.app.OlcumKaydi
 import com.yardimrota.app.YardimRotaApp
 import com.yardimrota.app.data.remote.Miktarlar
 import com.yardimrota.app.data.remote.RotaDto
+import com.yardimrota.app.data.remote.SenaryoDto
 import com.yardimrota.app.data.repo.KayitDeposu
 import com.yardimrota.app.data.repo.OnbellekliVeri
 import kotlinx.coroutines.Job
@@ -31,8 +32,22 @@ data class SoforDurumu(
     val teslimEdilenler: Set<String> = emptySet(),
     val hata: String? = null,
     /** Dolu ise internet yok, rota bu zamanda (ms) alınmış önbellekten geliyor. Ekran uyarı gösterir. */
-    val onbellekZamani: Long? = null
-)
+    val onbellekZamani: Long? = null,
+    /** Durak adları ve depo konumu için. Yüklenemezse ekran nokta kimliklerini gösterir. */
+    val senaryo: SenaryoDto? = null
+) {
+    fun noktaAdi(id: String): String =
+        senaryo?.ihtiyacNoktalari?.firstOrNull { it.id == id }?.ad
+            ?: senaryo?.depolar?.firstOrNull { it.id == id }?.ad ?: id
+
+    /** Seçili aracın deposu; bilinmiyorsa senaryonun ilk deposu. Haritada çizginin başlangıcı. */
+    val depoKonumu: List<Double>?
+        get() {
+            val s = senaryo ?: return null
+            val depoId = s.araclar.firstOrNull { it.id == seciliArac }?.depo
+            return (s.depolar.firstOrNull { it.id == depoId } ?: s.depolar.firstOrNull())?.konum
+        }
+}
 
 /**
  * Meryem için kullanım:
@@ -56,7 +71,17 @@ class SoforViewModel(
     val durum: StateFlow<SoforDurumu> = _durum.asStateFlow()
     private var izleme: Job? = null
 
-    init { planiYukle() }
+    init {
+        planiYukle()
+        viewModelScope.launch {
+            try {
+                val s = veri.senaryo(senaryoId).veri
+                _durum.update { it.copy(senaryo = s) }
+            } catch (_: Exception) {
+                // Adlar olmadan da rota gösterilir.
+            }
+        }
+    }
 
     fun planiYukle() {
         _durum.update { it.copy(yukleniyor = true, hata = null) }

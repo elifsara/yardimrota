@@ -10,19 +10,21 @@ Sorumlular: **Elif** (veri katmanı, senkronizasyon: `data/`, `sync/`) ve **Mery
 
 İskelet: AGP 9.4.1, Gradle 9.6, compileSdk/targetSdk 37, minSdk 26. Sürümler `gradle/libs.versions.toml` içinde.
 
-## İskelette hazır olanlar
+## Neler hazır
 
 | Parça | Dosya | Durum |
 |---|---|---|
 | Rol seçimi + gezinme | `ui/rol/`, `ui/Navigasyon.kt` | Çalışıyor |
-| Saha ekranı | `ui/saha/SahaEkrani.kt` | Boş, TODO listesi içinde |
-| Şoför ekranı + OpenStreetMap haritası | `ui/sofor/SoforEkrani.kt` | Harita çalışıyor, rota TODO |
-| Üst çubukta senkron durumu | `ui/ortak/UstCubuk.kt` | Room'daki bekleyen kayıt sayısını gösteriyor |
+| Saha ekranı: nokta listesi, ihtiyaç formu, kapalı yol | `ui/saha/SahaEkrani.kt` | İlk sürüm çalışıyor (alt sayfalar) |
+| Şoför ekranı: araç seçimi, harita, durak listesi, teslim | `ui/sofor/SoforEkrani.kt`, `RotaHaritasi.kt` | İlk sürüm çalışıyor |
+| Yükleniyor / boş / hata / çevrimdışı durumları | `ui/ortak/Durumlar.kt` | Hazır, metinler `strings.xml`'de |
+| Üst çubukta senkron durumu | `ui/ortak/UstCubuk.kt` | Bekleyen kayıt sayısı |
 | API arayüzü + DTO'lar | `data/remote/` | docs/07 ile aynı alanlar |
-| Bekleyen kayıt tablosu (Room) | `data/local/` | Hazır |
-| "Önce yerele yaz" deposu | `data/repo/KayitDeposu.kt` | Hazır |
-| Senkronizasyon (WorkManager) | `sync/SenkronWorker.kt` | Planlama hazır, gönderme TODO |
-| Birim testi | `app/src/test/.../ApiSozlesmesiTest.kt` | JSON alan adlarını sözleşmeyle karşılaştırıyor |
+| Kayıt kuyruğu ve önbellek (Room) | `data/local/`, `data/repo/` | Hazır, geçişli (v3) |
+| Senkronizasyon (WorkManager) | `sync/` | Hazır, acil gönderim |
+| Testler | `app/src/test/`, `app/src/androidTest/` | Birim + cihazda geçiş testi |
+
+Ekran görüntüleri: [ana README](../README.md#ekran-görüntüleri). Görsel tasarım (renkler, ikonlar, karanlık tema, erişilebilirlik) Meryem'de (#12).
 
 ## Bağımlılıklar
 
@@ -35,19 +37,21 @@ Sorumlular: **Elif** (veri katmanı, senkronizasyon: `data/`, `sync/`) ve **Mery
 | Arka plan senkronizasyon | WorkManager |
 | Harita | osmdroid (OpenStreetMap, API anahtarı gerekmez) |
 
-## Paket yapısı (öneri)
+## Paket yapısı
 
 ```
 com.yardimrota.app
 ├── data/
 │   ├── remote/     # Retrofit arayüzü (docs/07), DTO'lar
-│   ├── local/      # Room: BekleyenKayit, Ihtiyac, Teslimat
+│   ├── local/      # Room: BekleyenKayit, Onbellek
 │   └── repo/       # Önce yerele yaz, sonra kuyruğa ekle
 ├── sync/           # SenkronWorker (WorkManager)
 ├── ui/
+│   ├── ortak/      # Üst çubuk, durum kutuları, sayı alanları, biçimleme
 │   ├── rol/        # Rol seçimi
 │   ├── saha/       # İhtiyaç girişi, yol kapanması
-│   └── sofor/      # Harita, rota, teslim onayı
+│   ├── sofor/      # Harita, rota, teslim onayı
+│   └── tema/       # Renkler
 └── MainActivity.kt
 ```
 
@@ -59,6 +63,8 @@ com.yardimrota.app
 4. **Şoför → Rota:** araç seç, haritada çizgi + numaralı duraklar, alt listede duraklar
 5. **Şoför → Durak detayı:** yük listesi, teslim edilen miktarı düzenle → *Teslim edildi*
 6. Üst çubukta senkronizasyon durumu: "3 kayıt bekliyor" / "Güncel"
+
+Form ve durak detayı ayrı sayfa değil, **alt sayfa** (`ModalBottomSheet`): ViewModel tek kalır, geri tuşu sayfayı kapatır. Sayı alanları "12,5" ve "12.5" kabul eder.
 
 ## Ekranlar için veri (Meryem)
 

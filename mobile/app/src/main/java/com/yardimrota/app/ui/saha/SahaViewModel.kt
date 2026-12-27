@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 data class SahaDurumu(
     val yukleniyor: Boolean = true,
     val noktalar: List<IhtiyacNoktasiDto> = emptyList(),
+    /** Yol kapanması için seçilebilen yerler: (id, ad), önce depolar. */
+    val yerler: List<Pair<String, String>> = emptyList(),
     val yuklemeHatasi: String? = null,
     /** Dolu ise internet yok, noktalar bu zamanda (ms) alınmış önbellekten geliyor. Ekran uyarı gösterir. */
     val onbellekZamani: Long? = null,
@@ -57,6 +59,7 @@ class SahaViewModel(
                     it.copy(
                         yukleniyor = false,
                         noktalar = sonuc.veri.ihtiyacNoktalari,
+                        yerler = sonuc.veri.depolar.map { d -> d.id to d.ad } + sonuc.veri.ihtiyacNoktalari.map { n -> n.id to n.ad },
                         onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten }
                     )
                 }

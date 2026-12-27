@@ -26,6 +26,6 @@ fun Navigasyon() {
         }
         composable(Rotalar.SAHA) { SahaEkrani(geri = { nav.popBackStack() }) }
         composable(Rotalar.SOFOR) { SoforEkrani(geri = { nav.popBackStack() }) }
-        // TODO (İP-4): saha/ihtiyac/{noktaId}, saha/yol-kapanmasi, sofor/durak/{noktaId}
+        // İhtiyaç formu, kapalı yol ve durak detayı ayrı rota değil, ekranların alt sayfası (mobile/README "Ekranlar").
     }
 }

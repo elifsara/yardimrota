@@ -1,6 +1,20 @@
-# YardımRota
+<p align="center">
+  <img src="docs/ekran-goruntuleri/rol-secimi.jpg" width="160" alt="YardımRota açılış ekranı">
+</p>
 
-**Afet sonrası yardım dağıtımını planlayan sistem: planlama motoru ve mobil saha uygulaması.**
+<h1 align="center">YardımRota</h1>
+
+<p align="center">
+  <b>Afet sonrası yardım dağıtımını planlayan sistem: planlama motoru ve mobil saha uygulaması.</b><br>
+  Hangi toplanma alanına ne kadar su, gıda, battaniye ve ilaç gideceğini ve araçların hangi sırayla gideceğini hesaplar.<br>
+  Yol kapanınca rotayı yeniden kurar, internet yokken de çalışır.
+</p>
+
+<p align="center">
+  <a href="https://github.com/elifsara/yardimrota/actions/workflows/backend.yml"><img src="https://github.com/elifsara/yardimrota/actions/workflows/backend.yml/badge.svg" alt="Sunucu testleri"></a>
+  <a href="https://github.com/elifsara/yardimrota/actions/workflows/mobile.yml"><img src="https://github.com/elifsara/yardimrota/actions/workflows/mobile.yml/badge.svg" alt="Mobil derleme ve testler"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-blue.svg" alt="MIT lisansı"></a>
+</p>
 
 > Teknoloji Yarışmaları Araştırma ve Geliştirme Kampı · Modül 3 · Proje 23: *Afet sonrası lojistik planlama*
 > Bu bir eğitim projesidir. Testlerde gerçek afet verisi değil, **temsili senaryolar** kullanılır.
@@ -15,6 +29,64 @@ Afetten sonra depolardaki yardım malzemeleri (su, gıda, battaniye, ilaç) topl
 |---|---|
 | **Planlama motoru** (Python, FastAPI, OR-Tools) | Depo stoklarını, ihtiyaç noktalarının taleplerini ve önceliklerini, araç kapasitelerini ve kapalı yolları alır. **Hangi noktaya ne kadar malzeme gideceğini** ve **araçların rotalarını** hesaplar. |
 | **Mobil uygulama** (Kotlin, Jetpack Compose) | **Saha görevlisi:** ihtiyaç girer, kapalı yolu bildirir. **Şoför:** rotasını haritada görür, teslimatı onaylar. İnternet yokken de çalışır, bağlantı gelince senkronize olur. |
+
+## Ekran görüntüleri
+
+Ekranların ilk sürümü, emülatörde örnek veriyle (Android 16). Görsel tasarım üzerinde çalışılıyor ([#12](https://github.com/elifsara/yardimrota/issues/12)).
+
+**Saha görevlisi:** ihtiyaç noktalarını görür, güncel ihtiyacı girer, kapalı yolu bildirir. Kayıt önce telefona yazılır, internet gelince gönderilir.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/ekran-goruntuleri/saha-noktalar.jpg" width="220" alt="İhtiyaç noktaları listesi"><br><sub>Öncelikli ihtiyaç noktaları</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/saha-ihtiyac-formu.jpg" width="220" alt="İhtiyaç formu"><br><sub>İhtiyaç formu (doğrulamalı)</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/saha-kapali-yol.jpg" width="220" alt="Kapalı yol bildirimi"><br><sub>Kapalı yol bildirimi</sub></td>
+  </tr>
+</table>
+
+**Şoför:** aracını seçer, rotasını haritada ve listede görür, teslimatı onaylar. Yol kapanınca yeni rota birkaç saniye içinde kendiliğinden gelir.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/ekran-goruntuleri/sofor-rota.jpg" width="220" alt="Rota haritası"><br><sub>Rota: depo → numaralı duraklar</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/sofor-durak-detayi.jpg" width="220" alt="Durak detayı"><br><sub>Durak detayı ve teslim onayı</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/sofor-teslim-edildi.jpg" width="220" alt="Teslim edilen durak"><br><sub>Teslim edilen durak gri</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/ekran-goruntuleri/sofor-rota-guncellendi.jpg" width="220" alt="Rota güncellendi"><br><sub>Yol kapandı, rota güncellendi (gerçek sunucu)</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/sofor-cevrimdisi.jpg" width="220" alt="Çevrimdışı rota"><br><sub>Sunucu yok: son rota telefondan</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+*Harita: © OpenStreetMap katkıcıları. Noktalar ve miktarlar temsilidir.*
+
+## Nasıl çalışır?
+
+```mermaid
+flowchart LR
+  S["Saha görevlisi<br>(telefon)"] -- "ihtiyaç, kapalı yol" --> A["Sunucu<br>FastAPI + SQLite"]
+  A <--> M["Planlama motoru<br>öncelik + OR-Tools"]
+  A -- "rota, plan sürümü (5 sn'de bir)" --> F["Şoför<br>(telefon)"]
+  F -- "teslim onayı" --> A
+```
+
+1. Saha görevlisi ihtiyacı ya da kapalı yolu girer. Kayıt telefonda bir kuyruğa yazılır ve bağlantı olunca gönderilir. Aynı kayıt iki kez gelirse sunucu bir kez sayar.
+2. Motor önce malzemeyi dağıtır (kritik noktalar önce), sonra araç rotalarını kurar. Kapalı yolun etrafından dolaşır.
+3. Yol kapanınca yalnızca etkilenen araçların rotası yeniden hesaplanır ve plan sürümü artar.
+4. Şoför uygulaması sürümü 5 saniyede bir sorar. Değişmişse yeni rotayı indirir. Son rota telefonda saklanır.
+
+## Şu an ne çalışıyor?
+
+| Parça | Durum |
+|---|---|
+| Planlama motoru | Dağıtım, rota, yeniden planlama, dolaşma noktaları, metrikler. 150 noktaya kadar ölçüldü |
+| Sunucu API | Bütün uçlar, tekrar gelen kaydı tek sayma, hata kodları. Otomatik testlerle |
+| Mobil veri katmanı | Çevrimdışı kayıt kuyruğu, önbellek, veri koruyan veritabanı geçişleri, T3 ölçüm aracı |
+| Mobil ekranlar | İlk sürüm: saha ve şoför akışı uçtan uca çalışıyor. Tasarım sürüyor |
+| Sırada | Resmî S1–S3 senaryoları, iki telefonla T3/T4 ölçümü, rapor ve video |
+
+Yol kapanmasından yeni rotanın şoför ekranına gelmesine geçen süre emülatörde **1,6–4,2 sn** ölçüldü (hedef ≤ 10 sn, [ayrıntı](mobile/README.md#t3-ölçümü-iki-telefon)).
 
 ## Hedef (SMART)
 
@@ -74,7 +146,7 @@ uvicorn app.main:app --reload          # http://127.0.0.1:8000/docs
 pytest
 ```
 
-**Mobil:** [mobile/README.md](mobile/README.md)
+**Mobil:** Android Studio ile `mobile/` klasörünü açıp çalıştırın. Varsayılan olarak örnek veriyle açılır, sunucu gerekmez. Gerçek sunucu ve telefon için → [mobile/README.md](mobile/README.md)
 
 ## Takvim özeti
 

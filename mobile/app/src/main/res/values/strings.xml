@@ -1,3 +1,63 @@
-<resources>
+<!-- Türkçede sayıdan sonra ad tekil kalır ("3 kayıt"), çoğul kaynağa gerek yok. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <string name="app_name">YardımRota</string>
+
+    <!-- Rol seçimi -->
+    <string name="rol_alt_baslik">Afet sonrası yardım dağıtımı</string>
+    <string name="rol_sec">Rolünüzü seçin</string>
+    <string name="rol_saha">Saha görevlisi</string>
+    <string name="rol_saha_aciklama">İhtiyaç ve kapalı yol bildirir</string>
+    <string name="rol_sofor">Şoför</string>
+    <string name="rol_sofor_aciklama">Rotayı görür, teslimatı onaylar</string>
+    <string name="rol_sahte_veri">Örnek veriyle çalışıyor (sunucu bağlı değil)</string>
+
+    <!-- Ortak -->
+    <string name="geri">Geri</string>
+    <string name="guncel">Güncel</string>
+    <string name="kayit_bekliyor">%1$d kayıt gönderilmeyi bekliyor</string>
+    <string name="yukleniyor">Yükleniyor…</string>
+    <string name="tekrar_dene">Tekrar dene</string>
+    <string name="cevrimdisi">Çevrimdışı · son güncelleme %1$s</string>
+    <string name="iptal">İptal</string>
+    <string name="sayi_girin">Sayı girin</string>
+    <string name="oncelik_kritik">Kritik</string>
+    <string name="oncelik_yuksek">Yüksek</string>
+    <string name="oncelik_normal">Normal</string>
+    <string name="kisi">%1$d kişi</string>
+    <string name="su_l">Su (L)</string>
+    <string name="gida_koli">Gıda (koli)</string>
+    <string name="battaniye">Battaniye</string>
+    <string name="ilac_kiti">İlaç kiti</string>
+    <string name="kisi_sayisi">Kişi sayısı</string>
+    <string name="oncelik">Öncelik</string>
+
+    <!-- Saha -->
+    <string name="saha_baslik">Saha görevlisi</string>
+    <string name="saha_noktalar">İhtiyaç noktaları</string>
+    <string name="saha_bos">Bu senaryoda ihtiyaç noktası yok.</string>
+    <string name="saha_kapali_yol">Kapalı yol bildir</string>
+    <string name="saha_ihtiyac_baslik">İhtiyaç bildir: %1$s</string>
+    <string name="saha_ihtiyac_aciklama">Noktadaki güncel ihtiyacı girin. İnternet yoksa telefonda saklanır, bağlantı gelince gönderilir.</string>
+    <string name="kaydet">Kaydet</string>
+    <string name="saha_yol_aciklama">Arasındaki yol kapalı olan iki yeri seçin. Plan yeniden hesaplanır, şoförler yeni rotayı görür.</string>
+    <string name="saha_yol_a">Birinci yer</string>
+    <string name="saha_yol_b">İkinci yer</string>
+    <string name="saha_bildir">Bildir</string>
+    <string name="saha_reddedilen">Sunucu %1$d kaydı kabul etmedi</string>
+
+    <!-- Şoför -->
+    <string name="sofor_baslik">Şoför</string>
+    <string name="sofor_arac_sec">Aracınızı seçin</string>
+    <string name="sofor_arac">Araç %1$s</string>
+    <string name="sofor_ozet">%1$d durak · %2$s km · plan sürümü %3$d</string>
+    <string name="sofor_varis">Varış ≈ %1$d dk</string>
+    <string name="sofor_teslim_edildi">Teslim edildi</string>
+    <string name="sofor_bos_rota">Bu araca durak atanmadı.</string>
+    <string name="sofor_rota_guncellendi">Rota güncellendi (sürüm %1$d)</string>
+    <string name="sofor_gecis">%1$s üzerinden</string>
+    <string name="sofor_durak_baslik">%1$d. durak: %2$s</string>
+    <string name="sofor_teslim_aciklama">Teslim ettiğiniz miktarları kontrol edin. Eksik teslimde düzeltin.</string>
+    <string name="sofor_teslim_onayla">Teslimi onayla</string>
+    <string name="sofor_teslim_kaydedildi">Teslimat kaydedildi</string>
+    <string name="sofor_depo">Depo</string>
 </resources>
