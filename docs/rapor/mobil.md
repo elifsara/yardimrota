@@ -57,17 +57,19 @@ Sunucunun hata kodları kullanıcıya Türkçe gösterilir: `nokta_bulunamadi` �
 
 ## 4. İnternet yokken okuma
 
-Senaryo, aktif plan ve rota her başarılı yanıtta telefondaki `onbellek` tablosuna yazılır. Bağlantı yoksa ya da sunucu geçici hata (5xx) verirse son yanıt gösterilir ve ekran "Çevrimdışı · son güncelleme …" uyarısı verir. Şoför sahada bağlantıyı kaybetse de rotası ekranda kalır, teslimatları kuyruğa yazmaya devam eder.
+Senaryo, aktif plan ve rota her başarılı yanıtta telefondaki `onbellek` tablosuna yazılır. Bağlantı yoksa ya da sunucu geçici hata (5xx) verirse son yanıt gösterilir ve ekran "Çevrimdışı · son güncelleme …" uyarısı verir. Şoför sahada bağlantıyı kaybetse de rotası ekranda kalır, teslimatları kuyruğa yazmaya devam eder. Ekran açıkken bağlantı koparsa uyarı 5 saniyelik sürüm kontrolünde çıkar, bağlantı gelince kalkar. Teslim edilen duraklar da önbellekte plan ve araç anahtarıyla tutulur; uygulama kapanıp açılsa da durak "teslim edildi" görünür (#60).
+
+Saha görevlisinin girdiği ihtiyaç, kayıt kuyruktayken de listede yeni değeriyle görünür. Liste önbellekten yeniden yüklense de eski değere dönmez (#68).
 
 Sunucu "yok" derse (4xx, ör. `plan_yok`) önbellek kullanılmaz. Silinmiş ya da hiç üretilmemiş bir plan eski kopyadan gösterilirse şoförü yanıltır.
 
 ## 5. Rota güncellemesi
 
-Yol kapanınca sunucu planı yeniden hesaplar ve plan sürümünü (`surum`) bir artırır. Şoför ekranı açıkken uygulama sürümü **5 saniyede bir** sorar, değişmişse rotayı yeniden indirir. Saha görevlisinin yol kapanması bildirimi ise "acil iş" olarak gönderilir, böylece Android'in pil tasarrufu gönderimi geciktirmez.
+Yol kapanınca sunucu planı yeniden hesaplar ve plan sürümünü (`surum`) bir artırır. Şoför ekranı açıkken uygulama sürümü **5 saniyede bir** sorar, değişmişse rotayı yeniden indirir. Saha görevlisi kapalı yolu haritada yolun üzerine dokunarak bildirir; kayıt yalnızca konumu taşır (`{"konum": [enlem, boylam]}`), sunucu en yakın sokağı iki kavşak arasında kapatır (karar K9). Bu bildirim "acil iş" olarak gönderilir, böylece Android'in pil tasarrufu gönderimi geciktirmez.
 
 T3'ün hedefi "yol kapanması bildiriminden yeni rotanın şoför ekranında görünmesine ≤ 10 sn" olarak belirlendi. Beklenen en kötü süre: sahadan gönderim yaklaşık 1–2 sn + sorma aralığı 5 sn + rota indirme 1 sn'nin altı ≈ **7 sn**.
 
-Araç kapalı yolun etrafından dolaşıyorsa rota yanıtı her durak için geçilecek noktaları da verir (`gecilecek_noktalar`). Uygulama harita çizgisini bu noktaların üzerinden kurar, böylece çizgi kapalı yolun üstünden geçmez.
+Plan sokak ağıyla yapıldığı için rota yanıtı her durak için sokak çizgisini de verir (`yol_cizgisi`, araç başına 7–18 KB, sıkıştırılmış 2–4 KB). Uygulama haritayı bu çizgiyle çizer; kapalı sokaklar kırmızı ✕ ile görünür. Çizgi yalnızca plan sürümü değişince indirilir. Kuş uçuşu senaryoda bu alan gelmez, uygulama durakları geçilecek noktalar (`gecilecek_noktalar`) üzerinden düz bağlar.
 
 ## 6. Uygulama güncellenince veriler
 
@@ -81,7 +83,7 @@ Telefonda gönderilmeyi bekleyen kayıtlar uygulama güncellendiğinde silinmez.
 
 | Test | Nerede | Kapsam | Sonuç |
 |---|---|---|---|
-| Birim testleri | Bilgisayar, her PR'da GitHub Actions | Senkronizasyon kuralları, ViewModel doğrulamaları, önbellek, hata mesajları, JSON alan adları | 19 test geçti |
+| Birim testleri | Bilgisayar, her PR'da GitHub Actions | Senkronizasyon kuralları, ViewModel doğrulamaları, önbellek, hata mesajları, JSON alan adları | 33 test, 32 geçti, 1 atlandı |
 | Gerçek sunucu testi | Bilgisayar + yerel sunucu | Uygulamanın kendi istemcisiyle okuma ve yazma uçları | Geçti (aşağıda) |
 | Geçiş testi | Emülatör (Android 16) | Sürüm 1 ve 2'de yazılmış kayıtlar sürüm 3'te korunuyor mu | 2 test geçti |
 | Gerçek güncelleme | Emülatör | Eski sürüm kurulu, bekleyen kayıt var, yeni sürüm üzerine kuruldu | Kayıt korundu, çökme yok |
