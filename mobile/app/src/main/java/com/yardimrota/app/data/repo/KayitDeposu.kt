@@ -1,5 +1,6 @@
 package com.yardimrota.app.data.repo
 
+import com.yardimrota.app.OlcumKaydi
 import com.google.gson.Gson
 import com.yardimrota.app.data.local.BekleyenKayit
 import com.yardimrota.app.data.local.BekleyenKayitDao
@@ -35,6 +36,7 @@ class KayitDeposu(
     suspend fun yolKapanmasiKaydet(senaryoId: String, a: String, b: String): String {
         val id = yeniKimlik()
         ekle(id, KayitTuru.YOL_KAPANMASI, YolKapanmasiIstegi(id, senaryoId, a, b, simdi()))
+        OlcumKaydi.olay(OlcumKaydi.YOL_KAPANMASI_KAYDEDILDI, "id=$id yol=$a-$b")
         return id
     }
 

@@ -106,4 +106,38 @@ Her kayıt önce Room'a `cihaz_kayit_id = UUID.randomUUID()` ile yazılır, sonr
 
 ## Sunucuya bağlanma
 
-Emülatörden yerel sunucu: `http://10.0.2.2:8000/`. Gerçek telefon: bilgisayarla aynı Wi-Fi'de bilgisayarın IP'si, sunucu `uvicorn app.main:app --host 0.0.0.0`.
+Kod değiştirilmez. Ayarlar `mobile/local.properties` dosyasına yazılır (bu dosya commit edilmez, herkesin kendi ayarı):
+
+```properties
+yardimrota.sahteApi=false
+# Emülatör için bu satır gerekmez (varsayılan http://10.0.2.2:8000/)
+yardimrota.sunucu=http://192.168.1.20:8000/
+# yardimrota.senaryo=ornek
+```
+
+Android Studio'da Gradle eşitlenir, uygulama yeniden kurulur. Komut satırında da verilebilir: `./gradlew installDebug -Pyardimrota.sahteApi=false -Pyardimrota.sunucu=http://192.168.1.20:8000/`
+
+- Bilgisayarın IP'si: macOS `ipconfig getifaddr en0`, Windows `ipconfig` (Wi-Fi → IPv4), Linux `hostname -I`. Sondaki `/` gereklidir.
+- Sunucu `--host 0.0.0.0` ile başlatılır, senaryo yüklenip plan üretilir ([sunucu README](../backend/README.md) 2. ve 3. adım).
+- Debug sürümü her adrese HTTP ile bağlanabilir (`src/debug/res/xml/network_security_config.xml`), IP eklemeye gerek yok. Release sürümü yalnızca emülatör adresine izin verir.
+
+## T3 ölçümü (iki telefon)
+
+Uygulama yol kapanması kaydında, kaydın sunucuya ulaşmasında ve yeni rotanın şoför ekranına gelmesinde `YardimRotaT3` etiketiyle zaman damgalı kayıt yazar (`OlcumKaydi`). `araclar/t3_olc.py` bunları iki telefondan toplar, telefon saatlerini bilgisayara göre düzeltir ve süreyi hesaplar.
+
+1. İki telefon USB ile bağlanır, `python araclar/t3_olc.py` seri numaralarını listeler.
+2. `python araclar/t3_olc.py SAHA_SERI SOFOR_SERI --temizle`
+3. Şoför telefonunda araç seçilir, ekran açık kalır. Saha telefonundan rotayı değiştirecek bir yol kapatılır (ör. N01–N02). Gerekirse tekrarlanır.
+4. `python araclar/t3_olc.py SAHA_SERI SOFOR_SERI` her deneme için süreyi, ortancayı ve en kötüyü verir.
+
+Örnek çıktı (emülatör ve yerel sunucu, saha kaydı benzetildi):
+
+```text
+ #   gönderim       T3  sonuç
+ 1     0.1 sn    4.2 sn  geçti  (plan=p-001 surum=2 arac=A1)
+ 2     0.1 sn    2.7 sn  geçti  (plan=p-001 surum=3 arac=A1)
+ 3     0.1 sn    1.6 sn  geçti  (plan=p-001 surum=4 arac=A1)
+3 ölçüm · ortanca 2.7 sn · en kötü 4.2 sn · hedef ≤ 10 sn
+```
+
+Rota değişmeyen bir kapanmada sürüm artmaz, o deneme "yeni rota gelmedi" görünür ve sayılmaz.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yalnızca debug sürümü: telefonda bilgisayarın IP'si ağdan ağa değiştiği için her adrese HTTP izni.
+     Sunucuda giriş ve şifreleme yok, yalnızca güvenilen ağda gösterim için (docs/rapor/mobil.md, Sınırlılıklar).
+     Release sürümü src/main'deki kısıtlı dosyayı kullanır. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

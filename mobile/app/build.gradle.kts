@@ -1,9 +1,21 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)            // Room için kod üretici
     alias(libs.plugins.room)           // şema dosyaları (app/schemas) ve geçiş testleri
 }
+
+// Kişiye özel ayarlar mobile/local.properties'ten okunur (commit edilmez). Yoksa varsayılanlar geçerli.
+// Örnek (gerçek telefon, gerçek sunucu):
+//   yardimrota.sunucu=http://192.168.1.20:8000/
+//   yardimrota.sahteApi=false
+val yerelAyarlar = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+fun ayar(ad: String, varsayilan: String): String =
+    (project.findProperty(ad) as String?) ?: yerelAyarlar.getProperty(ad) ?: varsayilan
 
 android {
     namespace = "com.yardimrota.app"
@@ -18,12 +30,12 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
-        // Emülatörden bilgisayardaki sunucu: 10.0.2.2. Gerçek telefonda bilgisayarın IP'si yazılır.
-        buildConfigField("String", "API_TABAN_URL", "\"http://10.0.2.2:8000/\"")
-        // Sunucu hazır olana kadar sahte API (H3–H5). Gerçek sunucuya geçince false yap.
-        buildConfigField("boolean", "SAHTE_API", "true")
+        // Emülatörden bilgisayardaki sunucu: 10.0.2.2. Gerçek telefonda local.properties'e bilgisayarın IP'si yazılır.
+        buildConfigField("String", "API_TABAN_URL", "\"${ayar("yardimrota.sunucu", "http://10.0.2.2:8000/")}\"")
+        // true: sunucu olmadan örnek veri (ekran geliştirme). Gerçek sunucu için local.properties'te false.
+        buildConfigField("boolean", "SAHTE_API", ayar("yardimrota.sahteApi", "true"))
         // Sahte API "ornek" senaryosunu kullanır; gerçek sunucuda "s1" vb.
-        buildConfigField("String", "SENARYO_ID", "\"ornek\"")
+        buildConfigField("String", "SENARYO_ID", "\"${ayar("yardimrota.senaryo", "ornek")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

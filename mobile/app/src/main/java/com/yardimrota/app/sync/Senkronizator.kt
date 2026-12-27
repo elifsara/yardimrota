@@ -1,6 +1,7 @@
 package com.yardimrota.app.sync
 
 import com.google.gson.Gson
+import com.yardimrota.app.OlcumKaydi
 import com.yardimrota.app.data.local.BekleyenKayitDao
 import com.yardimrota.app.data.local.KayitTuru
 import com.yardimrota.app.data.remote.ApiServisi
@@ -42,7 +43,12 @@ class Senkronizator(
                 return SenkronSonucu(gonderilen, hatali, bekleyen + kalanSayisi(kayit.cihazKayitId))
             }
             when (yanit.code()) {
-                in 200..299 -> { dao.sil(kayit.cihazKayitId); gonderilen++ }
+                in 200..299 -> {
+                    dao.sil(kayit.cihazKayitId); gonderilen++
+                    if (kayit.tur == KayitTuru.YOL_KAPANMASI) {
+                        OlcumKaydi.olay(OlcumKaydi.YOL_KAPANMASI_ILETILDI, "id=${kayit.cihazKayitId} http=${yanit.code()}")
+                    }
+                }
                 in 400..499 -> {
                     val mesaj = HataCevirici.kullaniciMesaji(yanit.code(), yanit.errorBody()?.string())
                     dao.hataliIsaretle(kayit.cihazKayitId, mesaj)
