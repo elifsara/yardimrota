@@ -67,6 +67,19 @@ gantt
   Tampon                     :2027-02-22, 7d
 ```
 
+## Durum (27 Aralık 2026, H1'den önce)
+
+Ekip planın önünde. Gantt'taki tarihler değişmedi; öne çekmek 4 Ocak toplantısında konuşulacak.
+
+| İP | Durum | Kanıt | Kalan |
+|---|---|---|---|
+| İP-1 | İncelemede | 3 senaryo (#44), gereksinimler G1–G7 (#47) | #47 birleşince biter |
+| İP-2 | Büyük ölçüde bitti | API sözleşmesi kodla uyumlu (#6) | Sözleşmenin dondurulması (24 Ocak yerine 4 Ocak önerisi), ekran taslakları (#5, Meryem) |
+| İP-3 | Çalışıyor | Basit ve optimize plan, S1–S3'te 5 sn (#48), sunucu API (#11) | Büyük senaryo ölçümleri (#38) |
+| İP-4 | İlk sürüm çalışıyor | Mobil veri katmanı (#35), ekranlar (#43), gerçek sunucuyla akış | Görsel tasarım ve gerçek veriyle düzeltmeler (#12, Meryem) |
+| İP-5 | Başladı | T1 ve T2 geçti (#48); T3 ve T4 araçları emülatörde denendi (#37, #50) | T3 ve T4 iki telefonla (K7) |
+| İP-6 | Başladı | Rapor taslağı ve test bölümü (#49) | Arayüz bölümü, video, teslim |
+
 ## Resmî tarihler
 
 Hedef yarışma seçildiğinde buraya resmî tarihler yazılacak ve iç tarihler geriye doğru kaydırılacak.
