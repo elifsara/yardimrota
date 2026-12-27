@@ -1,11 +1,5 @@
 package com.yardimrota.app.ui.sofor
 
-import android.content.Context
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.drawable.toDrawable
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.drawable.BitmapDrawable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -18,24 +12,22 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.yardimrota.app.R
 import com.yardimrota.app.data.remote.RotaDto
 import com.yardimrota.app.data.remote.cizgiNoktalari
+import com.yardimrota.app.ui.ortak.GRI
+import com.yardimrota.app.ui.ortak.LACIVERT
+import com.yardimrota.app.ui.ortak.TURUNCU
+import com.yardimrota.app.ui.ortak.atifKatmani
+import com.yardimrota.app.ui.ortak.geo
+import com.yardimrota.app.ui.ortak.haritaKur
+import com.yardimrota.app.ui.ortak.kapaliYolIsareti
+import com.yardimrota.app.ui.ortak.numaraliIsaret
 import com.yardimrota.app.ui.ortak.oncelikRengi
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
-import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.util.BoundingBox
-import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 
-private val TURUNCU = androidx.compose.ui.graphics.Color(0xFFE65100).toArgb()
-private val LACIVERT = androidx.compose.ui.graphics.Color(0xFF1A237E).toArgb()
-private val GRI = androidx.compose.ui.graphics.Color(0xFF9E9E9E).toArgb()
-
-private fun List<Double>.geo() = GeoPoint(this[0], this[1])
-
 /**
- * Rota çizgisi (depo → geçişler → duraklar), depo ve numaralı durak işaretleri.
- * Geçiş noktalarına işaret konmaz (#28). Teslim edilen durak gri görünür.
+ * Rota çizgisi, depo, numaralı durak ve kapalı yol işaretleri. Sokak ağlı planda çizgi sokakları izler
+ * (`yol_cizgisi`), değilse depo → geçişler → duraklar düz çizilir. Teslim edilen durak gri görünür.
  */
 @Composable
 fun RotaHaritasi(
@@ -45,20 +37,14 @@ fun RotaHaritasi(
     noktaAdi: (String) -> String,
     oncelikBul: (String) -> String?,
     durakSecildi: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    kapaliYerler: List<List<Double>> = emptyList()
 ) {
     val context = LocalContext.current
     val depoAdi = stringResource(R.string.sofor_depo)
-    val harita = remember {
-        MapView(context).apply {
-            setTileSource(TileSourceFactory.MAPNIK)
-            setMultiTouchControls(true)
-            controller.setZoom(14.0)
-            controller.setCenter(depo?.geo() ?: GeoPoint(38.6748, 39.2225))
-        }
-    }
-    // OSM karo kullanım kuralı: "© OpenStreetMap contributors" haritada görünmeli.
-    val atif = remember { CopyrightOverlay(context) }
+    val kapaliAdi = stringResource(R.string.kapali_yol)
+    val harita = remember { haritaKur(context, depo?.geo()) }
+    val atif = remember { atifKatmani(context) }
     // Aynı rota için haritayı her çizimde yeniden ortalamamak için son ortalanan rota tutulur.
     val ortalanan = remember { arrayOfNulls<Any>(1) }
     DisposableEffect(Unit) {
@@ -96,27 +82,9 @@ fun RotaHaritasi(
                 m.post { m.zoomToBoundingBox(BoundingBox.fromGeoPoints(noktalar).increaseByScale(1.4f), false) }
             }
         }
+        kapaliYerler.forEach { m.overlays += kapaliYolIsareti(m, it, kapaliAdi) }
         m.invalidate()
     })
-}
-
-/** Ortasında numara yazan daire (osmdroid işaret simgesi). */
-private fun numaraliIsaret(context: Context, metin: String, renk: Int): BitmapDrawable {
-    val yogunluk = context.resources.displayMetrics.density
-    val boyut = (32 * yogunluk).toInt()
-    val bmp = createBitmap(boyut, boyut)
-    val c = Canvas(bmp)
-    val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    p.color = android.graphics.Color.WHITE
-    c.drawCircle(boyut / 2f, boyut / 2f, boyut / 2f, p)
-    p.color = renk
-    c.drawCircle(boyut / 2f, boyut / 2f, boyut / 2f - 2 * yogunluk, p)
-    p.color = android.graphics.Color.WHITE
-    p.textSize = 15 * yogunluk
-    p.isFakeBoldText = true
-    p.textAlign = Paint.Align.CENTER
-    c.drawText(metin, boyut / 2f, boyut / 2f - (p.descent() + p.ascent()) / 2, p)
-    return bmp.toDrawable(context.resources)
 }
 
 /** Haritada ve listede aynı renk: teslim edildiyse gri, değilse önceliğin rengi. */

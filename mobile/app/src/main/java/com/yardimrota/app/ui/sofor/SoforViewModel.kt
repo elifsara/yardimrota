@@ -28,7 +28,7 @@ data class SoforDurumu(
     val araclar: List<String> = emptyList(),
     val seciliArac: String? = null,
     val rota: RotaDto? = null,
-    /** Bu cihazda "teslim edildi" denen duraklar (sunucuya gitmemiş olsa da). */
+    /** Bu cihazda "teslim edildi" denen duraklar (sunucuya gitmemiş olsa da). Önbellekte kalıcı (#60). */
     val teslimEdilenler: Set<String> = emptySet(),
     val hata: String? = null,
     /** Dolu ise internet yok, rota bu zamanda (ms) alınmış önbellekten geliyor. Ekran uyarı gösterir. */
@@ -47,6 +47,8 @@ data class SoforDurumu(
             val depoId = s.araclar.firstOrNull { it.id == seciliArac }?.depo
             return (s.depolar.firstOrNull { it.id == depoId } ?: s.depolar.firstOrNull())?.konum
         }
+
+    val kapaliYerler: List<List<Double>> get() = senaryo?.kapaliYerler.orEmpty()
 }
 
 /**
@@ -73,13 +75,16 @@ class SoforViewModel(
 
     init {
         planiYukle()
-        viewModelScope.launch {
-            try {
-                val s = veri.senaryo(senaryoId).veri
-                _durum.update { it.copy(senaryo = s) }
-            } catch (_: Exception) {
-                // Adlar olmadan da rota gösterilir.
-            }
+        viewModelScope.launch { senaryoyuYukle() }
+    }
+
+    /** Adlar, depo konumu ve kapalı yollar için. Yol kapanınca rota sürümü artar, o zaman yeniden çağrılır. */
+    private suspend fun senaryoyuYukle() {
+        try {
+            val s = veri.senaryo(senaryoId).veri
+            _durum.update { it.copy(senaryo = s) }
+        } catch (_: Exception) {
+            // Adlar olmadan da rota gösterilir.
         }
     }
 
@@ -122,17 +127,25 @@ class SoforViewModel(
         if (noktaId in d.teslimEdilenler) return "Bu durak zaten teslim edildi"
         if (teslimEdilen.negatifVarMi()) return "Miktarlar negatif olamaz"
         _durum.update { it.copy(teslimEdilenler = it.teslimEdilenler + noktaId) }
-        viewModelScope.launch { kayitDeposu.teslimatKaydet(planId, arac, noktaId, teslimEdilen) }
+        viewModelScope.launch {
+            kayitDeposu.teslimatKaydet(planId, arac, noktaId, teslimEdilen)
+            veri.teslimEkle(planId, arac, noktaId)
+        }
         return null
     }
 
     internal suspend fun surumuKontrolEt() {
         try {
             val sonuc = veri.aktifPlan(senaryoId)
-            if (sonuc.onbellekten) return          // çevrimdışı: eldeki rota ile devam
+            if (sonuc.onbellekten) {               // çevrimdışı: eldeki rota ile devam, ekran uyarı gösterir
+                _durum.update { it.copy(onbellekZamani = it.onbellekZamani ?: sonuc.zaman) }
+                return
+            }
+            _durum.update { it.copy(onbellekZamani = null) }
             val plan = sonuc.veri
             if (plan.surum != _durum.value.planSurumu || plan.planId != _durum.value.planId) {
                 _durum.update { it.copy(planId = plan.planId, planSurumu = plan.surum, araclar = plan.aracIdleri) }
+                senaryoyuYukle()
                 _durum.value.seciliArac?.let {
                     if (rotayiYukle(it)) {
                         OlcumKaydi.olay(OlcumKaydi.YENI_ROTA_EKRANDA, "plan=${plan.planId} surum=${plan.surum} arac=$it")
@@ -149,8 +162,10 @@ class SoforViewModel(
         val planId = _durum.value.planId ?: return false
         try {
             val sonuc = veri.rota(planId, aracId)
+            val teslimler = veri.teslimler(planId, aracId)
             _durum.update {
-                it.copy(rota = sonuc.veri, hata = null, onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten })
+                it.copy(rota = sonuc.veri, hata = null, onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten },
+                    teslimEdilenler = teslimler)
             }
             return !sonuc.onbellekten
         } catch (e: Exception) {

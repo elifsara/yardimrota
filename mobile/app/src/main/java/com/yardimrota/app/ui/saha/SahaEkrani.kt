@@ -18,16 +18,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -70,7 +65,7 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * Saha görevlisi: ihtiyaç noktaları listesi → nokta seçilince ihtiyaç formu (alt sayfa),
- * "Kapalı yol bildir" → iki yer seçilir. Kayıtlar önce telefona yazılır (internet şart değil).
+ * "Kapalı yol bildir" → haritada kapalı yola dokunulur (K9). Kayıtlar önce telefona yazılır (internet şart değil).
  */
 @Composable
 fun SahaEkrani(geri: () -> Unit, vm: SahaViewModel = viewModel(factory = SahaViewModel.Fabrika)) {
@@ -131,9 +126,8 @@ fun SahaEkrani(geri: () -> Unit, vm: SahaViewModel = viewModel(factory = SahaVie
         })
     }
     if (yolFormu) {
-        val yerler = durum.yerler
-        YolKapanmasiFormu(yerler, kapat = { yolFormu = false }, bildir = { a, b ->
-            vm.yolKapanmasiBildir(a, b).also { if (it == null) yolFormu = false }
+        KapaliYolHaritasi(durum.noktalar, durum.depolar, durum.kapaliYerler, kapat = { yolFormu = false }, bildir = { konum ->
+            vm.yolKapanmasiBildir(konum).also { if (it == null) yolFormu = false }
         })
     }
 }
@@ -195,52 +189,6 @@ private fun IhtiyacFormu(
                     val m = miktar.miktarlar
                     hata = if (k == null || m == null) gecersizSayi else kaydet(k, oncelik, m)
                 }) { Text(stringResource(R.string.kaydet)) }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun YolKapanmasiFormu(yerler: List<Pair<String, String>>, kapat: () -> Unit, bildir: (String, String) -> String?) {
-    var a by rememberSaveable { mutableStateOf(yerler.getOrNull(0)?.first) }
-    var b by rememberSaveable { mutableStateOf(yerler.getOrNull(1)?.first) }
-    var hata by remember { mutableStateOf<String?>(null) }
-
-    ModalBottomSheet(onDismissRequest = kapat, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.saha_kapali_yol), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.saha_yol_aciklama), style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            YerSecici(stringResource(R.string.saha_yol_a), yerler, a) { a = it }
-            YerSecici(stringResource(R.string.saha_yol_b), yerler, b) { b = it }
-            hata?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = kapat) { Text(stringResource(R.string.iptal)) }
-                Button(onClick = { hata = bildir(a ?: return@Button, b ?: return@Button) }, enabled = a != null && b != null) {
-                    Text(stringResource(R.string.saha_bildir))
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun YerSecici(etiket: String, yerler: List<Pair<String, String>>, secili: String?, secildi: (String) -> Unit) {
-    var acik by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = acik, onExpandedChange = { acik = it }) {
-        OutlinedTextField(
-            value = yerler.firstOrNull { it.first == secili }?.let { "${it.second} (${it.first})" } ?: "",
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(etiket) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(acik) },
-            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-        )
-        ExposedDropdownMenu(expanded = acik, onDismissRequest = { acik = false }) {
-            yerler.forEach { (id, ad) ->
-                DropdownMenuItem(text = { Text("$ad ($id)") }, onClick = { secildi(id); acik = false })
             }
         }
     }

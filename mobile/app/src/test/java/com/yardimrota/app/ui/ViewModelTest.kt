@@ -59,7 +59,8 @@ class ViewModelTest {
         assertEquals("Miktarlar negatif olamaz", vm.ihtiyacKaydet("N01", 5, "kritik", Miktarlar(suL = -1.0)))
         assertEquals("En az bir malzeme miktarı girin", vm.ihtiyacKaydet("N01", 5, "kritik", Miktarlar()))
         assertEquals("Nokta bulunamadı", vm.ihtiyacKaydet("N99", 5, "kritik", Miktarlar(suL = 1.0)))
-        assertEquals("İki farklı nokta seçin", vm.yolKapanmasiBildir("N01", "N01"))
+        assertEquals("Geçersiz konum", vm.yolKapanmasiBildir(listOf(38.68)))
+        assertEquals("Geçersiz konum", vm.yolKapanmasiBildir(listOf(99.0, 39.2)))
         advanceUntilIdle()
         assertTrue(dao.kayitlar.value.isEmpty())
     }
@@ -105,6 +106,63 @@ class ViewModelTest {
         dispatcher.scheduler.advanceTimeBy(1_000); dispatcher.scheduler.runCurrent()
         assertEquals(2, rotaCagrisi)
         assertEquals(2, vm.durum.value.planSurumu)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun saha_kapali_yolu_konumla_kuyruga_yazar_ve_haritada_gosterir() = runTest(dispatcher) {
+        val vm = SahaViewModel(veri, depo, "ornek")
+        advanceUntilIdle()
+        assertNull(vm.yolKapanmasiBildir(listOf(38.6795, 39.2291)))
+        advanceUntilIdle()
+        val kayit = dao.kayitlar.value.single()
+        assertEquals(KayitTuru.YOL_KAPANMASI, kayit.tur)
+        val govde = com.google.gson.JsonParser.parseString(kayit.govdeJson).asJsonObject
+        assertEquals(listOf(38.6795, 39.2291), govde.getAsJsonArray("konum").map { it.asDouble })
+        assertTrue("a ve b gönderilmez", !govde.has("a") && !govde.has("b"))
+        assertEquals(listOf(listOf(38.6795, 39.2291)), vm.durum.value.kapaliYerler)
+    }
+
+    /** #60: ekran yeniden açılınca (yeni ViewModel) teslim edilen durak hâlâ teslim edilmiş görünür. */
+    @Test
+    fun sofor_teslim_durumu_yeni_ekranda_da_kalir() = runTest(dispatcher) {
+        val onbellek = SahteOnbellekDao()
+        val ilk = SoforViewModel(OnbellekliVeri(api, onbellek), depo, "ornek")
+        dispatcher.scheduler.runCurrent()
+        ilk.aracSec("A1"); dispatcher.scheduler.runCurrent()
+        assertNull(ilk.teslimEt("N01", ilk.durum.value.rota!!.duraklar.first().yuk))
+        dispatcher.scheduler.runCurrent()
+        ilk.viewModelScope.cancel()
+
+        val ikinci = SoforViewModel(OnbellekliVeri(api, onbellek), depo, "ornek")
+        dispatcher.scheduler.runCurrent()
+        ikinci.aracSec("A1"); dispatcher.scheduler.runCurrent()
+        assertEquals(setOf("N01"), ikinci.durum.value.teslimEdilenler)
+        assertEquals("Bu durak zaten teslim edildi", ikinci.teslimEt("N01", ikinci.durum.value.rota!!.duraklar.first().yuk))
+        ikinci.viewModelScope.cancel()
+    }
+
+    /** #60: ekran açıkken bağlantı koparsa çevrimdışı uyarısı çıkar, gelince kalkar. */
+    @Test
+    fun sofor_baglanti_koparsa_cevrimdisi_uyarisi_cikar() = runTest(dispatcher) {
+        var bagli = true
+        val kopan = object : com.yardimrota.app.data.remote.ApiServisi by api {
+            override suspend fun aktifPlan(senaryoId: String) =
+                if (bagli) api.aktifPlan(senaryoId) else throw java.io.IOException("ağ yok")
+        }
+        val vm = SoforViewModel(OnbellekliVeri(kopan, SahteOnbellekDao()), depo, "ornek", kontrolAraligiMs = 1_000)
+        dispatcher.scheduler.runCurrent()
+        vm.aracSec("A1"); dispatcher.scheduler.runCurrent()
+        assertNull(vm.durum.value.onbellekZamani)
+
+        bagli = false
+        dispatcher.scheduler.advanceTimeBy(1_001); dispatcher.scheduler.runCurrent()
+        assertTrue(vm.durum.value.onbellekZamani != null)
+        assertEquals(2, vm.durum.value.rota!!.duraklar.size)   // eldeki rota kalır
+
+        bagli = true
+        dispatcher.scheduler.advanceTimeBy(1_000); dispatcher.scheduler.runCurrent()
+        assertNull(vm.durum.value.onbellekZamani)
         vm.viewModelScope.cancel()
     }
 }

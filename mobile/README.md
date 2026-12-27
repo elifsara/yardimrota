@@ -15,7 +15,7 @@ Sorumlular: **Elif** (veri katmanı, senkronizasyon: `data/`, `sync/`) ve **Mery
 | Parça | Dosya | Durum |
 |---|---|---|
 | Rol seçimi + gezinme | `ui/rol/`, `ui/Navigasyon.kt` | Çalışıyor |
-| Saha ekranı: nokta listesi, ihtiyaç formu, kapalı yol | `ui/saha/SahaEkrani.kt` | İlk sürüm çalışıyor (alt sayfalar) |
+| Saha ekranı: nokta listesi, ihtiyaç formu, kapalı yol haritası | `ui/saha/SahaEkrani.kt`, `KapaliYolHaritasi.kt` | İlk sürüm çalışıyor |
 | Şoför ekranı: araç seçimi, harita, durak listesi, teslim | `ui/sofor/SoforEkrani.kt`, `RotaHaritasi.kt` | İlk sürüm çalışıyor |
 | Yükleniyor / boş / hata / çevrimdışı durumları | `ui/ortak/Durumlar.kt` | Hazır, metinler `strings.xml`'de |
 | Üst çubukta senkron durumu | `ui/ortak/UstCubuk.kt` | Bekleyen kayıt sayısı |
@@ -65,6 +65,12 @@ com.yardimrota.app
 6. Üst çubukta senkronizasyon durumu: "3 kayıt bekliyor" / "Güncel"
 
 Form ve durak detayı ayrı sayfa değil, **alt sayfa** (`ModalBottomSheet`): ViewModel tek kalır, geri tuşu sayfayı kapatır. Sayı alanları "12,5" ve "12.5" kabul eder.
+
+**Harita (K9):**
+- **Şoför:** rota `yol_cizgisi` ile sokakları izler. Alan yoksa (kuş uçuşu senaryo) durakları düz bağlar. Kapalı sokaklar (`kapali_sokaklar`) kırmızı ✕ ile görünür. Plan sürümü değişince senaryo da yeniden okunur.
+- **Saha:** "Kapalı yol bildir" tam ekran harita açar. Görevli kapalı yola dokunur, "Bildir" der. Kayıt `{"konum": [enlem, boylam]}` olarak kuyruğa yazılır, sunucu en yakın sokağı iki kavşak arasında kapatır.
+- Ortak parçalar `ui/ortak/Harita.kt`. Köşede OpenStreetMap atfı görünür.
+- Teslim edilen duraklar plan ve araç anahtarıyla önbellekte tutulur, ekran yeniden açılınca kaybolmaz (#60).
 
 ## Ekranlar için veri (Meryem)
 
@@ -146,7 +152,7 @@ Uygulama yol kapanması kaydında, kaydın sunucuya ulaşmasında ve yeni rotan�
 
 1. İki telefon USB ile bağlanır, `python araclar/t3_olc.py` seri numaralarını listeler.
 2. `python araclar/t3_olc.py SAHA_SERI SOFOR_SERI --temizle`
-3. Şoför telefonunda araç seçilir, ekran açık kalır. Saha telefonundan rotayı değiştirecek bir yol kapatılır (ör. N01–N02). Gerekirse tekrarlanır.
+3. Şoför telefonunda araç seçilir, ekran açık kalır. Saha telefonunda "Kapalı yol bildir" haritası açılır, şoförün rotasındaki bir sokağa dokunulup bildirilir. Gerekirse tekrarlanır. Şehir içinde tek sokak kapanması yolu çoğu zaman yalnızca birkaç yüz metre uzatır; rota yine yeni sürümle gelir.
 4. `python araclar/t3_olc.py SAHA_SERI SOFOR_SERI` her deneme için süreyi, ortancayı ve en kötüyü verir.
 
 Örnek çıktı (emülatör ve yerel sunucu, saha kaydı benzetildi):

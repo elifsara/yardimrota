@@ -32,6 +32,17 @@ class OnbellekliVeri(
     suspend fun rota(planId: String, aracId: String): Kaynakli<RotaDto> =
         getir("rota/$planId/$aracId", RotaDto::class.java) { api.rota(planId, aracId) }
 
+    /** Bu cihazda teslim edildi denen duraklar (plan ve araç için). Ekran yeniden açılınca kaybolmasın (#60). */
+    suspend fun teslimler(planId: String, aracId: String): Set<String> =
+        dao.oku(teslimAnahtari(planId, aracId))?.let { gson.fromJson(it.json, Array<String>::class.java).toSet() }.orEmpty()
+
+    suspend fun teslimEkle(planId: String, aracId: String, noktaId: String) {
+        val yeni = teslimler(planId, aracId) + noktaId
+        dao.yaz(Onbellek(teslimAnahtari(planId, aracId), gson.toJson(yeni.sorted()), simdi()))
+    }
+
+    private fun teslimAnahtari(planId: String, aracId: String) = "teslim/$planId/$aracId"
+
     private suspend fun <T> getir(anahtar: String, sinif: Class<T>, agdan: suspend () -> T): Kaynakli<T> {
         try {
             val veri = agdan()

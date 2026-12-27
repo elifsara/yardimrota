@@ -102,7 +102,7 @@ fun SoforEkrani(geri: () -> Unit, vm: SoforViewModel = viewModel(factory = Sofor
                             RotaHaritasi(
                                 rota, d.depoKonumu ?: rota.duraklar.firstOrNull()?.konum, d.teslimEdilenler,
                                 d::noktaAdi, { oncelik(d, it) }, { seciliDurak = it },
-                                Modifier.fillMaxWidth().weight(1f)
+                                Modifier.fillMaxWidth().weight(1f), kapaliYerler = d.kapaliYerler
                             )
                             Text(
                                 stringResource(R.string.sofor_ozet, rota.duraklar.size, sayiYaz(rota.toplamKm), d.planSurumu),
