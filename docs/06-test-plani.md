@@ -10,7 +10,33 @@ Rua, S1–S3 için **basit plan** ve **optimize plan** sonuçlarını ayrı kayd
 | T4 | Çevrimdışı kayıt bütünlüğü | Uçak modunda girilen 20 kaydın 20'si sunucuya **bir kez** ulaşır | Uçak modu → kayıt → bağlantı → sunucuda sayım | Elif + Kübra + Rua |
 | T5 (isteğe bağlı) | Çözüm süresi | S1–S3'te ≤ 30 sn | Zamanlayıcı | Rümeysa |
 
-## T1 ve T2 sonuçları · 27 Aralık 2026
+## T1 ve T2 sonuçları · sokak ağı (K9) · 28 Aralık 2026
+
+Karar K9 ile S1–S3 gerçek sokak ağına geçti: mesafeler OpenStreetMap sokaklarından hesaplanır, S3'ün dört kapalı yolu konumla verilir. Sokak ağında tek çıkışı kalan D1 deposu ile yola uzak D2, D3, N13 ve N18 birkaç yüz metre kaydırıldı (bkz. [data/README](../data/README.md)). Aşağıdaki sonuçlar resmî sonuçlardır; kuş uçuşu × 1,3 ile alınan ilk ölçüm aşağıda karşılaştırma için duruyor.
+
+**T1 geçti.** Optimize planın karşıladığı talep üç senaryonun ortalamasında %90. S2'de iki yöntem de toplam talebin %70'ini karşılarken kritik talebin karşılanma oranı basit planda %46,4, optimize planda %100.
+
+**T2 geçti.** Kritik noktalara ortalama teslim S1'de %62,6, S3'te %61,1 kısaldı. Tüm noktaların ortalama teslim süresi S1'de 1,7 dk, S3'te 2,3 dk uzadı.
+
+| Senaryo | Basit (dk) | Optimize (dk) | Kazanç (%) |
+|---|---|---|---|
+| S1 | 44,1 | 16,5 | 62,6 |
+| S3 | 41,6 | 16,2 | 61,1 |
+
+| Senaryo | Yöntem | Karşılanan talep % | Kritik nokta % | Ort. teslim (dk) | En uzun teslim (dk) | Toplam km | Çözüm süresi (sn) |
+|---|---|---|---|---|---|---|---|
+| S1 | Basit | 100 | 100,0 | 30,7 | 86,3 | 85,2 | 1,2 |
+| S1 | Optimize | 100 | 100,0 | 32,4 | 69,7 | 73,1 | 6,2 |
+| S2 | Basit | 70 | 46,4 | 18,4 | 39,7 | 36,6 | 1,0 |
+| S2 | Optimize | 70 | 100,0 | 52,7 | 122,7 | 117,7 | 6,2 |
+| S3 | Basit | 100 | 100,0 | 31,1 | 83,8 | 88,6 | 1,4 |
+| S3 | Optimize | 100 | 100,0 | 33,4 | 81,7 | 83,5 | 6,5 |
+
+Her değer 10 tekrarın ortalamasıdır; 10 tekrar her senaryoda birebir aynı çıktı. Çözüm süresine sokak mesafelerinin hesabı dahildir (T5 sınırı 30 sn). [60 ölçümün ham verisi](../data/t1-t2-sokak.csv), betik aynı: `data/t1_t2.py`.
+
+## İlk ölçüm: kuş uçuşu × 1,3 · 27 Aralık 2026
+
+K9'dan önceki mesafe hesabıyla, eski konumlarla. Karşılaştırma için saklanır.
 
 **T1 geçti.** Optimize planın karşıladığı talep üç senaryonun ortalamasında tam %90 oldu. Basit plan da bu orana ulaştı. Fark stok kıtlığında ortaya çıktı. S2'de iki yöntem de toplam talebin %70'ini karşılarken kritik talebin karşılanma oranı %35,7'den %100'e çıktı.
 
