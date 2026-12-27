@@ -8,6 +8,18 @@ Her senaryoda 3 depo, 5 araç ve 20 noktaya dağılmış 2.000 kişi bulunur. S1
 
 Basit planda ilk hazır olan araç, yük verebildiği en yakın noktayı seçer. Optimize plan kritik talebe öncelik verir. Her iki yöntem aynı senaryo dosyalarını kullandı. Yerel FastAPI test istemcisi geçici bir veritabanında her senaryo ve yöntem için 10 kez plan üretti. Aşağıdaki değerler toplam 60 API yanıtından hesaplandı. Tekrarlar aynı girdileri kullanır ve bağımsız afet örneklerini temsil etmez.
 
+## Güncel sonuçlar: sokak ağı (K9)
+
+28 Aralık'ta S1–S3 gerçek sokak ağına geçti ve T1/T2 aynı betikle yeniden ölçüldü ([test planı](../06-test-plani.md), [ham veri](../../data/t1-t2-sokak.csv)). İki test de geçti:
+
+| Test | S1 | S2 | S3 | Ölçüt |
+|---|---:|---:|---:|---|
+| T1 · Optimize, toplam talep | %100 | %70 | %100 | Ortalama ≥ %90 → %90 |
+| T1 · S2 kritik talep (basit → optimize) | | %46,4 → %100 | | %100 |
+| T2 · Kritik teslim (basit → optimize) | 44,1 → 16,5 dk (%62,6) | | 41,6 → 16,2 dk (%61,1) | ≥ %20 kısa |
+
+Sokak ağında 10 tekrarın hepsi aynı çıktı; optimize planın çözümü sokak mesafeleri dahil 6,2–6,5 sn sürdü. Aşağıdaki bölümler kuş uçuşu × 1,3 ile alınan **ilk ölçümdür**; iki ölçümde de sonuç değişmedi.
+
 ## T1 · Talebin karşılanması
 
 Karşılanma oranı, teslim edilen talebin kilogram cinsinden toplam talebe oranıdır. Kritik sütunlarında yalnızca kritik noktaların talebi hesaba katılır.

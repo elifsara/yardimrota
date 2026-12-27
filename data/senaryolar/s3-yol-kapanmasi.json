@@ -1,6 +1,7 @@
 {
   "id": "s3",
   "ad": "Yol kapanması",
+  "yol_agi": "sokak",
   "malzemeler": {
     "su_l": 1,
     "gida_koli": 5,
@@ -11,7 +12,7 @@
     {
       "id": "D1",
       "ad": "Merkez deposu",
-      "konum": [38.6748, 39.2225],
+      "konum": [38.675575, 39.222693],
       "stok": {
         "su_l": 2700,
         "gida_koli": 180,
@@ -22,7 +23,7 @@
     {
       "id": "D2",
       "ad": "Batı deposu",
-      "konum": [38.6622, 39.1593],
+      "konum": [38.663786, 39.159435],
       "stok": {
         "su_l": 2700,
         "gida_koli": 180,
@@ -33,7 +34,7 @@
     {
       "id": "D3",
       "ad": "Doğu deposu",
-      "konum": [38.6911, 39.2874],
+      "konum": [38.689571, 39.284929],
       "stok": {
         "su_l": 1500,
         "gida_koli": 100,
@@ -202,7 +203,7 @@
     {
       "id": "N13",
       "ad": "Toplanma alanı 13",
-      "konum": [38.6739, 39.1325],
+      "konum": [38.673649, 39.129455],
       "kisi": 100,
       "oncelik": "yuksek",
       "talep": {
@@ -267,7 +268,7 @@
     {
       "id": "N18",
       "ad": "Toplanma alanı 18",
-      "konum": [38.6811, 39.3002],
+      "konum": [38.676348, 39.295651],
       "kisi": 140,
       "oncelik": "yuksek",
       "talep": {
@@ -336,23 +337,11 @@
       "hiz_kmsa": 30
     }
   ],
-  "kapali_yollar": [
-    [
-      "N05",
-      "N06"
-    ],
-    [
-      "N02",
-      "N07"
-    ],
-    [
-      "N11",
-      "N14"
-    ],
-    [
-      "N18",
-      "N20"
-    ]
+  "kapali_sokaklar": [
+    [38.67964, 39.243206],
+    [38.666461, 39.237707],
+    [38.660023, 39.182277],
+    [38.676225, 39.293004]
   ],
   "varsayimlar": {
     "yol_katsayisi": 1.3,
