@@ -80,13 +80,33 @@ data class TeslimatIstegi(
     val zaman: String
 )
 
+/** Aracın dolaşırken uğradığı, ama durmadığı nokta ya da depo (#28). */
+data class GecisNoktasiDto(
+    val id: String,
+    val konum: List<Double>
+)
+
 data class DurakDto(
     val sira: Int,
     @SerializedName("nokta_id") val noktaId: String,
     val konum: List<Double>,
     @SerializedName("varis_dk") val varisDk: Double,
-    val yuk: Miktarlar
-)
+    val yuk: Miktarlar,
+    /**
+     * Bir önceki duraktan (ilk durakta depodan) bu durağa giderken geçilen noktalar, uçlar hariç.
+     * Eski planlarda alan yoktur ve Gson null bırakır: [gecisler] kullan.
+     */
+    @SerializedName("gecilecek_noktalar") val gecilecekNoktalar: List<GecisNoktasiDto>? = null
+) {
+    val gecisler: List<GecisNoktasiDto> get() = gecilecekNoktalar.orEmpty()
+}
+
+/**
+ * Haritada çizilecek çizginin noktaları: başlangıç → (geçişler → durak) × n.
+ * [baslangic] aracın deposunun konumu; Meryem Polyline'a sırayla verir.
+ */
+fun RotaDto.cizgiNoktalari(baslangic: List<Double>): List<List<Double>> =
+    listOf(baslangic) + duraklar.sortedBy { it.sira }.flatMap { d -> d.gecisler.map { it.konum } + listOf(d.konum) }
 
 data class RotaDto(
     @SerializedName("plan_id") val planId: String,

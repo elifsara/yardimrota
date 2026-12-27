@@ -82,6 +82,8 @@ vm.teslimEt("N01", durak.yuk)                   // null → kuyruğa yazıldı
 
 Sunucunun reddettiği kayıtlar `KayitDeposu.hataliKayitlar` akışında, `kaliciHata` alanında Türkçe mesajla durur (ör. "Nokta bulunamadı (N99 senaryoda yok)"). Ekran bunu olduğu gibi gösterebilir.
 
+Harita çizgisi: `durum.rota?.cizgiNoktalari(depoKonumu)` depo → (geçişler → durak) × n sırasıyla konum listesi verir. Geçiş noktalarına işaret konmaz, araç orada durmaz (#28).
+
 `viewModel(...)` için `androidx.lifecycle.viewmodel.compose.viewModel` import edilir.
 
 ## Çevrimdışı kural

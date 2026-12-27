@@ -33,8 +33,10 @@ class SahteApiServisi(private val gecikmeMs: Long = 400) : ApiServisi {
         "A1" to RotaDto(
             planId = "p-sahte", aracId = "A1", toplamKm = 6.8,
             duraklar = listOf(
-                DurakDto(1, "N01", listOf(38.6810, 39.2260), 12.0, Miktarlar(360.0, 24.0, 120.0, 6.0)),
-                DurakDto(2, "N02", listOf(38.6690, 39.2350), 31.0, Miktarlar(240.0, 16.0, 80.0, 4.0))
+                DurakDto(1, "N01", listOf(38.6810, 39.2260), 12.0, Miktarlar(360.0, 24.0, 120.0, 6.0), emptyList()),
+                // N01–N02 yolu kapalı varsayımı: araç depo üzerinden dolaşır (#28)
+                DurakDto(2, "N02", listOf(38.6690, 39.2350), 31.0, Miktarlar(240.0, 16.0, 80.0, 4.0),
+                    gecilecekNoktalar = listOf(GecisNoktasiDto("D1", listOf(38.6748, 39.2225))))
             )
         ),
         "A2" to RotaDto(
