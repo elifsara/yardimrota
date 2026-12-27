@@ -51,6 +51,12 @@ class SahaViewModel(
     private val _durum = MutableStateFlow(SahaDurumu())
     val durum: StateFlow<SahaDurumu> = _durum.asStateFlow()
 
+    /**
+     * Bu cihazda girilen ihtiyaçlar (nokta id → yeni hali). Kayıt kuyrukta beklerken ya da
+     * önbellekten yüklenirken liste eski değeri göstermesin diye sunucu verisinin üstüne yazılır.
+     */
+    private val yerelIhtiyaclar = mutableMapOf<String, IhtiyacNoktasiDto>()
+
     init { noktalariYukle() }
 
     fun noktalariYukle() {
@@ -61,7 +67,7 @@ class SahaViewModel(
                 _durum.update {
                     it.copy(
                         yukleniyor = false,
-                        noktalar = sonuc.veri.ihtiyacNoktalari,
+                        noktalar = sonuc.veri.ihtiyacNoktalari.map { n -> yerelIhtiyaclar[n.id] ?: n },
                         depolar = sonuc.veri.depolar,
                         kapaliYerler = (sonuc.veri.kapaliYerler + it.kapaliYerler).distinct(),
                         onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten }
@@ -86,7 +92,15 @@ class SahaViewModel(
         if (hata != null) return hata
         viewModelScope.launch {
             kayitDeposu.ihtiyacKaydet(senaryoId, noktaId, kisi, oncelik, talep)
-            _durum.update { it.copy(mesaj = "Kaydedildi. İnternet gelince gönderilecek.") }
+            _durum.update { d ->
+                d.copy(
+                    noktalar = d.noktalar.map { n ->
+                        if (n.id != noktaId) n
+                        else n.copy(kisi = kisi, oncelik = oncelik, talep = talep).also { yerelIhtiyaclar[noktaId] = it }
+                    },
+                    mesaj = "Kaydedildi. İnternet gelince gönderilecek."
+                )
+            }
         }
         return null
     }

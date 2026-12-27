@@ -52,6 +52,25 @@ class ViewModelTest {
     }
 
     @Test
+    fun saha_kaydedilen_ihtiyac_listede_hemen_ve_yeniden_yuklemede_gorunur() = runTest(dispatcher) {
+        val vm = SahaViewModel(veri, depo, "ornek")
+        advanceUntilIdle()
+        val talep = Miktarlar(suL = 999.0, battaniye = 7.0)
+        assertNull(vm.ihtiyacKaydet("N01", 321, "normal", talep))
+        advanceUntilIdle()
+        fun n01() = vm.durum.value.noktalar.single { it.id == "N01" }
+        assertEquals(321, n01().kisi)
+        assertEquals("normal", n01().oncelik)
+        assertEquals(talep, n01().talep)
+
+        // Kayıt henüz sunucuya gitmedi; sunucu eski değeri dönse de liste geri dönmemeli.
+        vm.noktalariYukle()
+        advanceUntilIdle()
+        assertEquals(321, n01().kisi)
+        assertEquals(3, vm.durum.value.noktalar.size)
+    }
+
+    @Test
     fun saha_gecersiz_girisi_reddeder() = runTest(dispatcher) {
         val vm = SahaViewModel(veri, depo, "ornek")
         advanceUntilIdle()
