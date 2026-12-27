@@ -3,18 +3,26 @@ package com.yardimrota.app
 import android.app.Application
 import com.yardimrota.app.data.local.YardimRotaVeritabani
 import com.yardimrota.app.data.remote.AgIstemcisi
+import com.yardimrota.app.data.remote.ApiServisi
+import com.yardimrota.app.data.remote.SahteApiServisi
 import com.yardimrota.app.data.repo.KayitDeposu
+import com.yardimrota.app.sync.SenkronPlanlayici
 import org.osmdroid.config.Configuration
 
 /**
  * Uygulama genelinde tek örnek nesneler (basit, elle bağımlılık yönetimi).
- * Proje büyürse Hilt'e geçilebilir.
+ * BuildConfig.SAHTE_API true ise sunucu yerine SahteApiServisi kullanılır.
  */
 class YardimRotaApp : Application() {
 
     val veritabani by lazy { YardimRotaVeritabani.olustur(this) }
-    val api by lazy { AgIstemcisi.olustur(BuildConfig.API_TABAN_URL) }
-    val kayitDeposu by lazy { KayitDeposu(this, veritabani.bekleyenKayitDao()) }
+    val api: ApiServisi by lazy {
+        if (BuildConfig.SAHTE_API) SahteApiServisi() else AgIstemcisi.olustur(BuildConfig.API_TABAN_URL)
+    }
+    val kayitDeposu by lazy {
+        KayitDeposu(veritabani.bekleyenKayitDao(), senkronuTetikle = { SenkronPlanlayici.planla(this) })
+    }
+    val senaryoId: String get() = BuildConfig.SENARYO_ID
 
     override fun onCreate() {
         super.onCreate()

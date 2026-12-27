@@ -19,6 +19,10 @@ android {
 
         // Emülatörden bilgisayardaki sunucu: 10.0.2.2. Gerçek telefonda bilgisayarın IP'si yazılır.
         buildConfigField("String", "API_TABAN_URL", "\"http://10.0.2.2:8000/\"")
+        // Sunucu hazır olana kadar sahte API (H3–H5). Gerçek sunucuya geçince false yap.
+        buildConfigField("boolean", "SAHTE_API", "true")
+        // Sahte API "ornek" senaryosunu kullanır; gerçek sunucuda "s1" vb.
+        buildConfigField("String", "SENARYO_ID", "\"ornek\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

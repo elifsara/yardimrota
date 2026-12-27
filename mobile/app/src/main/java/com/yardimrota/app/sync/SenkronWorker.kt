@@ -9,20 +9,15 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.yardimrota.app.YardimRotaApp
 import java.util.concurrent.TimeUnit
 
-/**
- * Bekleyen kayıtları sunucuya gönderir. İnternet gelince WorkManager çalıştırır.
- *
- * TODO (İP-4, H6):
- *  - dao.hepsi() ile kayıtları sırayla al
- *  - Türe göre JSON'u ilgili DTO'ya çevirip ApiServisi ile gönder
- *  - 2xx (veya sunucu "zaten işlendi" derse) → dao.sil(id); ağ hatası → Result.retry()
- *  - Kabul testi: docs/06-test-plani.md T4 (uçak modunda 20 kayıt, sunucuda 20 kayıt)
- */
+/** İnternet gelince WorkManager çalıştırır; işi [Senkronizator] yapar. */
 class SenkronWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        return Result.success()
+        val app = applicationContext as YardimRotaApp
+        val sonuc = Senkronizator(app.veritabani.bekleyenKayitDao(), app.api).calistir()
+        return if (sonuc.tekrarDenenmeli) Result.retry() else Result.success()
     }
 }
 

@@ -6,8 +6,10 @@ import androidx.room.PrimaryKey
 enum class KayitTuru { IHTIYAC, YOL_KAPANMASI, TESLIMAT }
 
 /**
- * Sunucuya henüz gönderilmemiş kayıt. Önce buraya yazılır, SenkronWorker gönderince silinir.
+ * Sunucuya henüz gönderilmemiş kayıt. Önce buraya yazılır, Senkronizator gönderince silinir.
  * cihazKayitId sunucuya da gider; aynı kayıt iki kez gelirse sunucu tekrar işlemez.
+ *
+ * [kaliciHata] dolu ise sunucu kaydı reddetmiştir (4xx); tekrar denenmez, kullanıcıya gösterilir.
  */
 @Entity(tableName = "bekleyen_kayitlar")
 data class BekleyenKayit(
@@ -15,5 +17,6 @@ data class BekleyenKayit(
     val tur: KayitTuru,
     val govdeJson: String,
     val olusturmaZamani: Long = System.currentTimeMillis(),
-    val denemeSayisi: Int = 0
+    val denemeSayisi: Int = 0,
+    val kaliciHata: String? = null
 )

@@ -1,0 +1,99 @@
+package com.yardimrota.app.ui.saha
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.yardimrota.app.YardimRotaApp
+import com.yardimrota.app.data.remote.ApiServisi
+import com.yardimrota.app.data.remote.IhtiyacNoktasiDto
+import com.yardimrota.app.data.remote.Miktarlar
+import com.yardimrota.app.data.repo.KayitDeposu
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Saha ekranlarının durumu. Ekran yalnızca bunu okur. */
+data class SahaDurumu(
+    val yukleniyor: Boolean = true,
+    val noktalar: List<IhtiyacNoktasiDto> = emptyList(),
+    val yuklemeHatasi: String? = null,
+    /** Son kaydetme denemesinin sonucu; ekran gösterdikten sonra mesajGosterildi() çağırır. */
+    val mesaj: String? = null
+)
+
+val ONCELIKLER = listOf("kritik", "yuksek", "normal")
+
+/**
+ * Meryem için kullanım:
+ * ```
+ * val vm: SahaViewModel = viewModel(factory = SahaViewModel.Fabrika)
+ * val durum by vm.durum.collectAsState()
+ * vm.ihtiyacKaydet("N01", kisi = 120, oncelik = "kritik", talep = Miktarlar(suL = 360.0))
+ * ```
+ */
+class SahaViewModel(
+    private val api: ApiServisi,
+    private val kayitDeposu: KayitDeposu,
+    private val senaryoId: String
+) : ViewModel() {
+
+    private val _durum = MutableStateFlow(SahaDurumu())
+    val durum: StateFlow<SahaDurumu> = _durum.asStateFlow()
+
+    init { noktalariYukle() }
+
+    fun noktalariYukle() {
+        _durum.update { it.copy(yukleniyor = true, yuklemeHatasi = null) }
+        viewModelScope.launch {
+            try {
+                val senaryo = api.senaryo(senaryoId)
+                _durum.update { it.copy(yukleniyor = false, noktalar = senaryo.ihtiyacNoktalari) }
+            } catch (e: Exception) {
+                // TODO (İP-4a): son senaryoyu Room'da önbelleğe al, çevrimdışıyken oradan göster
+                _durum.update { it.copy(yukleniyor = false, yuklemeHatasi = "Noktalar yüklenemedi: ${e.message}") }
+            }
+        }
+    }
+
+    /** Doğrulama hatası varsa mesajını döner, kaydetmez. Başarılıysa null döner. */
+    fun ihtiyacKaydet(noktaId: String, kisi: Int, oncelik: String, talep: Miktarlar): String? {
+        val hata = when {
+            _durum.value.noktalar.none { it.id == noktaId } -> "Nokta bulunamadı"
+            kisi < 0 -> "Kişi sayısı negatif olamaz"
+            oncelik !in ONCELIKLER -> "Geçersiz öncelik"
+            talep.negatifVarMi() -> "Miktarlar negatif olamaz"
+            talep.bosMu() -> "En az bir malzeme miktarı girin"
+            else -> null
+        }
+        if (hata != null) return hata
+        viewModelScope.launch {
+            kayitDeposu.ihtiyacKaydet(senaryoId, noktaId, kisi, oncelik, talep)
+            _durum.update { it.copy(mesaj = "Kaydedildi. İnternet gelince gönderilecek.") }
+        }
+        return null
+    }
+
+    fun yolKapanmasiBildir(a: String, b: String): String? {
+        if (a == b) return "İki farklı nokta seçin"
+        viewModelScope.launch {
+            kayitDeposu.yolKapanmasiKaydet(senaryoId, a, b)
+            _durum.update { it.copy(mesaj = "Kapalı yol bildirildi.") }
+        }
+        return null
+    }
+
+    fun mesajGosterildi() = _durum.update { it.copy(mesaj = null) }
+
+    companion object {
+        val Fabrika = viewModelFactory {
+            initializer {
+                val app = this[APPLICATION_KEY] as YardimRotaApp
+                SahaViewModel(app.api, app.kayitDeposu, app.senaryoId)
+            }
+        }
+    }
+}

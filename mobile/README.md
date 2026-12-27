@@ -60,6 +60,28 @@ com.yardimrota.app
 5. **Şoför → Durak detayı:** yük listesi, teslim edilen miktarı düzenle → *Teslim edildi*
 6. Üst çubukta senkronizasyon durumu: "3 kayıt bekliyor" / "Güncel"
 
+## Ekranlar için veri (Meryem)
+
+Ekranlar veriyi ViewModel'lerden alır, API'ye veya Room'a doğrudan dokunmaz. Sunucu hazır olana kadar `SAHTE_API = true` (`app/build.gradle.kts`): veriler `SahteApiServisi` içinde (3 nokta, 2 araç).
+
+```kotlin
+// Saha
+val vm: SahaViewModel = viewModel(factory = SahaViewModel.Fabrika)
+val durum by vm.durum.collectAsState()          // yukleniyor, noktalar, yuklemeHatasi, mesaj
+val hata = vm.ihtiyacKaydet("N01", kisi = 120, oncelik = "kritik", talep = Miktarlar(suL = 360.0))
+// hata == null → kaydedildi; değilse ekranda göster ("Kişi sayısı negatif olamaz" vb.)
+vm.yolKapanmasiBildir("N02", "N03")
+vm.mesajGosterildi()                            // Snackbar gösterildikten sonra
+
+// Şoför
+val vm: SoforViewModel = viewModel(factory = SoforViewModel.Fabrika)
+val durum by vm.durum.collectAsState()          // araclar, seciliArac, rota, teslimEdilenler, hata
+vm.aracSec("A1")                                // rota yüklenir, 30 sn'de bir sürüm kontrol edilir
+vm.teslimEt("N01", durak.yuk)                   // null → kuyruğa yazıldı
+```
+
+`viewModel(...)` için `androidx.lifecycle.viewmodel.compose.viewModel` import edilir.
+
 ## Çevrimdışı kural
 
 Her kayıt önce Room'a `cihaz_kayit_id = UUID.randomUUID()` ile yazılır, sonra WorkManager ile gönderilir. Sunucu aynı kimliği iki kez işlemez (bkz. [API sözleşmesi](../docs/07-api-sozlesmesi.md)). Test: T4 ([test planı](../docs/06-test-plani.md)).

@@ -13,22 +13,44 @@ data class Miktarlar(
     @SerializedName("gida_koli") val gidaKoli: Double = 0.0,
     @SerializedName("battaniye") val battaniye: Double = 0.0,
     @SerializedName("ilac_kiti") val ilacKiti: Double = 0.0
+) {
+    fun negatifVarMi(): Boolean = suL < 0 || gidaKoli < 0 || battaniye < 0 || ilacKiti < 0
+    fun bosMu(): Boolean = suL == 0.0 && gidaKoli == 0.0 && battaniye == 0.0 && ilacKiti == 0.0
+}
+
+data class DepoDto(
+    val id: String,
+    val ad: String,
+    val konum: List<Double>           // [enlem, boylam]
 )
 
 data class IhtiyacNoktasiDto(
     val id: String,
     val ad: String,
-    val konum: List<Double>,          // [enlem, boylam]
+    val konum: List<Double>,
     val kisi: Int,
     val oncelik: String,              // kritik / yuksek / normal
     val talep: Miktarlar
 )
 
+data class AracDto(
+    val id: String,
+    val depo: String,
+    @SerializedName("kapasite_kg") val kapasiteKg: Double
+)
+
 data class SenaryoDto(
     val id: String,
     val ad: String,
-    @SerializedName("ihtiyac_noktalari") val ihtiyacNoktalari: List<IhtiyacNoktasiDto>
-    // TODO (İP-4): depolar, araclar ihtiyaç olunca eklenir
+    val depolar: List<DepoDto> = emptyList(),
+    @SerializedName("ihtiyac_noktalari") val ihtiyacNoktalari: List<IhtiyacNoktasiDto>,
+    val araclar: List<AracDto> = emptyList()
+)
+
+data class AktifPlanDto(
+    @SerializedName("plan_id") val planId: String,
+    val surum: Int,
+    @SerializedName("arac_idleri") val aracIdleri: List<String>
 )
 
 data class IhtiyacIstegi(
@@ -70,5 +92,6 @@ data class RotaDto(
     @SerializedName("plan_id") val planId: String,
     @SerializedName("arac_id") val aracId: String,
     val duraklar: List<DurakDto>,
-    @SerializedName("toplam_km") val toplamKm: Double
+    @SerializedName("toplam_km") val toplamKm: Double,
+    val surum: Int = 1
 )

@@ -1,0 +1,61 @@
+package com.yardimrota.app.sync
+
+import com.google.gson.Gson
+import com.yardimrota.app.data.local.BekleyenKayitDao
+import com.yardimrota.app.data.local.KayitTuru
+import com.yardimrota.app.data.remote.ApiServisi
+import com.yardimrota.app.data.remote.IhtiyacIstegi
+import com.yardimrota.app.data.remote.TeslimatIstegi
+import com.yardimrota.app.data.remote.YolKapanmasiIstegi
+import retrofit2.Response
+import java.io.IOException
+
+data class SenkronSonucu(val gonderilen: Int, val hatali: Int, val bekleyen: Int) {
+    val tekrarDenenmeli: Boolean get() = bekleyen > 0
+}
+
+/**
+ * Bekleyen kayıtları sırayla sunucuya gönderir. Kurallar docs/07 "Mobil kayıtların yanıt kuralları":
+ * 2xx → sil · 4xx → kalıcı hata, tekrar yok · 5xx / ağ hatası → beklet, sonra tekrar dene.
+ * Android'den bağımsızdır; birim testlerle sınanır, WorkManager yalnızca çağırır.
+ */
+class Senkronizator(
+    private val dao: BekleyenKayitDao,
+    private val api: ApiServisi,
+    private val gson: Gson = Gson()
+) {
+    suspend fun calistir(): SenkronSonucu {
+        var gonderilen = 0
+        var hatali = 0
+        var bekleyen = 0
+        for (kayit in dao.gonderilecekler()) {
+            val yanit: Response<Unit> = try {
+                when (kayit.tur) {
+                    KayitTuru.IHTIYAC -> api.ihtiyacGonder(gson.fromJson(kayit.govdeJson, IhtiyacIstegi::class.java))
+                    KayitTuru.YOL_KAPANMASI -> api.yolKapanmasiGonder(gson.fromJson(kayit.govdeJson, YolKapanmasiIstegi::class.java))
+                    KayitTuru.TESLIMAT -> api.teslimatGonder(gson.fromJson(kayit.govdeJson, TeslimatIstegi::class.java))
+                }
+            } catch (e: IOException) {
+                // Ağ yok: bu turda kalanları denemenin anlamı yok, hepsi beklemede kalır.
+                dao.denemeArttir(kayit.cihazKayitId)
+                return SenkronSonucu(gonderilen, hatali, bekleyen + kalanSayisi(kayit.cihazKayitId))
+            }
+            when (yanit.code()) {
+                in 200..299 -> { dao.sil(kayit.cihazKayitId); gonderilen++ }
+                in 400..499 -> {
+                    val govde = yanit.errorBody()?.string()?.take(300).orEmpty()
+                    dao.hataliIsaretle(kayit.cihazKayitId, "HTTP ${yanit.code()} $govde".trim())
+                    hatali++
+                }
+                else -> { dao.denemeArttir(kayit.cihazKayitId); bekleyen++ }
+            }
+        }
+        return SenkronSonucu(gonderilen, hatali, bekleyen)
+    }
+
+    private suspend fun kalanSayisi(buKayitId: String): Int {
+        val liste = dao.gonderilecekler()
+        val sira = liste.indexOfFirst { it.cihazKayitId == buKayitId }
+        return if (sira < 0) 0 else liste.size - sira
+    }
+}

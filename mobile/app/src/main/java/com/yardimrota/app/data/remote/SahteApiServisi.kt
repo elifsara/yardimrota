@@ -1,0 +1,71 @@
+package com.yardimrota.app.data.remote
+
+import kotlinx.coroutines.delay
+import retrofit2.Response
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Sunucu hazır olana kadar (H3–H5) ekranların kullandığı sahte API.
+ * Veriler data/senaryolar/ornek-mini.json ile aynı, 2 araç eklendi.
+ * Aynı cihaz_kayit_id ikinci kez gelirse 200 döner (gerçek sunucu kuralı, docs/07).
+ */
+class SahteApiServisi(private val gecikmeMs: Long = 400) : ApiServisi {
+
+    /** Gelen kayıtlar (test ve hata ayıklama için). */
+    val alinanKayitlar = ConcurrentHashMap<String, Any>()
+
+    private val senaryo = SenaryoDto(
+        id = "ornek",
+        ad = "Biçim örneği (sahte veri)",
+        depolar = listOf(DepoDto("D1", "Merkez depo", listOf(38.6748, 39.2225))),
+        ihtiyacNoktalari = listOf(
+            IhtiyacNoktasiDto("N01", "Toplanma alanı 1", listOf(38.6810, 39.2260), 120, "kritik",
+                Miktarlar(360.0, 24.0, 120.0, 6.0)),
+            IhtiyacNoktasiDto("N02", "Toplanma alanı 2", listOf(38.6690, 39.2350), 80, "yuksek",
+                Miktarlar(240.0, 16.0, 80.0, 4.0)),
+            IhtiyacNoktasiDto("N03", "Toplanma alanı 3", listOf(38.6600, 39.2100), 60, "normal",
+                Miktarlar(180.0, 12.0, 60.0, 3.0))
+        ),
+        araclar = listOf(AracDto("A1", "D1", 1500.0), AracDto("A2", "D1", 1000.0))
+    )
+
+    private val rotalar = mapOf(
+        "A1" to RotaDto(
+            planId = "p-sahte", aracId = "A1", toplamKm = 6.8,
+            duraklar = listOf(
+                DurakDto(1, "N01", listOf(38.6810, 39.2260), 12.0, Miktarlar(360.0, 24.0, 120.0, 6.0)),
+                DurakDto(2, "N02", listOf(38.6690, 39.2350), 31.0, Miktarlar(240.0, 16.0, 80.0, 4.0))
+            )
+        ),
+        "A2" to RotaDto(
+            planId = "p-sahte", aracId = "A2", toplamKm = 4.1,
+            duraklar = listOf(
+                DurakDto(1, "N03", listOf(38.6600, 39.2100), 15.0, Miktarlar(180.0, 12.0, 60.0, 3.0))
+            )
+        )
+    )
+
+    override suspend fun saglik(): Map<String, String> = mapOf("durum" to "ayakta (sahte)")
+
+    override suspend fun senaryo(senaryoId: String): SenaryoDto { delay(gecikmeMs); return senaryo }
+
+    override suspend fun aktifPlan(senaryoId: String): AktifPlanDto {
+        delay(gecikmeMs)
+        return AktifPlanDto("p-sahte", surum = 1, aracIdleri = rotalar.keys.toList())
+    }
+
+    override suspend fun rota(planId: String, aracId: String): RotaDto {
+        delay(gecikmeMs)
+        return rotalar[aracId] ?: error("Sahte API: $aracId için rota yok")
+    }
+
+    override suspend fun ihtiyacGonder(istek: IhtiyacIstegi) = kaydet(istek.cihazKayitId, istek)
+    override suspend fun yolKapanmasiGonder(istek: YolKapanmasiIstegi) = kaydet(istek.cihazKayitId, istek)
+    override suspend fun teslimatGonder(istek: TeslimatIstegi) = kaydet(istek.cihazKayitId, istek)
+
+    private suspend fun kaydet(id: String, govde: Any): Response<Unit> {
+        delay(gecikmeMs)
+        val yeni = alinanKayitlar.putIfAbsent(id, govde) == null
+        return if (yeni) Response.success(201, Unit) else Response.success(200, Unit)
+    }
+}

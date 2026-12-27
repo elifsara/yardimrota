@@ -1,26 +1,51 @@
 package com.yardimrota.app.data.repo
 
-import android.content.Context
 import com.google.gson.Gson
 import com.yardimrota.app.data.local.BekleyenKayit
 import com.yardimrota.app.data.local.BekleyenKayitDao
 import com.yardimrota.app.data.local.KayitTuru
-import com.yardimrota.app.sync.SenkronPlanlayici
+import com.yardimrota.app.data.remote.IhtiyacIstegi
+import com.yardimrota.app.data.remote.Miktarlar
+import com.yardimrota.app.data.remote.TeslimatIstegi
+import com.yardimrota.app.data.remote.YolKapanmasiIstegi
 import kotlinx.coroutines.flow.Flow
+import java.time.OffsetDateTime
+import java.util.UUID
 
 /**
  * "Önce yerele yaz, sonra gönder" kuralı: ekranlar sunucuya doğrudan POST atmaz, buraya kaydeder.
+ * Kayıt internet olmasa da başarılı olur; [senkronuTetikle] bağlantı gelince gönderimi başlatır.
  */
 class KayitDeposu(
-    private val context: Context,
     private val dao: BekleyenKayitDao,
-    private val gson: Gson = Gson()
+    private val senkronuTetikle: () -> Unit,
+    private val gson: Gson = Gson(),
+    private val yeniKimlik: () -> String = { UUID.randomUUID().toString() },
+    private val simdi: () -> String = { OffsetDateTime.now().toString() }
 ) {
     val bekleyenSayisi: Flow<Int> = dao.sayiAkisi()
+    val hataliKayitlar: Flow<List<BekleyenKayit>> = dao.hataliAkisi()
 
-    /** [govde] bir istek DTO'su olmalı (IhtiyacIstegi, YolKapanmasiIstegi, TeslimatIstegi). */
-    suspend fun kaydet(cihazKayitId: String, tur: KayitTuru, govde: Any) {
-        dao.ekle(BekleyenKayit(cihazKayitId, tur, gson.toJson(govde)))
-        SenkronPlanlayici.planla(context)
+    suspend fun ihtiyacKaydet(senaryoId: String, noktaId: String, kisi: Int, oncelik: String, talep: Miktarlar): String {
+        val id = yeniKimlik()
+        ekle(id, KayitTuru.IHTIYAC, IhtiyacIstegi(id, senaryoId, noktaId, kisi, oncelik, talep, simdi()))
+        return id
+    }
+
+    suspend fun yolKapanmasiKaydet(senaryoId: String, a: String, b: String): String {
+        val id = yeniKimlik()
+        ekle(id, KayitTuru.YOL_KAPANMASI, YolKapanmasiIstegi(id, senaryoId, a, b, simdi()))
+        return id
+    }
+
+    suspend fun teslimatKaydet(planId: String, aracId: String, noktaId: String, teslimEdilen: Miktarlar): String {
+        val id = yeniKimlik()
+        ekle(id, KayitTuru.TESLIMAT, TeslimatIstegi(id, planId, aracId, noktaId, teslimEdilen, simdi()))
+        return id
+    }
+
+    private suspend fun ekle(id: String, tur: KayitTuru, govde: Any) {
+        dao.ekle(BekleyenKayit(id, tur, gson.toJson(govde)))
+        senkronuTetikle()
     }
 }
