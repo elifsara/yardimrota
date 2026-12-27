@@ -156,5 +156,6 @@ def test_gercek_haritada_sokak_kapaninca_yalniz_etkilenen_araclar_yeni_yol_alir(
 
 
 def test_varsayilan_hesap_sozlesmedeki_alanlari_degistirmez(s1):
-    duraklar = [d for r in planlama.plan_uret(s1, "basit")["araclar"] for d in r["duraklar"]]
+    kus_ucusu = s1.model_copy(update={"yol_agi": "kus_ucusu"})
+    duraklar = [d for r in planlama.plan_uret(kus_ucusu, "basit")["araclar"] for d in r["duraklar"]]
     assert duraklar and not any("yol_cizgisi" in d for d in duraklar)

@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, model_validator
 
 Oncelik = Literal["kritik", "yuksek", "normal"]
 Konum = tuple[float, float]  # (enlem, boylam)
+YolAgi = Literal["kus_ucusu", "sokak"]  # mesafe hesabı: kuş uçuşu × yol katsayısı ya da gerçek sokaklar
 Miktar = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
@@ -40,7 +41,9 @@ class Senaryo(BaseModel):
     depolar: list[Depo]
     ihtiyac_noktalari: list[IhtiyacNoktasi]
     araclar: list[Arac]
-    kapali_yollar: list[tuple[str, str]] = []
+    yol_agi: YolAgi = "kus_ucusu"
+    kapali_yollar: list[tuple[str, str]] = []  # yalnızca kus_ucusu: [nokta_a, nokta_b] çiftleri
+    kapali_sokaklar: list[Konum] = []  # yalnızca sokak: kapanan yerlerin konumları
     varsayimlar: dict[str, float] = {}
 
     @model_validator(mode="after")
@@ -54,6 +57,10 @@ class Senaryo(BaseModel):
         for a in self.araclar:
             if a.depo not in depo_idleri:
                 raise ValueError(f"{a.id} aracının deposu yok: {a.depo}")
+        if self.yol_agi == "sokak" and self.kapali_yollar:
+            raise ValueError("Sokak ağında kapalı yol nokta çiftiyle değil, kapali_sokaklar ile konumla verilir")
+        if self.yol_agi == "kus_ucusu" and self.kapali_sokaklar:
+            raise ValueError("kapali_sokaklar yalnızca yol_agi \"sokak\" olan senaryoda kullanılır")
         for x, y in self.kapali_yollar:
             if x not in tum_idler or y not in tum_idler:
                 raise ValueError(f"Kapalı yolda bilinmeyen kimlik: {x}-{y}")
@@ -86,9 +93,17 @@ class IhtiyacKaydi(SahaKaydi):
 
 
 class YolKapanmasi(SahaKaydi):
+    """Sokak ağlı senaryoda `konum` (kapanan yer), kuş uçuşu senaryoda `a` ve `b` (iki nokta arası yol)."""
     senaryo_id: str
-    a: str
-    b: str
+    a: str | None = None
+    b: str | None = None
+    konum: Konum | None = None
+
+    @model_validator(mode="after")
+    def tek_bicim(self) -> "YolKapanmasi":
+        if (self.konum is None) == (self.a is None or self.b is None):
+            raise ValueError("Ya konum ya da a ve b verilmeli")
+        return self
 
 
 class TeslimatKaydi(SahaKaydi):

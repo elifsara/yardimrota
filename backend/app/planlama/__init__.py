@@ -10,6 +10,7 @@ Kabuller:
 - Kapalı yol kullanılmaz; araç başka bir nokta veya depo üzerinden en kısa yoldan dolaşır.
 """
 import time
+from functools import lru_cache
 
 from ..models import Senaryo
 from .dagitim import basit_plan
@@ -17,15 +18,35 @@ from .mesafe import Harita
 from .metrikler import ozet, plan_ciktisi, rota_ciktisi
 from .ortak import AGIRLIK, EPS
 from .rota import optimize_plan, sirala
+from . import sokak
 from .sokak import SokakHaritasi
 
-__all__ = ["SokakHaritasi", "plan_uret", "yeniden_planla", "yeniden_planla_sokak"]
+__all__ = ["SokakHaritasi", "harita_olustur", "plan_uret", "sokak_parcasi", "yeniden_planla", "yeniden_planla_sokak"]
+
+
+def harita_olustur(senaryo: Senaryo) -> Harita:
+    """Senaryonun `yol_agi` alanına göre harita: sokak ağı (kapali_sokaklar ile) ya da kuş uçuşu × yol katsayısı.
+    Nokta sokak ağının dışındaysa ValueError."""
+    if senaryo.yol_agi == "sokak":
+        return SokakHaritasi(senaryo, senaryo.kapali_sokaklar)
+    return Harita(senaryo)
+
+
+def sokak_parcasi(konum) -> list[tuple[float, float]]:
+    """Konuma en yakın sokağın iki kavşak arasındaki parçası (konumlar). Yakında sokak yoksa ValueError.
+    Aynı sokağın farklı yerinden bildirim aynı parçayı ters sırada verebilir; karşılaştırmada küme kullanın."""
+    return _parca(sokak.ag_yukle(), tuple(konum))
+
+
+@lru_cache(maxsize=512)
+def _parca(ag, konum) -> list[tuple[float, float]]:
+    return [ag.konum[d] for d in ag.sokak_parcasi(konum)]
 
 
 def plan_uret(senaryo: Senaryo, yontem: str, harita: Harita | None = None) -> dict:
-    """`harita` verilmezse kuş uçuşu × yol katsayısı kullanılır; gerçek sokaklar için SokakHaritasi verilir."""
+    """`harita` verilmezse senaryonun `yol_agi` alanına göre seçilir (bkz. harita_olustur)."""
     basla = time.perf_counter()
-    harita = harita or Harita(senaryo)
+    harita = harita or harita_olustur(senaryo)
     planlar = basit_plan(senaryo, harita) if yontem == "basit" else optimize_plan(senaryo, harita)
     return plan_ciktisi(senaryo, planlar, time.perf_counter() - basla, harita)
 

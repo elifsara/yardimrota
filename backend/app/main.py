@@ -83,6 +83,11 @@ def saglik() -> dict:
 @app.post("/senaryolar")
 def senaryo_yukle(senaryo: Senaryo) -> dict:
     """Aynı kimlikle yeniden yükleme senaryoyu ilk hâline döndürür."""
+    if senaryo.yol_agi == "sokak":
+        try:  # her yer sokak ağında mı, kapalı sokaklar bulunuyor mu: plan anında değil şimdi söylensin
+            planlama.harita_olustur(senaryo)
+        except ValueError as h:
+            raise ApiHatasi(400, "sokak_agi_disinda", str(h))
     with YAZMA_KILIDI, depo.baglan() as db:
         depo.senaryo_yaz(db, senaryo)
         depo.planlari_eskit(db, senaryo.id)
@@ -150,9 +155,16 @@ def ihtiyac_bildir(kayit: IhtiyacKaydi) -> JSONResponse:
 
 @app.post("/yol-kapanmalari", status_code=201)
 def yol_kapanmasi_bildir(kayit: YolKapanmasi) -> JSONResponse:
-    """Yolu kapatır; aktif planda bu yolu kullanan araçların kalan rotasını yeniler."""
+    """Yolu kapatır; aktif planda bu yolu kullanan araçların kalan rotasını yeniler.
+
+    Sokak ağlı senaryoda kapanan yer `konum` ile, kuş uçuşu senaryoda iki nokta (`a`, `b`) ile bildirilir.
+    """
     def isle(db) -> dict:
         senaryo = _senaryo(db, kayit.senaryo_id)
+        if senaryo.yol_agi == "sokak":
+            return _sokak_kapat(db, senaryo)
+        if kayit.konum is not None:
+            raise ApiHatasi(400, "nokta_cifti_gerekli", f"{senaryo.id} kuş uçuşu senaryo, yol a ve b ile bildirilir")
         kimlikler = {k.id for k in [*senaryo.depolar, *senaryo.ihtiyac_noktalari]}
         for k in (kayit.a, kayit.b):
             if k not in kimlikler:
@@ -171,6 +183,30 @@ def yol_kapanmasi_bildir(kayit: YolKapanmasi) -> JSONResponse:
             plan["surum"] += 1
             depo.plan_guncelle(db, plan)
         return {"etkilenen_araclar": degisen}
+
+    def _sokak_kapat(db, senaryo: Senaryo) -> dict:
+        if kayit.konum is None:
+            raise ApiHatasi(400, "konum_gerekli", f"{senaryo.id} sokak ağlı senaryo, kapanan yer konumla bildirilir")
+        try:
+            parca = planlama.sokak_parcasi(kayit.konum)
+        except ValueError as h:
+            raise ApiHatasi(400, "sokak_bulunamadi", str(h))
+        yanit = {"kapanan_sokak": [list(k) for k in parca]}
+        if any(set(planlama.sokak_parcasi(k)) == set(parca) for k in senaryo.kapali_sokaklar):
+            return {"etkilenen_araclar": [], **yanit}  # aynı sokak zaten kapalı
+        onceki = list(senaryo.kapali_sokaklar)
+        senaryo.kapali_sokaklar.append(kayit.konum)
+        depo.senaryo_yaz(db, senaryo)
+        plan = depo.aktif_plan(db, senaryo.id)
+        if plan is None:
+            return {"etkilenen_araclar": [], **yanit}
+        degisen = planlama.yeniden_planla_sokak(senaryo, plan, onceki, [kayit.konum],
+                                                depo.teslim_edilenler(db, plan["plan_id"]))
+        if degisen:
+            plan["surum"] += 1
+            depo.plan_guncelle(db, plan)
+        return {"etkilenen_araclar": degisen, **yanit}
+
     return _tek_kez(kayit, "yol_kapanmasi", isle)
 
 

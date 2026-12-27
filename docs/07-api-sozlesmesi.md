@@ -13,7 +13,7 @@
 | GET | `/senaryolar/{senaryo_id}` | Mobil | Depolar, noktalar, araçlar (seçim listeleri için; yanıt senaryo JSON'unun aynısı) |
 | GET | `/senaryolar/{senaryo_id}/aktif-plan` | Mobil (şoför) | Şoförün kullanacağı güncel plan: `{ "plan_id": "p-001", "surum": 3, "arac_idleri": ["A1", "A2"] }`. Plan yoksa 404 `plan_yok` |
 | POST | `/ihtiyaclar` | Mobil (saha) | Bir noktanın güncel ihtiyacı |
-| POST | `/yol-kapanmalari` | Mobil (saha) | Kapalı yol bildirimi, ilgili rotalar yeniden planlanır |
+| POST | `/yol-kapanmalari` | Mobil (saha) | Kapalı yol bildirimi (sokak ağında konumla), ilgili rotalar yeniden planlanır |
 | POST | `/planlar` | Koordinatör / test | Plan üretir: `{ "senaryo_id": "s1", "yontem": "basit" \| "optimize" }`. Son üretilen optimize plan senaryonun **aktif planı** olur |
 | GET | `/planlar/{plan_id}` | Hepsi | Plan + metrikler |
 | GET | `/planlar/{plan_id}/araclar/{arac_id}/rota` | Mobil (şoför) | Aracın durak listesi |
@@ -35,9 +35,14 @@
 ```
 
 `POST /yol-kapanmalari`
+
+Senaryonun `yol_agi` değeri `"sokak"` ise (S1–S3, karar K9) kapanan yer **konumla** bildirilir. Saha görevlisi haritada yola dokunur; sunucu o konumun 100 m yakınındaki en yakın sokağı iki kavşak arasında, iki yönde kapatır.
 ```json
-{ "cihaz_kayit_id": "…", "senaryo_id": "s3", "a": "N03", "b": "N07", "zaman": "…" }
+{ "cihaz_kayit_id": "…", "senaryo_id": "s3", "konum": [38.6795, 39.2291], "zaman": "…" }
 ```
+Yanıt (201): `{ "cihaz_kayit_id": "…", "durum": "islendi", "etkilenen_araclar": ["A1"], "kapanan_sokak": [[38.6791, 39.2284], [38.6798, 39.2297]] }`. `kapanan_sokak` kapatılan parçanın çizgisidir, haritada gösterilir. Aynı sokak yeniden bildirilirse rota değişmez, `etkilenen_araclar` boş döner.
+
+`yol_agi` `"kus_ucusu"` olan senaryoda (testler, eski biçim) yol iki nokta ile bildirilir: `{ …, "a": "N03", "b": "N07", … }`. Bir istekte ya `konum` ya da `a` ve `b` bulunur.
 
 `GET /planlar/{plan_id}/araclar/A1/rota` yanıtı
 ```json
@@ -55,6 +60,8 @@
 ```
 
 `gecilecek_noktalar`: Araç kapalı yolun etrafından dolaşıyorsa, bir önceki duraktan (ilk durakta depodan) bu durağa giderken geçtiği nokta ve depolar, sırasıyla. Bacağın iki ucu listeye girmez. Dolaşma yoksa boş liste `[]` döner, alan her durakta bulunur. Araç bu noktalarda durmaz, harita çizgisi bunların üzerinden çizilir.
+
+`yol_cizgisi`: Sokak ağlı senaryoda (`yol_agi: "sokak"`) her durakta bulunur: bir önceki duraktan (ilk durakta depodan) bu durağa sokaklar üzerinden çizilecek `[enlem, boylam]` listesi, **iki uç dahil**. Bu senaryolarda `gecilecek_noktalar` boştur, araç başka nokta üzerinden değil sokaklardan dolaşır. Kuş uçuşu senaryoda `yol_cizgisi` yoktur; mobil o zaman depo → `gecilecek_noktalar` → durak düz çizgisini çizer. Aracın bütün rotası yaklaşık 7–18 KB (gzip ile 2–4 KB); rota yalnızca `surum` değişince çekildiği için 5 sn'lik sorguyu büyütmez.
 
 `POST /teslimatlar`
 ```json
@@ -106,6 +113,10 @@ Hata yanıtı: `{ "hata": "nokta_bulunamadi", "mesaj": "N99 senaryoda yok" }` (H
 | `nokta_bulunamadi` | 404 | Nokta senaryoda ya da aracın rotasında yok |
 | `bilinmeyen_malzeme` | 400 | Senaryoda tanımlı olmayan malzeme kodu |
 | `gecersiz_yol` | 400 | Yolun iki ucu aynı |
+| `konum_gerekli` | 400 | Sokak ağlı senaryoya `a`/`b` ile kapanma bildirildi |
+| `nokta_cifti_gerekli` | 400 | Kuş uçuşu senaryoya `konum` ile kapanma bildirildi |
+| `sokak_bulunamadi` | 400 | Bildirilen konumun 100 m yakınında sokak yok |
+| `sokak_agi_disinda` | 400 | `POST /senaryolar`: bir depo veya nokta sokak ağına 1 km'den uzak, ya da kapalı sokak konumunda sokak yok |
 | `kayit_kimligi_cakisti` | 400 | Aynı `cihaz_kayit_id` başka türde bir kayıtta kullanılmış |
 | `gecersiz_istek` | 422 | Eksik alan, yanlış tür veya negatif miktar |
 
