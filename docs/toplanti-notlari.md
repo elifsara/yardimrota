@@ -70,3 +70,6 @@ Yeni toplantı en üste eklenir. Kararlar ayrıca [Karar kaydı](#karar-kaydı) 
 |---|---|---|---|---|
 | K1 | 27.12.2026 | Takım lideri Elif; görevler 5 kişiye dağıtıldı | Meryem ve Kübra katıldı | Elif |
 | K2 | 27.12.2026 | Mobil JSON için Gson | Ekipte Gson deneyimi var | Elif |
+| K3 | 27.12.2026 | Kendi alanında PR testler geçince beklemeden birleştirilir; API sözleşmesi karşı tarafın onayına bağlı (GitHub kuralı) | Ekip hızlı ilerliyor, ama sözleşme dört kez onaysız değişti | Elif |
+| K4 | 27.12.2026 | T3 süresi şoför ekranında biter: şoför 5 sn'de bir sorar, saha kaydı acil gönderilir | Şoför için önemli olan ekrandaki rota (PR #25) | Elif |
+| K5 | 27.12.2026 | Rota yanıtına `gecilecek_noktalar` eklenecek | Harita kapalı yolun üstünden çizgi çizmesin (#28) | Elif |

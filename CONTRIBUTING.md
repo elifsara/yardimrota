@@ -13,8 +13,11 @@
 
 ## PR
 - PR açıklamasında ilgili issue (`Closes #12`) ve iş paketi (`İP-3`) yazılır.
-- En az bir kişi onaylar. Klasör sahibi son onayı verir: `backend/app/planlama/` Rümeysa, `backend/` (geri kalanı) Kübra, `mobile/.../ui/` Meryem, `mobile/` (geri kalanı) Elif, `data/` ve `docs/06` Rua, diğer `docs/` Elif.
-- `docs/07-api-sozlesmesi.md` değişikliğini **hem Kübra hem Elif** onaylar (algoritma çıktısını etkiliyorsa Rümeysa da).
+- **Kendi alanın:** Testler geçtiyse PR'ı beklemeden birleştirebilirsin. İnceleme sonradan da yapılabilir, gelen yorumu takip PR'ıyla düzeltirsin.
+- **Başkasının alanı:** O alanın sahibi onaylamadan birleştirme.
+- **API sözleşmesi (`docs/07-api-sozlesmesi.md`):** Karşı tarafın onayı **zorunlu**. Kübra açarsa Elif, Elif açarsa Kübra onaylar (`.github/CODEOWNERS`, GitHub kuralı). Plan çıktısını değiştiriyorsa Rümeysa'ya da sor.
+- `main`'e doğrudan push yok, her değişiklik PR ile girer.
+- Alanlar: `backend/app/planlama/` Rümeysa · `backend/` (geri kalanı) ve `.github/workflows/` Kübra · `mobile/.../ui/` Meryem · `mobile/` (geri kalanı) Elif · `data/` ve `docs/06` Rua · diğer `docs/` Elif.
 
 ## Issue
 - Her iş bir issue. Sorumlu atanır, `İP-x` etiketi ve alan etiketi (`backend`, `mobile`, `veri`, `test`, `rapor`) konur.
