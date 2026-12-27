@@ -127,6 +127,19 @@ Android Studio'da Gradle eşitlenir, uygulama yeniden kurulur. Komut satırında
 - Sunucu `--host 0.0.0.0` ile başlatılır, senaryo yüklenip plan üretilir ([sunucu README](../backend/README.md) 2. ve 3. adım).
 - Debug sürümü her adrese HTTP ile bağlanabilir (`src/debug/res/xml/network_security_config.xml`), IP eklemeye gerek yok. Release sürümü yalnızca emülatör adresine izin verir.
 
+## Telefon hazırlığı
+
+T3 ve T4 için Elif'in ve Meryem'in telefonları kullanılır (karar K7). Gereken: **Android 8.0 veya üstü**, USB kablosu. iOS gerekmez.
+
+1. **Geliştirici seçenekleri:** Ayarlar → Telefon hakkında → *Yapım numarası*na 7 kez dokunun.
+2. **USB hata ayıklama:** Ayarlar → Sistem → Geliştirici seçenekleri → *USB hata ayıklama* açık.
+3. Telefonu bilgisayara takın, telefonda çıkan "USB hata ayıklamaya izin ver" sorusuna *İzin ver* deyin. `adb devices` telefonu `device` olarak göstermeli.
+4. Telefon ve bilgisayar aynı Wi-Fi'de (ya da bilgisayar telefonun erişim noktasına bağlı). `local.properties`'e bilgisayarın IP'si yazılır ("Sunucuya bağlanma").
+5. Android Studio'da cihaz seçilip *Run*. Uygulama telefona kurulur.
+6. Telefonun tarayıcısında `http://<bilgisayarın IP'si>:8000/saglik` açılıyorsa bağlantı tamam.
+
+T4 (uçak modu) için ayrıca: telefonda bildirim izni verilsin. Android 12 altında arka planda gönderim bildirimi görünür.
+
 ## T3 ölçümü (iki telefon)
 
 Uygulama yol kapanması kaydında, kaydın sunucuya ulaşmasında ve yeni rotanın şoför ekranına gelmesinde `YardimRotaT3` etiketiyle zaman damgalı kayıt yazar (`OlcumKaydi`). `araclar/t3_olc.py` bunları iki telefondan toplar, telefon saatlerini bilgisayara göre düzeltir ve süreyi hesaplar.

@@ -5,7 +5,7 @@ Yeni toplantı en üste eklenir. Kararlar ayrıca [Karar kaydı](#karar-kaydı) 
 
 ---
 
-## H1 · Açılış toplantısı · 4 Ocak 2027 (Pazartesi), 40 dk
+## H1 · Açılış toplantısı · 4 Ocak 2027 (Pazartesi), 50 dk
 
 **Katılımcılar:** Elif, Rua, Rümeysa, Kübra, Meryem, Nazar
 
@@ -19,6 +19,16 @@ Yeni toplantı en üste eklenir. Kararlar ayrıca [Karar kaydı](#karar-kaydı) 
 | 5 | Risk kaydı, özellikle R1 ve R4 ([04](04-risk-kaydi.md)) | 5 dk | Elif | Sınav dönemleri tabloya yazıldı |
 | 6 | Herkesin H1 görevi (aşağıda) | 5 dk | Herkes | Herkes ilk issue'sunu üstlendi |
 | 7 | Hedef yarışma ve resmî tarihler | 5 dk | Elif | Karar ya da araştırma sorumlusu |
+| 8 | Toplantıya kadar yapılanlar (aşağıda) ve alınan kararlar K3–K7 | 5 dk | Elif | Herkes kuralları ve ölçütleri biliyor |
+| 9 | Ekranlar (#12): ilk sürüm Elif'te, Meryem'in devralacağı kısım ve tarihi | 3 dk | Elif + Meryem | Meryem'in ilk PR tarihi |
+| 10 | Telefon testleri T3 ve T4: tarih ve telefonlar (K7) | 2 dk | Elif + Rua | Test günü belli |
+
+### Toplantıya kadar yapılanlar (27 Aralık itibarıyla)
+- Planlama motoru, sunucu API'si ve mobil veri katmanı `main`'de, testleri otomatik çalışıyor (sunucu ve mobil CI)
+- Mobil ekranların ilk sürümü (#43): ihtiyaç girme → rota görme → teslim onayı akışı çalışıyor
+- S1–S3 senaryo dosyaları (#44)
+- Emülatörde T3 ön ölçümü 1,6–4,2 sn (hedef ≤ 10 sn)
+- Duyurulacak kararlar: K3 hızlı PR kuralı, K4 T3'ün şoför ekranında bitmesi, K6 T2 ölçütü, K7 telefonlar
 
 ### H1 görevleri (toplantıda onaylanacak)
 | Kişi | H1 görevi | Issue |
@@ -30,7 +40,7 @@ Yeni toplantı en üste eklenir. Kararlar ayrıca [Karar kaydı](#karar-kaydı) 
 | Meryem | Android Studio kurulumu, iskeleti emülatörde çalıştırma | #12 |
 
 ### Toplantıdan önce herkes
-- [ ] GitHub davetini kabul et (Rua bekliyor)
+- [x] GitHub davetini kabul et
 - [ ] Repoyu klonla: `git clone git@github.com:elifsara/yardimrota.git`
 - [ ] README ve kendi rol bölümünü oku
 - [ ] Sınav ve yoğun haftalarını not al
@@ -73,4 +83,5 @@ Yeni toplantı en üste eklenir. Kararlar ayrıca [Karar kaydı](#karar-kaydı) 
 | K3 | 27.12.2026 | Kendi alanında PR testler geçince beklemeden birleştirilir; API sözleşmesi karşı tarafın onayına bağlı (GitHub kuralı) | Ekip hızlı ilerliyor, ama sözleşme dört kez onaysız değişti | Elif |
 | K4 | 27.12.2026 | T3 süresi şoför ekranında biter: şoför 5 sn'de bir sorar, saha kaydı acil gönderilir | Şoför için önemli olan ekrandaki rota (PR #25) | Elif |
 | K5 | 27.12.2026 | Rota yanıtına `gecilecek_noktalar` eklenecek | Harita kapalı yolun üstünden çizgi çizmesin (#28) | Elif |
+| K7 | 27.12.2026 | T3 ve T4 telefon testleri **Elif'in ve Meryem'in telefonlarıyla** yapılır (biri saha, biri şoför). İki telefon da Android 8.0 veya üstü olmalı. **iOS gerekmez.** | Uygulama yalnızca Android (proje kartında iOS kapsam dışı). Biri iPhone ise ikinci Android telefon ekipten bulunur; o da yoksa saha tarafı emülatörle yapılır ve raporda belirtilir. | Elif |
 | K6 | 27.12.2026 | **T2 ölçütü değişti.** Eski: bütün noktaların ortalama teslim süresi basit plana göre ≥ %20 kısa. Yeni: **kritik noktaların** ortalama teslim süresi ≥ %20 kısa, S1 ve S3'te ölçülür. Bütün noktaların ortalaması ikincil gösterge olarak raporlanmaya devam eder. S2'de iki plan farklı sayıda kritik noktaya ulaştığı için süre karşılaştırılmaz, kritik talep T1 ile ölçülür. | Eşikler başta tahmindi, ilk testlerden sonra güncelleneceği yazılmıştı. Motor baştan kritik noktaları öne alacak şekilde tasarlandı (öncelik ağırlıklı amaç), yani asıl iddiası bu. **Karar sonuçlar görüldükten sonra alındı:** ilk ölçümde (20 nokta, 4 örnek) bütün noktalardaki kazanç %2–11, kritik noktalarda %0–55 (ort. ~%39); 50–150 noktada (12 örnek) kritik noktalarda %33–54, bütün noktalarda 8 örnekte basit plandan biraz uzun (#38). Eski ölçütün sonucu raporda gizlenmez. | Elif (öneri: Rümeysa) |
