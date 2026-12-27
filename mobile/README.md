@@ -2,11 +2,27 @@
 
 Sorumlu: **Elif**. Görevler: [docs/02-roller-ve-gorevler.md](../docs/02-roller-ve-gorevler.md#elif-sara-han-mobil-uygulama)
 
-## Projeyi oluşturma (H1)
+## Projeyi açma
 
-1. Android Studio → *New Project* → **Empty Activity (Compose)**
-2. Ad: `YardimRota`, paket: `com.yardimrota.app`, konum: bu `mobile/` klasörü, Min SDK 26, dil Kotlin, Gradle Kotlin DSL
-3. İlk derlemeden sonra commit at: `feat(mobile): proje iskeleti`
+1. Android Studio → *Open* → bu `mobile/` klasörü (repo kökünü değil)
+2. Gradle senkronizasyonunu bekle, emülatörü seç, ▶ Çalıştır
+3. Komut satırından: `./gradlew assembleDebug testDebugUnitTest` (JDK 17 veya 21)
+
+İskelet: AGP 9.4.1, Gradle 9.6, compileSdk/targetSdk 37, minSdk 26. Sürümler `gradle/libs.versions.toml` içinde.
+
+## İskelette hazır olanlar
+
+| Parça | Dosya | Durum |
+|---|---|---|
+| Rol seçimi + gezinme | `ui/rol/`, `ui/Navigasyon.kt` | Çalışıyor |
+| Saha ekranı | `ui/saha/SahaEkrani.kt` | Boş, TODO listesi içinde |
+| Şoför ekranı + OpenStreetMap haritası | `ui/sofor/SoforEkrani.kt` | Harita çalışıyor, rota TODO |
+| Üst çubukta senkron durumu | `ui/ortak/UstCubuk.kt` | Room'daki bekleyen kayıt sayısını gösteriyor |
+| API arayüzü + DTO'lar | `data/remote/` | docs/07 ile aynı alanlar |
+| Bekleyen kayıt tablosu (Room) | `data/local/` | Hazır |
+| "Önce yerele yaz" deposu | `data/repo/KayitDeposu.kt` | Hazır |
+| Senkronizasyon (WorkManager) | `sync/SenkronWorker.kt` | Planlama hazır, gönderme TODO |
+| Birim testi | `app/src/test/.../ApiSozlesmesiTest.kt` | JSON alan adlarını sözleşmeyle karşılaştırıyor |
 
 ## Bağımlılıklar
 
@@ -14,7 +30,7 @@ Sorumlu: **Elif**. Görevler: [docs/02-roller-ve-gorevler.md](../docs/02-roller-
 |---|---|
 | Arayüz | Jetpack Compose, Material 3, Navigation Compose |
 | Durum | ViewModel, StateFlow |
-| Ağ | Retrofit + OkHttp + kotlinx.serialization |
+| Ağ | Retrofit + OkHttp + Gson |
 | Yerel kayıt | Room |
 | Arka plan senkronizasyon | WorkManager |
 | Harita | osmdroid (OpenStreetMap, API anahtarı gerekmez) |

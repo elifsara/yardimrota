@@ -1,0 +1,19 @@
+package com.yardimrota.app.data.local
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+enum class KayitTuru { IHTIYAC, YOL_KAPANMASI, TESLIMAT }
+
+/**
+ * Sunucuya henüz gönderilmemiş kayıt. Önce buraya yazılır, SenkronWorker gönderince silinir.
+ * cihazKayitId sunucuya da gider; aynı kayıt iki kez gelirse sunucu tekrar işlemez.
+ */
+@Entity(tableName = "bekleyen_kayitlar")
+data class BekleyenKayit(
+    @PrimaryKey val cihazKayitId: String,
+    val tur: KayitTuru,
+    val govdeJson: String,
+    val olusturmaZamani: Long = System.currentTimeMillis(),
+    val denemeSayisi: Int = 0
+)

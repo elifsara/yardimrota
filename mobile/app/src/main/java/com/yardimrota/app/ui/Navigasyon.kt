@@ -1,0 +1,31 @@
+package com.yardimrota.app.ui
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.yardimrota.app.ui.rol.RolSecimEkrani
+import com.yardimrota.app.ui.saha.SahaEkrani
+import com.yardimrota.app.ui.sofor.SoforEkrani
+
+object Rotalar {
+    const val ROL = "rol"
+    const val SAHA = "saha"
+    const val SOFOR = "sofor"
+}
+
+@Composable
+fun Navigasyon() {
+    val nav = rememberNavController()
+    NavHost(navController = nav, startDestination = Rotalar.ROL) {
+        composable(Rotalar.ROL) {
+            RolSecimEkrani(
+                sahaSecildi = { nav.navigate(Rotalar.SAHA) },
+                soforSecildi = { nav.navigate(Rotalar.SOFOR) }
+            )
+        }
+        composable(Rotalar.SAHA) { SahaEkrani(geri = { nav.popBackStack() }) }
+        composable(Rotalar.SOFOR) { SoforEkrani(geri = { nav.popBackStack() }) }
+        // TODO (İP-4): saha/ihtiyac/{noktaId}, saha/yol-kapanmasi, sofor/durak/{noktaId}
+    }
+}
