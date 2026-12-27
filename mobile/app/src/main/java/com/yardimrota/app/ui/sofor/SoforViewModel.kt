@@ -39,13 +39,14 @@ data class SoforDurumu(
  * vm.aracSec("A1")                 // rota yüklenir, durum.rota dolar
  * vm.teslimEt("N01", durak.yuk)    // teslimEdilenler'e eklenir, kuyruğa yazılır
  * ```
- * Araç seçiliyken plan sürümü 30 sn'de bir kontrol edilir; değişirse rota yeniden çekilir (docs/07).
+ * Araç seçiliyken plan sürümü 5 sn'de bir kontrol edilir; değişirse rota yeniden çekilir (docs/07).
+ * 5 sn: T3 hedefi "yol kapanmasından şoför ekranına ≤ 10 sn" (karar: PR #25).
  */
 class SoforViewModel(
     private val api: ApiServisi,
     private val kayitDeposu: KayitDeposu,
     private val senaryoId: String,
-    private val kontrolAraligiMs: Long = 30_000
+    private val kontrolAraligiMs: Long = 5_000
 ) : ViewModel() {
 
     private val _durum = MutableStateFlow(SoforDurumu())

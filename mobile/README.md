@@ -76,7 +76,7 @@ vm.mesajGosterildi()                            // Snackbar gösterildikten sonr
 // Şoför
 val vm: SoforViewModel = viewModel(factory = SoforViewModel.Fabrika)
 val durum by vm.durum.collectAsState()          // araclar, seciliArac, rota, teslimEdilenler, hata
-vm.aracSec("A1")                                // rota yüklenir, 30 sn'de bir sürüm kontrol edilir
+vm.aracSec("A1")                                // rota yüklenir, 5 sn'de bir sürüm kontrol edilir
 vm.teslimEt("N01", durak.yuk)                   // null → kuyruğa yazıldı
 ```
 

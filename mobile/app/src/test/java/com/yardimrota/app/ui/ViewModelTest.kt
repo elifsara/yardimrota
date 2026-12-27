@@ -78,7 +78,7 @@ class ViewModelTest {
         dispatcher.scheduler.runCurrent()
         assertEquals(KayitTuru.TESLIMAT, dao.kayitlar.value.single().tur)
         assertEquals(setOf("N01"), vm.durum.value.teslimEdilenler)
-        vm.viewModelScope.cancel()   // 30 sn'lik sürüm kontrol döngüsünü durdur
+        vm.viewModelScope.cancel()   // sürüm kontrol döngüsünü durdur
     }
 
     @Test
