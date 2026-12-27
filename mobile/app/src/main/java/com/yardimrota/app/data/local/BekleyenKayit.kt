@@ -9,7 +9,8 @@ enum class KayitTuru { IHTIYAC, YOL_KAPANMASI, TESLIMAT }
  * Sunucuya henüz gönderilmemiş kayıt. Önce buraya yazılır, Senkronizator gönderince silinir.
  * cihazKayitId sunucuya da gider; aynı kayıt iki kez gelirse sunucu tekrar işlemez.
  *
- * [kaliciHata] dolu ise sunucu kaydı reddetmiştir (4xx); tekrar denenmez, kullanıcıya gösterilir.
+ * [kaliciHata] dolu ise sunucu kaydı reddetmiştir (4xx); tekrar denenmez. İçinde kullanıcıya
+ * gösterilecek Türkçe mesaj vardır (HataCevirici), ekran doğrudan gösterebilir.
  */
 @Entity(tableName = "bekleyen_kayitlar")
 data class BekleyenKayit(

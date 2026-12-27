@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import com.yardimrota.app.data.local.BekleyenKayitDao
 import com.yardimrota.app.data.local.KayitTuru
 import com.yardimrota.app.data.remote.ApiServisi
+import com.yardimrota.app.data.remote.HataCevirici
 import com.yardimrota.app.data.remote.IhtiyacIstegi
 import com.yardimrota.app.data.remote.TeslimatIstegi
 import com.yardimrota.app.data.remote.YolKapanmasiIstegi
@@ -43,8 +44,8 @@ class Senkronizator(
             when (yanit.code()) {
                 in 200..299 -> { dao.sil(kayit.cihazKayitId); gonderilen++ }
                 in 400..499 -> {
-                    val govde = yanit.errorBody()?.string()?.take(300).orEmpty()
-                    dao.hataliIsaretle(kayit.cihazKayitId, "HTTP ${yanit.code()} $govde".trim())
+                    val mesaj = HataCevirici.kullaniciMesaji(yanit.code(), yanit.errorBody()?.string())
+                    dao.hataliIsaretle(kayit.cihazKayitId, mesaj)
                     hatali++
                 }
                 else -> { dao.denemeArttir(kayit.cihazKayitId); bekleyen++ }

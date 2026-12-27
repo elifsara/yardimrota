@@ -68,14 +68,14 @@ class SenkronizatorTest {
         depo.ihtiyacKaydet("ornek", "N99", 10, "normal", Miktarlar(suL = 30.0))   // k1 → 404
         depo.yolKapanmasiKaydet("ornek", "N01", "N02")                           // k2 → 500
         val api = CevapVerenApi { id ->
-            if (id == "k1") Response.error(404, """{"hata":"nokta_bulunamadi"}""".toResponseBody())
+            if (id == "k1") Response.error(404, """{"hata":"nokta_bulunamadi","mesaj":"N99 senaryoda yok"}""".toResponseBody())
             else Response.error(500, "".toResponseBody())
         }
         val sonuc = Senkronizator(dao, api).calistir()
         assertEquals(SenkronSonucu(gonderilen = 0, hatali = 1, bekleyen = 1), sonuc)
         val k1 = dao.kayitlar.value.first { it.cihazKayitId == "k1" }
         assertNotNull(k1.kaliciHata)
-        assertTrue(k1.kaliciHata!!.contains("404"))
+        assertEquals("Nokta bulunamadı (N99 senaryoda yok)", k1.kaliciHata)
         assertEquals(listOf("k2"), dao.gonderilecekler().map { it.cihazKayitId })
     }
 
