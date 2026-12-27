@@ -59,10 +59,12 @@ com.yardimrota.app
 
 1. **Rol seçimi:** Saha görevlisi / Şoför
 2. **Saha → İhtiyaç girişi:** nokta seç, kişi sayısı, 4 malzeme, öncelik → *Kaydet* (internet yoksa da kaydedilir)
-3. **Saha → Yol kapanması:** iki nokta seç → *Bildir*
+3. **Saha → Kapalı yol:** tam ekran haritada kapalı yola dokun → *Bildir*
 4. **Şoför → Rota:** araç seç, haritada çizgi + numaralı duraklar, alt listede duraklar
 5. **Şoför → Durak detayı:** yük listesi, teslim edilen miktarı düzenle → *Teslim edildi*
-6. Üst çubukta senkronizasyon durumu: "3 kayıt bekliyor" / "Güncel"
+6. Üst çubukta senkronizasyon durumu: "3 kayıt gönderilmeyi bekliyor" / "Bekleyen kayıt yok"
+
+Taslaklar ve gezinme akışı: [docs/ekranlar](../docs/ekranlar/README.md).
 
 Form ve durak detayı ayrı sayfa değil, **alt sayfa** (`ModalBottomSheet`): ViewModel tek kalır, geri tuşu sayfayı kapatır. Sayı alanları "12,5" ve "12.5" kabul eder.
 
@@ -81,8 +83,8 @@ Ekranlar veriyi ViewModel'lerden alır, API'ye veya Room'a doğrudan dokunmaz. S
 val vm: SahaViewModel = viewModel(factory = SahaViewModel.Fabrika)
 val durum by vm.durum.collectAsState()          // yukleniyor, noktalar, yuklemeHatasi, mesaj
 val hata = vm.ihtiyacKaydet("N01", kisi = 120, oncelik = "kritik", talep = Miktarlar(suL = 360.0))
-// hata == null → kaydedildi; değilse ekranda göster ("Kişi sayısı negatif olamaz" vb.)
-vm.yolKapanmasiBildir("N02", "N03")
+// hata == null → kaydedildi, liste hemen güncellenir; değilse ekranda göster ("Kişi sayısı negatif olamaz" vb.)
+vm.yolKapanmasiBildir(listOf(38.6778, 39.2261))  // haritada dokunulan [enlem, boylam]
 vm.mesajGosterildi()                            // Snackbar gösterildikten sonra
 
 // Şoför
