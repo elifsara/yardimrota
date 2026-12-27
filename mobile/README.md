@@ -1,6 +1,6 @@
 # Mobil uygulama (Android)
 
-Sorumlu: **Elif**. Görevler: [docs/02-roller-ve-gorevler.md](../docs/02-roller-ve-gorevler.md#elif-sara-han-mobil-uygulama)
+Sorumlular: **Elif** (veri katmanı, senkronizasyon: `data/`, `sync/`) ve **Meryem** (ekranlar, harita: `ui/`). Görevler: [docs/02-roller-ve-gorevler.md](../docs/02-roller-ve-gorevler.md)
 
 ## Projeyi açma
 
