@@ -22,7 +22,9 @@ class KayitDeposu(
     private val senkronuTetikle: () -> Unit,
     private val gson: Gson = Gson(),
     private val yeniKimlik: () -> String = { UUID.randomUUID().toString() },
-    private val simdi: () -> String = { OffsetDateTime.now().toString() }
+    private val simdi: () -> String = { OffsetDateTime.now().toString() },
+    /** Haritada işaretlenen kapanma ayrıca telsizle yayınlanır (#96); kayıt yine sunucuya gider. */
+    private val telsizeYayinla: (List<Double>) -> Unit = {}
 ) {
     val bekleyenSayisi: Flow<Int> = dao.sayiAkisi()
     val hataliKayitlar: Flow<List<BekleyenKayit>> = dao.hataliAkisi()
@@ -46,6 +48,7 @@ class KayitDeposu(
         val id = yeniKimlik()
         ekle(id, KayitTuru.YOL_KAPANMASI, YolKapanmasiIstegi(id, senaryoId, zaman = simdi(), konum = konum))
         OlcumKaydi.olay(OlcumKaydi.YOL_KAPANMASI_KAYDEDILDI, "id=$id konum=${konum.joinToString(",")}")
+        telsizeYayinla(konum)
         return id
     }
 

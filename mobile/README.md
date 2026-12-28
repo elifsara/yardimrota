@@ -45,7 +45,9 @@ com.yardimrota.app
 │   ├── remote/     # Retrofit arayüzü (docs/07), DTO'lar
 │   ├── local/      # Room: BekleyenKayit, Onbellek
 │   └── repo/       # Önce yerele yaz, sonra kuyruğa ekle
+├── rota/           # Telefonda internetsiz rota: sokak ağı, Dijkstra, durak sırası (#95)
 ├── sync/           # SenkronWorker (WorkManager)
+├── telsiz/         # İmzalı kısa telsiz mesajı, telsiz kanalı (#96)
 ├── ui/
 │   ├── ortak/      # Üst çubuk, durum kutuları, sayı alanları, biçimleme
 │   ├── rol/        # Rol seçimi
@@ -105,6 +107,19 @@ Harita çizgisi: `durum.rota?.cizgiNoktalari(depoKonumu)` depo → (geçişler �
 Senaryo, aktif plan ve rota her başarılı yanıtta Room'daki `onbellek` tablosuna yazılır (`OnbellekliVeri`). Ağ yoksa ya da sunucu 5xx dönerse son yanıt gösterilir. 4xx (ör. `plan_yok`) önbelleğe düşmez, çünkü sunucu "yok" diyorsa eski veri yanıltır.
 
 Ekran için: `durum.onbellekZamani` doluysa veri o zamandan (ms) kalmadır. Üstte "Çevrimdışı · son güncelleme 14:32" gibi bir uyarı gösterilmeli.
+
+## İnternetsiz rota ve telsiz (#95, #96)
+
+- **Sokak ağı:** Uygulama açılırken internet varsa sunucudan indirilir (`GET /sokak-agi`, yaklaşık 600 KB) ve telefonda saklanır (`SokakAgiDeposu`). `CevrimdisiRota.yenile()` yeni kapanan sokağa göre aracın kalan rotasını telefonda hesaplar; sonuç sunucuyla aynıdır (`CevrimdisiRotaTest`).
+- **Telsiz mesajı:** `YR1;K;s1;<cihaz>;<sıra>;<zaman>;38.67776,39.22614;<imza>`, yaklaşık 140 bayt, en çok 200. İmza ECDSA P-256; gizli anahtar Android Keystore'da (`KeystoreAnahtari`). İmzasız, değiştirilmiş ya da tanınmayan cihazdan gelen mesaj yok sayılır (`TelsizDogrulayici`). Biçimin ayrıntısı `telsiz/TelsizMesaji.kt` başında.
+- **Telsiz kanalı:** `TelsizKanali` arayüzü. LoRa modülü olmadan `BenzetimKanali` kullanılır: telefonlar bilgisayardaki benzeticiye bağlanır, benzetici mesajı gecikmeli ve kayıplı diğer telefonlara aktarır.
+
+```bash
+python mobile/araclar/telsiz_benzetici.py --port 8001 --gecikme 1-3 --kayip 0.1
+adb -s <telefon> reverse tcp:8001 tcp:8001     # her telefon için
+```
+
+Atölyede LoRa modülü bulunursa (ör. Meshtastic) `TelsizKanali`'nın yeni bir uygulaması yazılır, gerisi değişmez.
 
 ## Veritabanı değişikliği
 

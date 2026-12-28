@@ -12,7 +12,17 @@ import com.yardimrota.app.data.remote.RotaDto
 import com.yardimrota.app.data.remote.SenaryoDto
 import com.yardimrota.app.data.repo.KayitDeposu
 import com.yardimrota.app.data.repo.OnbellekliVeri
+import com.yardimrota.app.rota.CevrimdisiRota
+import com.yardimrota.app.rota.SokakAgi
+import com.yardimrota.app.rota.kusUcusuKm
+import com.yardimrota.app.telsiz.TelsizKapanmasi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +44,14 @@ data class SoforDurumu(
     /** Dolu ise internet yok, rota bu zamanda (ms) alınmış önbellekten geliyor. Ekran uyarı gösterir. */
     val onbellekZamani: Long? = null,
     /** Durak adları ve depo konumu için. Yüklenemezse ekran nokta kimliklerini gösterir. */
-    val senaryo: SenaryoDto? = null
+    val senaryo: SenaryoDto? = null,
+    /**
+     * Rotayı telsizle gelen kapanmalarla telefon yeniledi (#96); sunucu henüz bilmiyor. Ekran "Telsizle güncellendi"
+     * gibi bir uyarı gösterebilir. Sunucunun yeni sürümü gelince false olur.
+     */
+    val telsizleYenilendi: Boolean = false,
+    /** Telsizle gelen, sunucunun henüz bilmediği kapanmalar; haritada kapalı yer olarak çizilir. */
+    val telsizKapaliYerler: List<List<Double>> = emptyList()
 ) {
     fun noktaAdi(id: String): String =
         senaryo?.ihtiyacNoktalari?.firstOrNull { it.id == id }?.ad
@@ -48,7 +65,7 @@ data class SoforDurumu(
             return (s.depolar.firstOrNull { it.id == depoId } ?: s.depolar.firstOrNull())?.konum
         }
 
-    val kapaliYerler: List<List<Double>> get() = senaryo?.kapaliYerler.orEmpty()
+    val kapaliYerler: List<List<Double>> get() = senaryo?.kapaliYerler.orEmpty() + telsizKapaliYerler
 }
 
 /**
@@ -66,16 +83,55 @@ class SoforViewModel(
     private val veri: OnbellekliVeri,
     private val kayitDeposu: KayitDeposu,
     private val senaryoId: String,
-    private val kontrolAraligiMs: Long = 5_000
+    private val kontrolAraligiMs: Long = 5_000,
+    /** Telsizle gelen kapanmalar (TelsizMerkezi.kapanmalar). */
+    private val telsizKapanmalari: Flow<List<TelsizKapanmasi>> = emptyFlow(),
+    /** Telefondaki sokak ağı; indirilmediyse null ve rota telefonda yenilenmez. */
+    private val sokakAgi: suspend () -> SokakAgi? = { null },
+    private val hesapDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default
 ) : ViewModel() {
 
     private val _durum = MutableStateFlow(SoforDurumu())
     val durum: StateFlow<SoforDurumu> = _durum.asStateFlow()
     private var izleme: Job? = null
+    private var telsizdenGelen: List<List<Double>> = emptyList()
+    private val telsizKilidi = Mutex()
 
     init {
         planiYukle()
         viewModelScope.launch { senaryoyuYukle() }
+        viewModelScope.launch {
+            telsizKapanmalari.collect { liste ->
+                telsizdenGelen = liste.map { it.konum }
+                telsizUygula()
+            }
+        }
+    }
+
+    /**
+     * Telsizle gelen ama ekrandaki rotada hesaba katılmamış kapanmaları uygular: rota telefonda yeniden hesaplanır
+     * (#95). Sunucudan yeni rota gelince yeniden çağrılır; sunucu kapanmayı öğrenmişse bir şey yapmaz.
+     */
+    private suspend fun telsizUygula() = telsizKilidi.withLock {
+        val d = _durum.value
+        val s = d.senaryo ?: return@withLock
+        val rota = d.rota ?: return@withLock
+        if (s.yolAgi != "sokak") return@withLock
+        val bilinen = s.kapaliYerler + d.telsizKapaliYerler
+        val eksik = telsizdenGelen.filter { k -> bilinen.none { kusUcusuKm(it[0], it[1], k[0], k[1]) < 0.015 } }
+        if (eksik.isEmpty()) return@withLock
+        val ag = sokakAgi() ?: return@withLock
+        val yeni = withContext(hesapDispatcher) {
+            runCatching { CevrimdisiRota.yenile(ag, s, rota, bilinen, eksik, d.teslimEdilenler) }.getOrNull()
+        }
+        _durum.update {
+            if (it.rota !== rota) return@update it  // bu arada sunucudan rota geldi; sonraki çağrı uygular
+            it.copy(rota = yeni ?: it.rota, telsizKapaliYerler = it.telsizKapaliYerler + eksik,
+                telsizleYenilendi = it.telsizleYenilendi || yeni != null)
+        }
+        if (yeni != null) {
+            OlcumKaydi.olay(OlcumKaydi.YENI_ROTA_EKRANDA, "plan=${rota.planId} kaynak=telsiz arac=${rota.aracId}")
+        }
     }
 
     /** Adlar, depo konumu ve kapalı yollar için. Yol kapanınca rota sürümü artar, o zaman yeniden çağrılır. */
@@ -165,8 +221,9 @@ class SoforViewModel(
             val teslimler = veri.teslimler(planId, aracId)
             _durum.update {
                 it.copy(rota = sonuc.veri, hata = null, onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten },
-                    teslimEdilenler = teslimler)
+                    teslimEdilenler = teslimler, telsizleYenilendi = false, telsizKapaliYerler = emptyList())
             }
+            telsizUygula()  // sunucunun bilmediği telsiz kapanmaları yeni rotaya da uygulanır
             return !sonuc.onbellekten
         } catch (e: Exception) {
             _durum.update { it.copy(hata = "Rota yüklenemedi: ${e.message}") }
@@ -178,7 +235,9 @@ class SoforViewModel(
         val Fabrika = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as YardimRotaApp
-                SoforViewModel(app.veri, app.kayitDeposu, app.senaryoId)
+                app.telsiziHazirla("sofor")
+                SoforViewModel(app.veri, app.kayitDeposu, app.senaryoId,
+                    telsizKapanmalari = app.telsiz.kapanmalar, sokakAgi = { app.sokakAgi.ag() })
             }
         }
     }

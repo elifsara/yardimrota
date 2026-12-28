@@ -64,4 +64,5 @@
     <string name="sofor_depo">Depo</string>
     <string name="sofor_harita_aciklama">Rota haritası: %1$d durak, %2$d kapalı yol. Duraklar aşağıdaki listede.</string>
     <string name="saha_harita_erisim">Kapalı yol seçme haritası. Kapalı yolun üzerine dokunun.</string>
+    <string name="sofor_telsizle_yenilendi">Rota telsizle gelen kapanmaya göre telefonda yenilendi. Merkez onayı bekleniyor.</string>
 </resources>

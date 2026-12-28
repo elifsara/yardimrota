@@ -56,6 +56,8 @@ import com.yardimrota.app.R
 import com.yardimrota.app.data.remote.DurakDto
 import com.yardimrota.app.ui.ortak.BosDurum
 import com.yardimrota.app.ui.ortak.CevrimdisiSeridi
+import com.yardimrota.app.ui.tema.cevrimdisiRengi
+import com.yardimrota.app.ui.ortak.Serit
 import com.yardimrota.app.ui.ortak.HataKutusu
 import com.yardimrota.app.ui.ortak.MiktarAlanlari
 import com.yardimrota.app.ui.ortak.UstCubuk
@@ -89,6 +91,10 @@ fun SoforEkrani(geri: () -> Unit, vm: SoforViewModel = viewModel(factory = Sofor
     Scaffold(topBar = { UstCubuk(stringResource(R.string.sofor_baslik), geri) }, snackbarHost = { SnackbarHost(snackbar) }) { ic ->
         Column(Modifier.fillMaxSize().padding(ic)) {
             CevrimdisiSeridi(d.onbellekZamani)
+            if (d.telsizleYenilendi) {
+                val r = cevrimdisiRengi()
+                Serit(stringResource(R.string.sofor_telsizle_yenilendi), r.yazi, r.zemin)
+            }
             when {
                 d.yukleniyor && d.planId == null -> Yukleniyor()
                 d.planId == null -> HataKutusu(d.hata ?: "", vm::planiYukle)

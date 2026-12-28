@@ -35,6 +35,8 @@ android {
         // true: sunucu olmadan örnek veri (ekran geliştirme). Gerçek sunucu için local.properties'te false.
         buildConfigField("boolean", "SAHTE_API", ayar("yardimrota.sahteApi", "true"))
         // Sahte API "ornek" senaryosunu kullanır; gerçek sunucuda "s1" vb.
+        // Telsiz benzeticisi (mobile/araclar/telsiz_benzetici.py); "" ise telsiz kapalı. USB ile: adb reverse tcp:8001 tcp:8001
+        buildConfigField("String", "TELSIZ_ADRES", "\"${ayar("yardimrota.telsiz", "")}\"")
         buildConfigField("String", "SENARYO_ID", "\"${ayar("yardimrota.senaryo", "ornek")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
