@@ -7,7 +7,7 @@
 <p align="center">
   <b>Afet sonrası yardım dağıtımını planlayan sistem: planlama motoru ve mobil saha uygulaması.</b><br>
   Hangi toplanma alanına ne kadar su, gıda, battaniye ve ilaç gideceğini ve araçların hangi sırayla gideceğini hesaplar.<br>
-  Yol kapanınca rotayı yeniden kurar, internet yokken de çalışır.
+  Yol kapanınca rotayı yeniden kurar, internet yokken de çalışır. Afetzedeye en yakın hastaneyi ve toplanma alanını gösterir.
 </p>
 
 <p align="center">
@@ -28,7 +28,8 @@ Afetten sonra depolardaki yardım malzemeleri (su, gıda, battaniye, ilaç) topl
 | Parça | Ne yapar |
 |---|---|
 | **Planlama motoru** (Python, FastAPI, OR-Tools) | Depo stoklarını, ihtiyaç noktalarının taleplerini ve önceliklerini, araç kapasitelerini ve kapalı yolları alır. **Hangi noktaya ne kadar malzeme gideceğini** ve **araçların rotalarını** hesaplar. |
-| **Mobil uygulama** (Kotlin, Jetpack Compose) | **Saha görevlisi:** ihtiyaç girer, kapalı yolu bildirir. **Şoför:** rotasını haritada görür, teslimatı onaylar. İnternet yokken de çalışır, bağlantı gelince senkronize olur. |
+| **Mobil uygulama** (Kotlin, Jetpack Compose) | **Saha görevlisi:** ihtiyacı sorulara cevap vererek bildirir, kapalı ya da yoğun yolu ve güvensiz noktayı haritada işaretler. **Şoför:** rotasını haritada görür, GPS ile sıradaki durağa kalan yolu görür, teslimatı onaylar. **Koordinatör:** yeni hesapları onaylar. **Herkes:** girişsiz, en yakın hastane, karakol, toplanma alanı ve şehir çıkışı. İnternet yokken de çalışır: haber imzalı telsiz mesajıyla gider, rota telefonda yenilenir. Bir kısmı incelemede, bkz. [son eklenenler](#son-eklenenler). |
+| **Web sayfası** (Leaflet, [#130](https://github.com/elifsara/yardimrota/pull/130) incelemede) | Herkes ekranının tarayıcıdaki karşılığı. Uygulaması olmayanlar, iPhone dahil, `/herkes/` adresinden açar. |
 
 ## Ekran görüntüleri
 
@@ -59,7 +60,29 @@ Ekranların ilk sürümü: emülatör (Android 16), **S1 senaryosu** (3 depo, 20
   </tr>
 </table>
 
-*Harita: © OpenStreetMap katkıcıları. Noktalar ve miktarlar temsilidir.*
+### Son eklenenler
+
+Grup değerlendirmesinden sonra eklenenler. Bu özellikler **incelemede**: PR'ları açık, birleşince `main`'e girecekler. Hepsi birlikte `deneme/entegrasyon` dalında çalışıyor.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/ekran-goruntuleri/aciliyet-formu.jpg" width="220" alt="Aciliyet soruları"><br><sub>Öncelik sorulardan hesaplanır: güvenli su kaç saat yeter, barınak, soğuk (<a href="https://github.com/elifsara/yardimrota/pull/118">#118</a>)</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/kontrol-edilecek.jpg" width="220" alt="Kontrol edilecek noktalar"><br><sub>Hiç bildirim gelmeyen nokta sorunsuz sayılmaz (<a href="https://github.com/elifsara/yardimrota/pull/120">#120</a>)</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/yogun-yol.jpg" width="220" alt="Yol yoğun bildirimi"><br><sub>Kapalı, yoğun ya da açıldı (<a href="https://github.com/elifsara/yardimrota/pull/123">#123</a>)</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/ekran-goruntuleri/giris-onay-bekleniyor.jpg" width="220" alt="Onay bekleniyor"><br><sub>Hesap açma: kuruluş, plaka, araç; koordinatör onayı beklenir (<a href="https://github.com/elifsara/yardimrota/pull/126">#126</a>)</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/koordinator-onay.jpg" width="220" alt="Koordinatör onayı"><br><sub>Koordinatör kuruluşu kontrol edip onaylar (<a href="https://github.com/elifsara/yardimrota/pull/127">#127</a>)</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/gps-sofor.jpg" width="220" alt="GPS ile sıradaki durak"><br><sub>GPS: sıradaki durağa sokaktan mesafe; konum telefondan çıkmaz (<a href="https://github.com/elifsara/yardimrota/pull/129">#129</a>)</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/ekran-goruntuleri/herkes-ekrani.jpg" width="220" alt="Herkes ekranı"><br><sub>Girişsiz: en yakın yerler açık yollardan (<a href="https://github.com/elifsara/yardimrota/pull/106">#106</a>)</sub></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/herkes-web.jpg" width="220" alt="Herkese açık web sayfası"><br><sub>Aynı ekran tarayıcıda, iPhone dahil (<a href="https://github.com/elifsara/yardimrota/pull/130">#130</a>)</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+*Harita: © OpenStreetMap katkıcıları. Noktalar, miktarlar, hastane ve karakollar temsilidir.*
 
 ## Nasıl çalışır?
 
@@ -69,12 +92,15 @@ flowchart LR
   A <--> M["Planlama motoru<br>öncelik + OR-Tools"]
   A -- "rota, plan sürümü (5 sn'de bir)" --> F["Şoför<br>(telefon)"]
   F -- "teslim onayı" --> A
+  S -. "internet yokken: imzalı telsiz mesajı" .-> F
+  A -- "senaryo, sokak ağı" --> H["Herkes<br>(telefon, tarayıcı)"]
 ```
 
 1. Saha görevlisi ihtiyacı girer ya da kapalı yolu haritada işaretler. Kayıt telefonda bir kuyruğa yazılır ve bağlantı olunca gönderilir. Aynı kayıt iki kez gelirse sunucu bir kez sayar.
 2. Motor önce malzemeyi dağıtır (kritik noktalar önce), sonra araç rotalarını gerçek sokak ağında kurar (OpenStreetMap). Kapalı sokağın etrafından dolaşır.
 3. Yol kapanınca yalnızca etkilenen araçların rotası yeniden hesaplanır ve plan sürümü artar.
 4. Şoför uygulaması sürümü 5 saniyede bir sorar. Değişmişse yeni rotayı indirir. Son rota telefonda saklanır.
+5. İnternet hiç yoksa kapanma haberi kısa, imzalı bir telsiz mesajıyla telefondan telefona gider. Şoförün telefonunda sokak ağı zaten indirilmiştir; kalan rotayı sunucunun yapacağı gibi kendisi yeniler. Sahte mesaj imzası tutmadığı için kabul edilmez.
 
 ## Şu an ne çalışıyor?
 
@@ -82,11 +108,12 @@ flowchart LR
 |---|---|
 | Planlama motoru | Dağıtım, rota, yeniden planlama, dolaşma noktaları, metrikler. 150 noktaya kadar ölçüldü |
 | Sunucu API | Bütün uçlar, tekrar gelen kaydı tek sayma, hata kodları. Otomatik testlerle |
-| Mobil veri katmanı | Çevrimdışı kayıt kuyruğu, önbellek, veri koruyan veritabanı geçişleri, T3 ölçüm aracı |
-| Mobil ekranlar | İlk sürüm: saha ve şoför akışı uçtan uca çalışıyor. Tasarım sürüyor |
-| Sırada | Resmî S1–S3 senaryoları, iki telefonla T3/T4 ölçümü, rapor ve video |
+| Mobil veri katmanı | Çevrimdışı kayıt kuyruğu, önbellek, veri koruyan veritabanı geçişleri, telefonda rota hesabı, imzalı telsiz mesajı (şimdilik benzeticiyle), T3 ölçüm aracı |
+| Mobil ekranlar | Saha ve şoför akışı uçtan uca çalışıyor |
+| İncelemede | Aciliyet soruları, kontrol edilecek noktalar, yol yoğun, nokta güvenliği, çadır, hesaplar ve onay, GPS, Herkes ekranı ve web sayfası ([son eklenenler](#son-eklenenler)) |
+| Sırada | İki telefonla T3 ölçümü, rapor ve video |
 
-Yol kapanmasından yeni rotanın şoför ekranına gelmesine geçen süre emülatörde **1,6–4,2 sn** ölçüldü (hedef ≤ 10 sn, [ayrıntı](mobile/README.md#t3-ölçümü-iki-telefon)).
+Yol kapanmasından yeni rotanın şoför ekranına gelmesine geçen süre emülatörde **1,6–4,2 sn** ölçüldü (hedef ≤ 10 sn, [ayrıntı](mobile/README.md#t3-ölçümü-iki-telefon)). T4'te telefonda uçak modunda girilen 20 kaydın hepsi bağlantı gelince sunucuya ulaştı; eksik ve tekrar yok.
 
 ## Hedef (SMART)
 
@@ -119,7 +146,7 @@ Kimin hangi hafta ne yapacağı → **[docs/02-roller-ve-gorevler.md](docs/02-ro
 | [07 API sözleşmesi](docs/07-api-sozlesmesi.md) | Mobil uygulama ile sunucu arasındaki uç noktalar |
 | [08 Geliştirme önerileri](docs/08-gelistirme-onerileri.md) | Ekip geri bildirimlerinden çıkan öneriler (karar bekliyor) |
 | [Toplantı notları](docs/toplanti-notlari.md) | Gündem, haftalık notlar, karar kaydı |
-| [Rapor taslakları](docs/rapor/) | Algoritma (Rümeysa), sunucu (Kübra), mobil veri katmanı (Elif) |
+| [Rapor taslakları](docs/rapor/) | Algoritma (Rümeysa), sunucu (Kübra), ekranlar (Meryem), mobil veri katmanı (Elif), test (Rua), video senaryosu |
 | [Senaryo veri biçimi](data/README.md) | Senaryo JSON şeması ve küçük örnek |
 
 ## Repo yapısı
@@ -130,6 +157,7 @@ yardimrota/
 │   ├── app/
 │   └── tests/
 ├── mobile/             # Android (Kotlin + Compose) · Elif: veri/senkron · Meryem: ekranlar
+├── web/herkes/         # Herkese açık web sayfası (#130 ile gelir)
 ├── data/senaryolar/    # Rua: temsili senaryo JSON dosyaları
 ├── docs/               # Plan, tasarım, test, rapor
 ├── .claude/skills/     # Claude Code ile çalışırken kullanılabilecek proje becerileri
@@ -146,6 +174,8 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload          # http://127.0.0.1:8000/docs
 pytest
 ```
+
+**Web sayfası** (#130 birleşince): sunucu çalışırken tarayıcıda `http://127.0.0.1:8000/herkes/`.
 
 **Mobil:** Android Studio ile `mobile/` klasörünü açıp çalıştırın. Varsayılan olarak örnek veriyle açılır, sunucu gerekmez. Gerçek sunucu ve telefon için → [mobile/README.md](mobile/README.md)
 
