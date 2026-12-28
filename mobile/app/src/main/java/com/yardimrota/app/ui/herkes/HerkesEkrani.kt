@@ -42,6 +42,7 @@ import com.yardimrota.app.ui.ortak.TURUNCU
 import com.yardimrota.app.ui.ortak.UstCubuk
 import com.yardimrota.app.ui.ortak.Yukleniyor
 import com.yardimrota.app.ui.ortak.atifKatmani
+import com.yardimrota.app.ui.ortak.rememberSokakKatmani
 import com.yardimrota.app.ui.ortak.geo
 import com.yardimrota.app.ui.ortak.haritaKur
 import com.yardimrota.app.ui.ortak.kapaliYolIsareti
@@ -142,6 +143,7 @@ private fun YerHaritasi(d: HerkesDurumu, dokunuldu: (Double, Double) -> Unit, mo
     val context = LocalContext.current
     val harita = remember { haritaKur(context, yakinlik = 13.0) }
     val atif = remember { atifKatmani(context) }
+    val altlik = rememberSokakKatmani()
     val olaylar = remember {
         MapEventsOverlay(object : MapEventsReceiver {
             override fun singleTapConfirmedHelper(p: GeoPoint): Boolean { dokunuldu(p.latitude, p.longitude); return true }
@@ -158,6 +160,7 @@ private fun YerHaritasi(d: HerkesDurumu, dokunuldu: (Double, Double) -> Unit, mo
     val aciklama = stringResource(R.string.herkes_harita_aciklama)
     AndroidView(factory = { harita }, modifier = modifier.clipToBounds().semantics { contentDescription = aciklama }, update = { m ->
         m.overlays.clear()
+        altlik?.let { m.overlays += it }  // internet yokken sokaklar (#108)
         m.overlays += atif
         m.overlays += olaylar  // önce eklenir: işaretlere dokunmak yine işaretin bilgisini açar
         d.koridorlar.forEach { c ->
