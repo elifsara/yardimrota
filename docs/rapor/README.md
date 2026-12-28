@@ -21,7 +21,7 @@ YardımRota, saha ekiplerinin bildirdiği ihtiyaçları depo stokları ve araç 
 | 3. [Algoritma](algoritma.md) | Rümeysa | Dağıtım, rota seçimi ve karşılaştırma yöntemi |
 | 4. [Sunucu](sunucu.md) | Kübra | API, kayıt bütünlüğü ve yeniden planlama |
 | 5. [Mobil veri katmanı](mobil.md) | Elif | Yerel kayıt, senkronizasyon ve önbellek |
-| 6. Arayüz ve harita | Meryem | [Ekran görüntüleri](../ekran-goruntuleri/) taslağa eklendi. Arayüz açıklamalarının incelemesi bekleniyor. |
+| 6. [Arayüz ve harita](arayuz.md) | Meryem | Taslağı Elif yazdı (#77). Ekranlar, harita, renk ve tema, erişilebilirlik |
 | 7. [Testler ve bulgular](test.md) | Rua | T1 ve T2 sonuçları, T3 ve T4 ölçüm planı |
 | 8. Sonuç ve sınırlılıklar | Rua | Telefon ölçümlerinden sonra güncellenecek |
 | Video | Meryem | [Senaryo](video-senaryosu.md) hazır, çekim bekleniyor |
