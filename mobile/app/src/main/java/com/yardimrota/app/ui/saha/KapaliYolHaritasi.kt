@@ -17,6 +17,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,10 +43,14 @@ import com.yardimrota.app.R
 import com.yardimrota.app.data.remote.DepoDto
 import com.yardimrota.app.data.remote.IhtiyacNoktasiDto
 import com.yardimrota.app.ui.ortak.LACIVERT
+import com.yardimrota.app.ui.ortak.konumIsareti
+import com.yardimrota.app.konum.rememberKonum
 import com.yardimrota.app.ui.ortak.atifKatmani
+import com.yardimrota.app.ui.ortak.rememberSokakKatmani
 import com.yardimrota.app.ui.ortak.geo
 import com.yardimrota.app.ui.ortak.haritaKur
 import com.yardimrota.app.ui.ortak.kapaliYolIsareti
+import com.yardimrota.app.ui.ortak.yogunYolIsareti
 import com.yardimrota.app.ui.ortak.numaraliIsaret
 import com.yardimrota.app.ui.tema.oncelikRengi
 import org.osmdroid.events.MapEventsReceiver
@@ -57,21 +64,30 @@ import org.osmdroid.views.overlay.Marker
  * Sunucu dokunulan yere en yakın sokağı (100 m içinde) iki kavşak arasında kapatır.
  * Noktalar, depolar ve önceden bildirilmiş kapalı yollar haritada görünür.
  */
+/** Haritadan yapılan yol bildirimi türü (#121). */
+enum class YolBildirimi { KAPALI, YOGUN, YOGUNLUK_BITTI }
+
 @Composable
 fun KapaliYolHaritasi(
     noktalar: List<IhtiyacNoktasiDto>,
     depolar: List<DepoDto>,
     kapaliYerler: List<List<Double>>,
+    yogunYerler: List<List<Double>> = emptyList(),
     kapat: () -> Unit,
-    bildir: (List<Double>) -> String?
+    bildir: (List<Double>, YolBildirimi) -> String?
 ) {
+    val gps = rememberKonum()
+    val buradasiniz = stringResource(R.string.konum_buradasiniz)
     var secili by rememberSaveable { mutableStateOf<List<Double>?>(null) }
+    var tur by rememberSaveable { mutableStateOf(YolBildirimi.KAPALI) }
+    val yogunAdi = stringResource(R.string.yogun_yol)
     var hata by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val kapaliAdi = stringResource(R.string.kapali_yol)
     val seciliAdi = stringResource(R.string.saha_secilen_yer)
     val harita = remember { haritaKur(context, depolar.firstOrNull()?.konum?.geo()) }
     val atif = remember { atifKatmani(context) }
+    val altlik = rememberSokakKatmani()
     val dokunma = remember {
         MapEventsOverlay(object : MapEventsReceiver {
             override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
@@ -98,6 +114,7 @@ fun KapaliYolHaritasi(
             AndroidView(factory = { harita }, modifier = Modifier.fillMaxWidth().weight(1f).clipToBounds()
                 .semantics { contentDescription = erisimAciklamasi }, update = { m ->
                 m.overlays.clear()
+                altlik?.let { m.overlays += it }  // internet yokken sokaklar (#108)
                 m.overlays += atif
                 m.overlays += dokunma  // en altta: işaretlere dokunma önce onlara gider
                 depolar.forEach { d ->
@@ -115,7 +132,12 @@ fun KapaliYolHaritasi(
                     }
                 }
                 kapaliYerler.forEach { m.overlays += kapaliYolIsareti(m, it, kapaliAdi) }
-                secili?.let { m.overlays += kapaliYolIsareti(m, it, seciliAdi).apply { alpha = 0.75f } }
+                yogunYerler.forEach { m.overlays += yogunYolIsareti(m, it, yogunAdi) }
+                gps.konum?.let { m.overlays += konumIsareti(m, it, buradasiniz) }
+                secili?.let {
+                    m.overlays += (if (tur == YolBildirimi.KAPALI) kapaliYolIsareti(m, it, seciliAdi)
+                    else yogunYolIsareti(m, it, seciliAdi)).apply { alpha = 0.75f }
+                }
                 if (!ortalandi[0]) {
                     val hepsi = (depolar.map { it.konum } + noktalar.map { it.konum }).map { it.geo() }
                     if (hepsi.size > 1) {
@@ -126,14 +148,39 @@ fun KapaliYolHaritasi(
                 m.invalidate()
             })
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val turler = YolBildirimi.entries
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    turler.forEachIndexed { i, t ->
+                        SegmentedButton(
+                            selected = tur == t, onClick = { tur = t },
+                            shape = SegmentedButtonDefaults.itemShape(i, turler.size)
+                        ) {
+                            Text(stringResource(when (t) {
+                                YolBildirimi.KAPALI -> R.string.yol_kapali
+                                YolBildirimi.YOGUN -> R.string.yol_yogun
+                                YolBildirimi.YOGUNLUK_BITTI -> R.string.yol_yogunluk_bitti
+                            }), maxLines = 1)
+                        }
+                    }
+                }
+                if (tur != YolBildirimi.KAPALI) {
+                    Text(stringResource(R.string.yol_yogun_aciklama), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Text(
                     secili?.let { stringResource(R.string.saha_secilen_konum, it[0], it[1]) } ?: stringResource(R.string.saha_yer_sec),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 hata?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    // Bulunduğu yolu bildirmek için: konumu seçili yer yapar, haritayı sokak düzeyinde oraya götürür.
+                    TextButton(onClick = {
+                        gps.konum?.let { k -> secili = k; hata = null; harita.controller.animateTo(k.geo(), 17.0, 600L) }
+                    }, enabled = gps.konum != null, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(if (gps.izinVar) R.string.konum_bulundugum_yer else R.string.konum_izin_yok), maxLines = 1)
+                    }
                     TextButton(onClick = kapat) { Text(stringResource(R.string.iptal)) }
-                    Button(onClick = { secili?.let { hata = bildir(it) } }, enabled = secili != null) {
+                    Button(onClick = { secili?.let { hata = bildir(it, tur) } }, enabled = secili != null) {
                         Text(stringResource(R.string.saha_bildir))
                     }
                 }

@@ -14,12 +14,12 @@ import java.util.Locale
  *
  *   YR1;<tür>;<senaryo>;<cihaz>;<sıra>;<zaman>;<içerik>;<imza>
  *
- * - tür: K (kapalı yol), I (ihtiyaç)
+ * - tür: K (kapalı yol), I (ihtiyaç), G (nokta güvenliği)
  * - cihaz: gönderenin açık anahtarından türetilen 8 harflik kimlik (bkz. [cihazKimligi])
  * - sıra: gönderen cihazdaki artan sayı; (cihaz, sıra) aynı mesajın iki kez işlenmesini önler
  * - zaman: Unix saniyesi
  * - içerik: K için "enlem,boylam" (5 basamak, yaklaşık 1 m); I için "nokta,öncelik,kişi,su,gıda,battaniye,ilaç"
- *   (öncelik k/y/n)
+ *   (öncelik k/y/n); G için "nokta,0" (güvensiz) ya da "nokta,1" (yeniden güvenli)
  * - imza: kendisinden önceki her şeyin ("…;<içerik>") ECDSA P-256 / SHA-256 imzası, ham r||s, base64url
  *
  * LoRa paketi en çok 200 bayt taşır; [EN_BUYUK_BAYT] aşılırsa mesaj oluşturulmaz.
@@ -37,6 +37,9 @@ sealed interface Icerik {
         val noktaId: String, val oncelik: String, val kisi: Int,
         val suL: Int, val gidaKoli: Int, val battaniye: Int, val ilacKiti: Int
     ) : Icerik
+
+    /** Nokta güvensiz ([guvenli] false) ya da yeniden güvenli (#109). */
+    data class NoktaGuvenligi(val noktaId: String, val guvenli: Boolean) : Icerik
 }
 
 data class TelsizMesaji(
@@ -54,6 +57,7 @@ data class TelsizMesaji(
                 icerik.noktaId, ONCELIK_KISA.getValue(icerik.oncelik), icerik.kisi,
                 icerik.suL, icerik.gidaKoli, icerik.battaniye, icerik.ilacKiti
             ).joinToString(",")
+            is Icerik.NoktaGuvenligi -> "G" to "${icerik.noktaId},${if (icerik.guvenli) 1 else 0}"
         }
         return listOf(SURUM, tur, senaryoId, cihaz, sira, zaman, metin).joinToString(";")
     }
@@ -76,6 +80,10 @@ data class TelsizMesaji(
                     if (a.size != 7 || !GUVENLI.matches(a[0])) return null
                     Icerik.Ihtiyac(a[0], ONCELIK_UZUN[a[1]] ?: return null, a[2].toInt(), a[3].toInt(), a[4].toInt(),
                         a[5].toInt(), a[6].toInt())
+                }
+                "G" -> p[6].split(",").let { a ->
+                    if (a.size != 2 || !GUVENLI.matches(a[0]) || a[1] !in setOf("0", "1")) return null
+                    Icerik.NoktaGuvenligi(a[0], a[1] == "1")
                 }
                 else -> return null
             }

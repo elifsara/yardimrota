@@ -22,6 +22,8 @@ val TURUNCU = Renk.Turuncu.toArgb()
 val LACIVERT = Renk.Lacivert.toArgb()
 val GRI = Renk.Teslim.toArgb()
 val KIRMIZI = Renk.Kapali.toArgb()
+/** Konum noktası; harita uygulamalarındaki alışılmış mavi. */
+val MAVI = android.graphics.Color.rgb(26, 115, 232)
 
 fun List<Double>.geo() = GeoPoint(this[0], this[1])
 
@@ -55,7 +57,24 @@ fun numaraliIsaret(context: Context, metin: String, renk: Int, boyutDp: Int = 32
     return bmp.toDrawable(context.resources)
 }
 
+/** Telefonun konumu: beyaz çerçeveli mavi nokta ("Buradasınız"). Dokunmaları yutmaz. */
+fun konumIsareti(m: MapView, konum: List<Double>, baslik: String) = Marker(m).apply {
+    position = konum.geo()
+    icon = numaraliIsaret(m.context, "", MAVI, boyutDp = 20)
+    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+    title = baslik
+    setOnMarkerClickListener { _, _ -> false }
+}
+
 /** Kapalı yol işareti: kırmızı daire içinde ✕. */
+/** Yoğun yol (#121): turuncu "!"; kapalı yoldan ayrı görünür. */
+fun yogunYolIsareti(m: MapView, konum: List<Double>, baslik: String) = Marker(m).apply {
+    position = konum.geo()
+    icon = numaraliIsaret(m.context, "!", TURUNCU, boyutDp = 26)
+    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+    title = baslik
+}
+
 fun kapaliYolIsareti(m: MapView, konum: List<Double>, baslik: String) = Marker(m).apply {
     position = konum.geo()
     icon = numaraliIsaret(m.context, "✕", KIRMIZI, boyutDp = 28)

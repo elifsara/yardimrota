@@ -90,3 +90,26 @@ fun OncelikEtiketi(oncelik: String) {
         modifier = Modifier.background(renk, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 2.dp)
     )
 }
+
+
+/** "Güvenli değil" etiketi (#109). */
+@Composable
+fun GuvensizEtiketi() {
+    Text(
+        androidx.compose.ui.res.stringResource(com.yardimrota.app.R.string.guvenli_degil), color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.labelLarge
+    )
+}
+
+/** Noktayı güvensiz ya da yeniden güvenli bildirme düğmesi (#109). [degistir] yeni durumla (güvenli mi) çağrılır. */
+@Composable
+fun GuvenlikDugmesi(guvensiz: Boolean, degistir: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.material3.OutlinedButton(
+        onClick = { degistir(guvensiz) }, modifier = modifier,
+        colors = if (guvensiz) androidx.compose.material3.ButtonDefaults.outlinedButtonColors()
+        else androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+    ) {
+        Text(androidx.compose.ui.res.stringResource(
+            if (guvensiz) com.yardimrota.app.R.string.yeniden_guvenli else com.yardimrota.app.R.string.burasi_guvenli_degil))
+    }
+}
