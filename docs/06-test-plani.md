@@ -34,6 +34,8 @@ Karar K9 ile S1–S3 gerçek sokak ağına geçti: mesafeler OpenStreetMap sokak
 
 Her değer 10 tekrarın ortalamasıdır; 10 tekrar her senaryoda birebir aynı çıktı. Çözüm süresine sokak mesafelerinin hesabı dahildir (T5 sınırı 30 sn). [60 ölçümün ham verisi](../data/t1-t2-sokak.csv), betik aynı: `data/t1_t2.py`.
 
+![Sokak ağında talep karşılama ve kritik teslim süreleri](../data/t1-t2.png)
+
 ## İlk ölçüm: kuş uçuşu × 1,3 · 27 Aralık 2026
 
 K9'dan önceki mesafe hesabıyla, eski konumlarla. Karşılaştırma için saklanır.
@@ -47,7 +49,7 @@ K9'dan önceki mesafe hesabıyla, eski konumlarla. Karşılaştırma için sakla
 | S1 | 39,5 | 11,7 | 70,4 |
 | S3 | 38,2 | 16,8 | 56,0 |
 
-![Talep karşılama ve kritik teslim süreleri](../data/t1-t2.png)
+![İlk ölçümde talep karşılama ve kritik teslim süreleri](../data/t1-t2-ilk.png)
 
 ### Tüm noktalar için sonuçlar
 
@@ -74,6 +76,19 @@ Backend bağımlılıkları kuruluysa depo kökünde PowerShell ile yeni bir ç�
 backend/.venv/Scripts/python.exe data/t1_t2.py | Set-Content -Encoding ascii t1-t2-yeni.csv
 ```
 
+## T3 ve T4 öncesi yerel sunucu provası · 28 Aralık 2026
+
+[Prova betiği](../data/sunucu_provasi.py) S1 senaryosunu geçici SQLite dosyalarında çalıştırır. Depo kökünde PowerShell ile yeni bir ölçüm alınabilir.
+
+```powershell
+backend/.venv/Scripts/python.exe data/sunucu_provasi.py | Set-Content -Encoding ascii sunucu-prova-yeni.csv
+```
+
+- **Rota güncellemesi.** Aynı başlangıç planının bağımsız kopyalarında A1 güzergâhındaki 10 farklı sokak parçası tek tek kapatıldı. Her denemede sürüm 1'den 2'ye çıktı, duraklar korundu ve yeni yol çizgisi kapalı parçadan geçmedi. FastAPI TestClient ile kapanma isteğinin başlangıcından güncel rotanın alınmasına kadar geçen süre [10 denemede](../data/sunucu-prova.csv) ortalama 2,310 saniye, en fazla 2,897 saniyeydi. Telefon bağlantısı, sürüm sorgulama aralığı ve çizim süresi bu ölçüme dahil değildir.
+- **Yeniden gönderim.** Bir veritabanında 20 ihtiyaç, diğerinde 18 ihtiyaç, 1 yol kapanması ve 1 teslimat kaydı işlendi. İlk işlem süreci sonlandıktan sonra yeni bir süreç aynı dosyaları açıp kayıtları aynı kimliklerle ters sırada gönderdi. İki grupta da 20 ilk istek `201 islendi`, 20 tekrar `200 zaten_islendi` döndürdü. Her grupta 20 benzersiz satır kaldı. Karma gruptaki teslimat sayısı bir olarak kaldı.
+
+Bu prova cihazdaki kayıt kuyruğunu ve gerçek çevrimdışı gönderimi sınamaz.
+
 ## T4 sonucu · telefon · 28 Aralık 2026
 
 **T4 geçti.** Samsung Galaxy A24 (Android 16), uygulama debug sürümü, sunucu aynı bilgisayarda (USB ile `adb reverse`), S1.
@@ -88,4 +103,4 @@ Kayıtlar arayüzden `adb` dokunuşlarıyla girildi; uçak modu `cmd connectivit
 
 ![Uçak modunda 20 kayıt bekliyor](ekran-goruntuleri/t4-telefon-bekliyor.jpg)
 
-T3'ün telefon ölçümü, yeniden planlamanın hızlandırılmasından sonra yapılacak (#61, #70). Ön deneme: bir sokak kapanınca yeni rota telefonda 4,1 sn'de göründü.
+T3 ön denemesinde yeni rota telefonda 4,1 saniyede göründü. [#70](https://github.com/elifsara/yardimrota/issues/70) için S1'de iki telefonla 10 geçerli ölçüm yapılacak. Yalnızca aktif rotayı değiştiren kapanmalar sayılacak. Ortalama ve en uzun süre raporlanacak.
