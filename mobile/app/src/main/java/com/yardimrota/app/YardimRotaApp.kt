@@ -2,6 +2,7 @@ package com.yardimrota.app
 
 import android.app.Application
 import com.yardimrota.app.data.local.YardimRotaVeritabani
+import com.yardimrota.app.data.oturum.OturumDeposu
 import com.yardimrota.app.data.remote.AgIstemcisi
 import com.yardimrota.app.data.remote.ApiServisi
 import com.yardimrota.app.data.remote.SahteApiServisi
@@ -28,12 +29,16 @@ class YardimRotaApp : Application() {
 
     val veritabani by lazy { YardimRotaVeritabani.olustur(this) }
     val api: ApiServisi by lazy {
-        if (BuildConfig.SAHTE_API) SahteApiServisi() else AgIstemcisi.olustur(BuildConfig.API_TABAN_URL)
+        if (BuildConfig.SAHTE_API) SahteApiServisi() else AgIstemcisi.olustur(BuildConfig.API_TABAN_URL) { oturum.belirtec }
     }
+
+    /** Giriş ve hesap (#98). */
+    val oturum by lazy { OturumDeposu(OturumDeposu.Tercihler(getSharedPreferences("oturum", MODE_PRIVATE)), { api }) }
     val kayitDeposu by lazy {
         KayitDeposu(
             veritabani.bekleyenKayitDao(), senkronuTetikle = { SenkronPlanlayici.planla(this) },
-            telsizeYayinla = { telsiz.kapaliYolYayinla(it) }
+            telsizeYayinla = { telsiz.kapaliYolYayinla(it) },
+            guvenligiYayinla = { nokta, guvenli -> telsiz.guvenlikYayinla(nokta, guvenli) }
         )
     }
     val veri by lazy { OnbellekliVeri(api, veritabani.onbellekDao()) }

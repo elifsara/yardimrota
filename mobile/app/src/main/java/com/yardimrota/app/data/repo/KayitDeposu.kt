@@ -7,6 +7,7 @@ import com.yardimrota.app.data.local.BekleyenKayitDao
 import com.yardimrota.app.data.local.KayitTuru
 import com.yardimrota.app.data.remote.IhtiyacIstegi
 import com.yardimrota.app.data.remote.Miktarlar
+import com.yardimrota.app.data.remote.NoktaGuvenligiIstegi
 import com.yardimrota.app.data.remote.TeslimatIstegi
 import com.yardimrota.app.data.remote.YolKapanmasiIstegi
 import kotlinx.coroutines.flow.Flow
@@ -24,14 +25,19 @@ class KayitDeposu(
     private val yeniKimlik: () -> String = { UUID.randomUUID().toString() },
     private val simdi: () -> String = { OffsetDateTime.now().toString() },
     /** Haritada işaretlenen kapanma ayrıca telsizle yayınlanır (#96); kayıt yine sunucuya gider. */
-    private val telsizeYayinla: (List<Double>) -> Unit = {}
+    private val telsizeYayinla: (List<Double>) -> Unit = {},
+    /** Güvenlik bildirimi de telsizle yayınlanır (#109): (nokta, güvenli). */
+    private val guvenligiYayinla: (String, Boolean) -> Unit = { _, _ -> }
 ) {
     val bekleyenSayisi: Flow<Int> = dao.sayiAkisi()
     val hataliKayitlar: Flow<List<BekleyenKayit>> = dao.hataliAkisi()
 
-    suspend fun ihtiyacKaydet(senaryoId: String, noktaId: String, kisi: Int, oncelik: String, talep: Miktarlar): String {
+    suspend fun ihtiyacKaydet(
+        senaryoId: String, noktaId: String, kisi: Int, oncelik: String, talep: Miktarlar,
+        aciliyet: com.yardimrota.app.data.remote.AciliyetCevaplari? = null
+    ): String {
         val id = yeniKimlik()
-        ekle(id, KayitTuru.IHTIYAC, IhtiyacIstegi(id, senaryoId, noktaId, kisi, oncelik, talep, simdi()))
+        ekle(id, KayitTuru.IHTIYAC, IhtiyacIstegi(id, senaryoId, noktaId, kisi, oncelik, talep, simdi(), aciliyet))
         OlcumKaydi.olay(OlcumKaydi.IHTIYAC_KAYDEDILDI, "id=$id nokta=$noktaId")
         return id
     }
@@ -49,6 +55,21 @@ class KayitDeposu(
         ekle(id, KayitTuru.YOL_KAPANMASI, YolKapanmasiIstegi(id, senaryoId, zaman = simdi(), konum = konum))
         OlcumKaydi.olay(OlcumKaydi.YOL_KAPANMASI_KAYDEDILDI, "id=$id konum=${konum.joinToString(",")}")
         telsizeYayinla(konum)
+        return id
+    }
+
+    /** Sokak yoğun ([yogun] true) ya da yoğunluk bitti (#121). */
+    suspend fun yolYogunluguKaydet(senaryoId: String, konum: List<Double>, yogun: Boolean): String {
+        val id = yeniKimlik()
+        ekle(id, KayitTuru.YOL_YOGUNLUGU, com.yardimrota.app.data.remote.YolYogunluguIstegi(id, senaryoId, konum, yogun, simdi()))
+        return id
+    }
+
+    /** Nokta güvensiz ([guvenli] false) ya da yeniden güvenli (#109). */
+    suspend fun noktaGuvenligiKaydet(senaryoId: String, noktaId: String, guvenli: Boolean): String {
+        val id = yeniKimlik()
+        ekle(id, KayitTuru.NOKTA_GUVENLIGI, NoktaGuvenligiIstegi(id, senaryoId, noktaId, guvenli, simdi()))
+        guvenligiYayinla(noktaId, guvenli)
         return id
     }
 

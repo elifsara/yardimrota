@@ -8,23 +8,30 @@ import java.util.PriorityQueue
  * [konumlar]: depo ve ihtiyaç noktalarının [enlem, boylam] konumları. [kapaliSokaklar]: kapanan yerlerin
  * konumları; her biri en yakın sokağı iki kavşak arasında, iki yönde kapatır. Kapalı sokağın içindeki noktaya
  * araç sokağın açık ucuna kadar gider, kalan kısım mesafeye eklenir.
+ *
+ * [yogunSokaklar] (#121): yoğun bildirilen yerler. Sokak kapanmaz, [YOGUNLUK_CARPANI] kat uzun sayılır
+ * (sunucudaki `sokak.YOGUNLUK_CARPANI` ile aynı). Yoğun sokaktaki km süre eşdeğeridir.
  */
 class SokakHaritasi(
     val ag: SokakAgi,
     val konumlar: Map<String, List<Double>>,
     val bosaltmaDk: Double,
-    kapaliSokaklar: List<List<Double>> = emptyList()
+    kapaliSokaklar: List<List<Double>> = emptyList(),
+    yogunSokaklar: List<List<Double>> = emptyList()
 ) {
     private val kapali = HashSet<Long>()
-    private val giris = HashMap<String, LinkedHashMap<Int, Double>>()  // nokta -> {varılan düğüm: noktaya kalan km}
+    private val yogun = HashSet<Long>()
+    internal val giris = HashMap<String, LinkedHashMap<Int, Double>>()  // nokta -> {varılan düğüm: noktaya kalan km}
     private val sonuc = HashMap<String, Pair<DoubleArray, IntArray>>()  // başlangıç -> (km, önceki düğüm)
 
     init {
-        for (k in kapaliSokaklar) {
-            val p = ag.sokakParcasi(k[0], k[1])
-            for (i in 0 until p.size - 1) {
-                kapali.add(anahtar(p[i], p[i + 1]))
-                kapali.add(anahtar(p[i + 1], p[i]))
+        for ((liste, kume) in listOf(kapaliSokaklar to kapali, yogunSokaklar to yogun)) {
+            for (k in liste) {
+                val p = ag.sokakParcasi(k[0], k[1])
+                for (i in 0 until p.size - 1) {
+                    kume.add(anahtar(p[i], p[i + 1]))
+                    kume.add(anahtar(p[i + 1], p[i]))
+                }
             }
         }
         for ((id, konum) in konumlar) {
@@ -38,7 +45,7 @@ class SokakHaritasi(
 
     private fun anahtar(a: Int, b: Int): Long = a.toLong() * ag.boyut + b
 
-    private fun kapaliMi(a: Int, b: Int) = anahtar(a, b) in kapali
+    internal fun kapaliMi(a: Int, b: Int) = anahtar(a, b) in kapali
 
     /** Düğüm kapalı sokağın içinde ya da çıkmaz ucundaysa sokağın açık uçları, değilse kendisi. */
     private fun acikUclar(dugum: Int, km: Double): LinkedHashMap<Int, Double> {
@@ -74,7 +81,7 @@ class SokakHaritasi(
             bitti[d] = true
             for (i in ag.komsuBas[d] until ag.komsuBas[d + 1]) {
                 val k = ag.komsu[i]
-                val yeni = km + ag.komsuKm[i]
+                val yeni = km + if (anahtar(d, k) in yogun) ag.komsuKm[i] * YOGUNLUK_CARPANI else ag.komsuKm[i]
                 if (yeni < uzak[k] && !kapaliMi(d, k)) {
                     uzak[k] = yeni
                     onceki[k] = d
