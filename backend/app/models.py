@@ -111,3 +111,9 @@ class TeslimatKaydi(SahaKaydi):
     arac_id: str
     nokta_id: str
     teslim_edilen: dict[str, Miktar]
+
+
+class CihazAnahtarKaydi(BaseModel):
+    """Telefonun telsiz imza anahtarı (#96). `acik_anahtar`: X.509 biçiminde ECDSA P-256 açık anahtar, base64."""
+    acik_anahtar: str
+    rol: Literal["saha", "sofor", "koordinator"]
