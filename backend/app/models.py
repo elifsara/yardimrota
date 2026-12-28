@@ -18,6 +18,16 @@ class Depo(BaseModel):
     stok: dict[str, Miktar]
 
 
+class AciliyetCevaplari(BaseModel):
+    """Saha görevlisinin gördükleri (#110); öncelik bunlardan hesaplanır (planlama/aciliyet.py)."""
+    su_saat: float = Field(ge=0, allow_inf_nan=False)  # güvenli içme suyu (şişe, dağıtılan) kaç saat yeter
+    ilac_yarali: int = Field(ge=0)  # ilacı biten hasta ya da yaralı kişi sayısı
+    hassas: int = Field(ge=0)  # bebek, yaşlı, engelli sayısı
+    barinak: Literal["acikta", "gecici", "bina"]
+    soguk: bool  # hava soğuk ya da yağışlı
+    son_yardim_saat: float | None = Field(default=None, ge=0, allow_inf_nan=False)  # None: hiç gelmedi
+
+
 class IhtiyacNoktasi(BaseModel):
     id: str
     ad: str
@@ -25,6 +35,8 @@ class IhtiyacNoktasi(BaseModel):
     kisi: int = Field(ge=0)
     oncelik: Oncelik
     talep: dict[str, Miktar]
+    aciliyet: AciliyetCevaplari | None = None  # son bildirilen cevaplar (#110)
+    son_bildirim: datetime | None = None  # son uygulanan ihtiyaç bildirimi; None: hiç gelmedi, kontrol edilecek
 
 
 class Arac(BaseModel):
@@ -90,6 +102,14 @@ class IhtiyacKaydi(SahaKaydi):
     kisi: int = Field(ge=0)
     oncelik: Oncelik
     talep: dict[str, Miktar]
+    aciliyet: AciliyetCevaplari | None = None  # varsa öncelik sunucuda bundan hesaplanır, `oncelik` yok sayılır
+
+    @model_validator(mode="after")
+    def _aciliyet_kisiyi_asmaz(self):
+        a = self.aciliyet
+        if a is not None and (a.ilac_yarali > self.kisi or a.hassas > self.kisi):
+            raise ValueError("Hasta, yaralı ya da hassas kişi sayısı toplam kişiden fazla olamaz")
+        return self
 
 
 class YolKapanmasi(SahaKaydi):

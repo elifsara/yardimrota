@@ -22,7 +22,7 @@ Koordinatlar **temsilidir**. Bir ilçe merkezi çevresinde rastgele seçilir ve 
 | `ad` | metin | Senaryo adı |
 | `malzemeler` | nesne | Malzeme kodu → birim ağırlık (kg) |
 | `depolar[]` | liste | `id`, `ad`, `konum` [enlem, boylam], `stok` {malzeme: miktar} |
-| `ihtiyac_noktalari[]` | liste | `id`, `ad`, `konum`, `kisi`, `oncelik` (`kritik` / `yuksek` / `normal`), `talep` {malzeme: miktar} |
+| `ihtiyac_noktalari[]` | liste | `id`, `ad`, `konum`, `kisi`, `oncelik` (`kritik` / `yuksek` / `normal`), `talep` {malzeme: miktar}; isteğe bağlı `aciliyet` (sahadan gelen son cevaplar, bkz. `docs/07` "Aciliyet") ve `son_bildirim` (sunucu doldurur; dosyada yazılmaz) |
 | `araclar[]` | liste | `id`, `depo` (depo id), `kapasite_kg`, `hiz_kmsa` |
 | `yol_agi` | metin | `"sokak"`: mesafeler gerçek sokak ağından (`backend/app/planlama/veri/sokak_agi.json.gz`, © OpenStreetMap katkıcıları, ODbL). `"kus_ucusu"` (varsayılan): kuş uçuşu × `yol_katsayisi`. S1–S3 `"sokak"` kullanır (karar K9) |
 | `kapali_sokaklar[]` | liste | Yalnızca `sokak`: kapanan yerlerin `[enlem, boylam]` konumları; en yakın sokak iki kavşak arasında kapanır |
