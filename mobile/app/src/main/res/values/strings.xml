@@ -62,4 +62,6 @@
     <string name="sofor_teslim_onayla">Teslimi onayla</string>
     <string name="sofor_teslim_kaydedildi">Teslimat kaydedildi</string>
     <string name="sofor_depo">Depo</string>
+    <string name="sofor_harita_aciklama">Rota haritası: %1$d durak, %2$d kapalı yol. Duraklar aşağıdaki listede.</string>
+    <string name="saha_harita_erisim">Kapalı yol seçme haritası. Kapalı yolun üzerine dokunun.</string>
 </resources>

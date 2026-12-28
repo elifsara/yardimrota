@@ -1,5 +1,7 @@
 package com.yardimrota.app.ui.saha
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -92,7 +94,9 @@ fun KapaliYolHaritasi(
             }
             Text(stringResource(R.string.saha_yol_harita_aciklama), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
-            AndroidView(factory = { harita }, modifier = Modifier.fillMaxWidth().weight(1f).clipToBounds(), update = { m ->
+            val erisimAciklamasi = stringResource(R.string.saha_harita_erisim)
+            AndroidView(factory = { harita }, modifier = Modifier.fillMaxWidth().weight(1f).clipToBounds()
+                .semantics { contentDescription = erisimAciklamasi }, update = { m ->
                 m.overlays.clear()
                 m.overlays += atif
                 m.overlays += dokunma  // en altta: işaretlere dokunma önce onlara gider

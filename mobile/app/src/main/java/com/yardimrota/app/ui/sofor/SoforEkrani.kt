@@ -1,5 +1,6 @@
 package com.yardimrota.app.ui.sofor
 
+import com.yardimrota.app.ui.ortak.OncelikEtiketi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -171,12 +172,20 @@ private fun DurakSatiri(
                 Modifier.size(36.dp).background(durakRengi(teslimEdildi, oncelik), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                if (teslimEdildi) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.sofor_teslim_edildi), tint = Color.White)
+                // Açıklama yok: satırda "Teslim edildi" zaten yazıyor, TalkBack iki kez okumasın (#79).
+                if (teslimEdildi) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White)
                 else Text(durak.sira.toString(), color = Color.White, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("$ad (${durak.noktaId})", style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("$ad (${durak.noktaId})", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false))
+                    // Öncelik yalnızca dairenin renginde kalmasın, adı da yazsın (#79).
+                    if (oncelik != null && !teslimEdildi) {
+                        Spacer(Modifier.width(8.dp))
+                        OncelikEtiketi(oncelik)
+                    }
+                }
                 Text(
                     stringResource(R.string.sofor_varis, durak.varisDk.roundToInt()) +
                         if (teslimEdildi) " · " + stringResource(R.string.sofor_teslim_edildi) else "",

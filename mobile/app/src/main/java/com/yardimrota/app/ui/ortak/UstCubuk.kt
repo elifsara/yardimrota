@@ -1,5 +1,6 @@
 package com.yardimrota.app.ui.ortak
 
+import androidx.compose.ui.platform.LocalDensity
 import android.app.Activity
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalView
@@ -55,6 +56,8 @@ fun UstCubuk(baslik: String, geri: () -> Unit) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.geri))
             }
         },
+        // Başlık ve durum iki satır; yazı büyütülünce sabit 64 dp'ye sığmıyordu (#79).
+        expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight * LocalDensity.current.fontScale.coerceIn(1f, 1.7f),
         colors = TopAppBarDefaults.topAppBarColors(
             // Karanlık temada açık turuncu zemin durum çubuğu simgelerini okunmaz yapıyordu; koyu kap rengi (#78).
             containerColor = if (koyu) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary,
