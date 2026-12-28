@@ -7,6 +7,8 @@ import com.yardimrota.app.data.local.KayitTuru
 import com.yardimrota.app.data.remote.ApiServisi
 import com.yardimrota.app.data.remote.HataCevirici
 import com.yardimrota.app.data.remote.IhtiyacIstegi
+import com.yardimrota.app.data.remote.NoktaGuvenligiIstegi
+import com.yardimrota.app.data.remote.YolYogunluguIstegi
 import com.yardimrota.app.data.remote.TeslimatIstegi
 import com.yardimrota.app.data.remote.YolKapanmasiIstegi
 import retrofit2.Response
@@ -36,6 +38,10 @@ class Senkronizator(
                     KayitTuru.IHTIYAC -> api.ihtiyacGonder(gson.fromJson(kayit.govdeJson, IhtiyacIstegi::class.java))
                     KayitTuru.YOL_KAPANMASI -> api.yolKapanmasiGonder(gson.fromJson(kayit.govdeJson, YolKapanmasiIstegi::class.java))
                     KayitTuru.TESLIMAT -> api.teslimatGonder(gson.fromJson(kayit.govdeJson, TeslimatIstegi::class.java))
+                    KayitTuru.YOL_YOGUNLUGU ->
+                        api.yolYogunluguGonder(gson.fromJson(kayit.govdeJson, YolYogunluguIstegi::class.java))
+                    KayitTuru.NOKTA_GUVENLIGI ->
+                        api.noktaGuvenligiGonder(gson.fromJson(kayit.govdeJson, NoktaGuvenligiIstegi::class.java))
                 }
             } catch (e: IOException) {
                 // Ağ yok: bu turda kalanları denemenin anlamı yok, hepsi beklemede kalır.
@@ -48,12 +54,18 @@ class Senkronizator(
                     val olay = when (kayit.tur) {
                         KayitTuru.YOL_KAPANMASI -> OlcumKaydi.YOL_KAPANMASI_ILETILDI
                         KayitTuru.IHTIYAC -> OlcumKaydi.IHTIYAC_ILETILDI
-                        KayitTuru.TESLIMAT -> null
+                        KayitTuru.TESLIMAT, KayitTuru.NOKTA_GUVENLIGI, KayitTuru.YOL_YOGUNLUGU -> null
                     }
                     olay?.let { OlcumKaydi.olay(it, "id=${kayit.cihazKayitId} http=${yanit.code()}") }
                 }
                 in 400..499 -> {
-                    val mesaj = HataCevirici.kullaniciMesaji(yanit.code(), yanit.errorBody()?.string())
+                    val govde = yanit.errorBody()?.string()
+                    if (HataCevirici.kod(govde) in BEKLETILEN_HATALAR) {
+                        // Hesap onaylanınca ya da yeniden giriş yapılınca gönderilir; kayıt kaybolmaz (#98).
+                        dao.denemeArttir(kayit.cihazKayitId); bekleyen++
+                        continue
+                    }
+                    val mesaj = HataCevirici.kullaniciMesaji(yanit.code(), govde)
                     dao.hataliIsaretle(kayit.cihazKayitId, mesaj)
                     OlcumKaydi.olay(OlcumKaydi.KAYIT_REDDEDILDI, "id=${kayit.cihazKayitId} tur=${kayit.tur} http=${yanit.code()}")
                     hatali++
@@ -62,6 +74,11 @@ class Senkronizator(
             }
         }
         return SenkronSonucu(gonderilen, hatali, bekleyen)
+    }
+
+    companion object {
+        /** Kalıcı değil, kullanıcının durumuna bağlı hatalar: kayıt hatalı sayılmaz, bekler. */
+        val BEKLETILEN_HATALAR = setOf("hesap_onaysiz", "oturum_gecersiz", "oturum_gerekli")
     }
 
     private suspend fun kalanSayisi(buKayitId: String): Int {

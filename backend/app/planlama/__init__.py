@@ -22,7 +22,8 @@ from .rota import optimize_plan, sirala
 from . import sokak
 from .sokak import SokakHaritasi
 
-__all__ = ["SokakHaritasi", "harita_olustur", "plan_uret", "sokak_parcasi", "yeniden_planla", "yeniden_planla_sokak"]
+__all__ = ["SokakHaritasi", "harita_olustur", "plan_uret", "sokak_parcasi", "yeniden_planla", "yeniden_planla_sokak",
+           "yeniden_planla_yogunluk"]
 
 
 def harita_olustur(senaryo: Senaryo) -> Harita:
@@ -39,9 +40,11 @@ _haritalar: "OrderedDict[tuple, SokakHaritasi]" = OrderedDict()
 HARITA_ONBELLEGI = 4
 
 
-def _harita_anahtari(senaryo: Senaryo, kapali) -> tuple:
+def _harita_anahtari(senaryo: Senaryo, kapali, yogun=None) -> tuple:
     yerler = tuple(sorted((k.id, tuple(k.konum)) for k in [*senaryo.depolar, *senaryo.ihtiyac_noktalari]))
-    return (id(sokak.ag_yukle()), yerler, senaryo.varsayimlar.get("bosaltma_dk", 10), tuple(tuple(k) for k in kapali))
+    yogun = senaryo.yogun_sokaklar if yogun is None else yogun
+    return (id(sokak.ag_yukle()), yerler, senaryo.varsayimlar.get("bosaltma_dk", 10), tuple(tuple(k) for k in kapali),
+            tuple(tuple(k) for k in yogun))
 
 
 def _sakla(anahtar: tuple, harita: SokakHaritasi) -> SokakHaritasi:
@@ -52,12 +55,14 @@ def _sakla(anahtar: tuple, harita: SokakHaritasi) -> SokakHaritasi:
     return harita
 
 
-def sokak_haritasi(senaryo: Senaryo, kapali) -> SokakHaritasi:
-    """Aynı yerler ve aynı kapalı sokaklar için daha önce kurulan haritayı verir, yoksa kurar."""
-    anahtar = _harita_anahtari(senaryo, kapali)
+def sokak_haritasi(senaryo: Senaryo, kapali, yogun=None) -> SokakHaritasi:
+    """Aynı yerler, kapalı ve yoğun sokaklar için daha önce kurulan haritayı verir, yoksa kurar.
+    `yogun` verilmezse senaryonun `yogun_sokaklar` listesi."""
+    yogun = senaryo.yogun_sokaklar if yogun is None else yogun
+    anahtar = _harita_anahtari(senaryo, kapali, yogun)
     harita = _haritalar.get(anahtar)
     if harita is None or harita.ag is not sokak.ag_yukle():
-        harita = SokakHaritasi(senaryo, kapali)
+        harita = SokakHaritasi(senaryo, kapali, yogun_sokaklar=yogun)
     return _sakla(anahtar, harita)
 
 
@@ -105,8 +110,19 @@ def yeniden_planla_sokak(senaryo: Senaryo, plan: dict, onceki_kapali: list, yeni
     return _rotalari_guncelle(senaryo, plan, onceki, harita, teslim_edilen, basla)
 
 
+def yeniden_planla_yogunluk(senaryo: Senaryo, plan: dict, onceki_yogun: list,
+                            teslim_edilen: set[tuple[str, str]]) -> list[str]:
+    """Yoğun sokaklar değişti (#121): `onceki_yogun` eski liste, `senaryo.yogun_sokaklar` yenisi.
+    Yoğunluk eklenince bacak uzar, kalkınca kısalır; ikisinde de etkilenen araçlar yeniden sıralanır."""
+    basla = time.perf_counter()
+    onceki = sokak_haritasi(senaryo, senaryo.kapali_sokaklar, onceki_yogun)
+    harita = sokak_haritasi(senaryo, senaryo.kapali_sokaklar)
+    return _rotalari_guncelle(senaryo, plan, onceki, harita, teslim_edilen, basla, iki_yonlu=True)
+
+
 def _rotalari_guncelle(senaryo: Senaryo, plan: dict, onceki: Harita, harita: Harita,
-                       teslim_edilen: set[tuple[str, str]], basla: float) -> list[str]:
+                       teslim_edilen: set[tuple[str, str]], basla: float, iki_yonlu: bool = False) -> list[str]:
+    """`iki_yonlu`: bacak kısalınca da yeniden sırala (yoğunluk kalkınca); kapanmada yalnızca uzayan bakılır."""
     araclar = {x.id: x for x in senaryo.araclar}
     oncelik = {n.id: AGIRLIK[n.oncelik] for n in senaryo.ihtiyac_noktalari}
     rotalar, degisen = [], []
@@ -118,7 +134,7 @@ def _rotalari_guncelle(senaryo: Senaryo, plan: dict, onceki: Harita, harita: Har
         yol = [yer, *yukler]
         # Doğrudan ya da dolaşırken kapanan yolu kullanan bacak uzar; eşit uzunlukta başka yol varsa
         # yalnızca geçilecek noktalar değişir.
-        if any(harita.km(x, y) > onceki.km(x, y) + EPS or harita.ara_noktalar(x, y) != onceki.ara_noktalar(x, y)
+        if any(harita.km(x, y) > onceki.km(x, y) + EPS or (iki_yonlu and harita.km(x, y) < onceki.km(x, y) - EPS) or harita.ara_noktalar(x, y) != onceki.ara_noktalar(x, y)
                or harita.yol_cizgisi(x, y) != onceki.yol_cizgisi(x, y)
                for x, y in zip(yol, yol[1:])):
             sira = sirala(harita, yer, arac.hiz_kmsa, {n: oncelik[n] for n in yukler})

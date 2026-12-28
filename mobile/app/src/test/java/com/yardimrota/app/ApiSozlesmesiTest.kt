@@ -30,5 +30,9 @@ class ApiSozlesmesiTest {
         )
         assertTrue(json.getAsJsonObject("talep").has("su_l"))
         assertTrue(json.getAsJsonObject("talep").has("ilac_kiti"))
+        // Çadırsız senaryoda "cadir" hiç gönderilmez; sunucu bilinmeyen malzemeyi reddeder (#111).
+        assertTrue(!json.getAsJsonObject("talep").has("cadir"))
+        val cadirli = JsonParser.parseString(Gson().toJson(Miktarlar(cadir = 4.0))).asJsonObject
+        assertEquals(4.0, cadirli["cadir"].asDouble, 0.0)
     }
 }

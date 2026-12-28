@@ -28,6 +28,7 @@ fun miktarOzeti(m: Miktarlar): String = buildList {
     if (m.gidaKoli > 0) add("Gıda ${sayiYaz(m.gidaKoli)} koli")
     if (m.battaniye > 0) add("Battaniye ${sayiYaz(m.battaniye)}")
     if (m.ilacKiti > 0) add("İlaç ${sayiYaz(m.ilacKiti)}")
+    m.cadir?.takeIf { it > 0 }?.let { add("Çadır ${sayiYaz(it)}") }
 }.joinToString(" · ").ifEmpty { "—" }
 
 @Composable

@@ -31,6 +31,19 @@ class EkranYardimcilariTest {
     fun miktar_ozeti_sifirlari_yazmaz() {
         assertEquals("Su 360 L · İlaç 6", miktarOzeti(Miktarlar(suL = 360.0, ilacKiti = 6.0)))
         assertEquals("—", miktarOzeti(Miktarlar()))
+        assertEquals("Su 10 L · Çadır 4", miktarOzeti(Miktarlar(suL = 10.0, cadir = 4.0)))
+    }
+
+    @Test
+    fun cadir_alani_yalnizca_senaryoda_cadir_varsa() {
+        val yok = MiktarGirdisi(Miktarlar(suL = 10.0))
+        assertEquals(false, yok.cadirVar)
+        assertNull(yok.miktarlar!!.cadir)
+        val var_ = MiktarGirdisi(Miktarlar(suL = 10.0, cadir = 4.0))
+        var_.cadir = "6"
+        assertEquals(6.0, var_.miktarlar!!.cadir!!, 0.0)
+        var_.cadir = "-"
+        assertNull(var_.miktarlar)
     }
 
     @Test

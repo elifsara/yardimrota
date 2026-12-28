@@ -44,6 +44,21 @@ interface ApiServisi {
     @POST("yol-kapanmalari")
     suspend fun yolKapanmasiGonder(@Body istek: YolKapanmasiIstegi): Response<Unit>
 
+    @POST("hesaplar")
+    suspend fun hesapAc(@Body istek: HesapAcmaIstegi): Response<HesapDto>
+
+    @POST("oturumlar")
+    suspend fun girisYap(@Body istek: GirisIstegi): Response<GirisYaniti>
+
+    @GET("hesaplar/ben")
+    suspend fun ben(): Response<HesapDto>
+
+    @POST("yol-yogunluklari")
+    suspend fun yolYogunluguGonder(@Body istek: YolYogunluguIstegi): Response<Unit>
+
+    @POST("nokta-guvenligi")
+    suspend fun noktaGuvenligiGonder(@Body istek: NoktaGuvenligiIstegi): Response<Unit>
+
     @POST("teslimatlar")
     suspend fun teslimatGonder(@Body istek: TeslimatIstegi): Response<Unit>
 }
