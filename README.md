@@ -32,7 +32,7 @@ Afetten sonra depolardaki yardım malzemeleri (su, gıda, battaniye, ilaç) topl
 
 ## Ekran görüntüleri
 
-Ekranların ilk sürümü: emülatör (Android 16), **S1 senaryosu** (3 depo, 20 nokta, 5 araç) ve gerçek sunucu. Görsel tasarım üzerinde çalışılıyor ([#12](https://github.com/elifsara/yardimrota/issues/12)). Rotalar gerçek sokak ağıyla planlanır ve haritada sokakları izler; kapalı yol haritaya dokunarak bildirilir (karar K9).
+Ekranların ilk sürümü: emülatör (Android 16), **S1 senaryosu** (3 depo, 20 nokta, 5 araç) ve gerçek sunucu. Renkler beyaz yazıyla en az 4,5:1 kontrast verir (WCAG AA); telefon karanlık moddaysa uygulama da karanlık temaya geçer ([#78](https://github.com/elifsara/yardimrota/issues/78)). Rotalar gerçek sokak ağıyla planlanır ve haritada sokakları izler; kapalı yol haritaya dokunarak bildirilir (karar K9).
 
 **Saha görevlisi:** ihtiyaç noktalarını görür, güncel ihtiyacı girer, kapalı yolu haritada işaretleyip bildirir. Kayıt önce telefona yazılır, internet gelince gönderilir.
 
@@ -55,7 +55,7 @@ Ekranların ilk sürümü: emülatör (Android 16), **S1 senaryosu** (3 depo, 20
   <tr>
     <td align="center"><img src="docs/ekran-goruntuleri/sofor-rota-guncellendi.jpg" width="220" alt="Rota güncellendi"><br><sub>Sokak kapandı (✕): yeni rota birkaç saniyede geldi</sub></td>
     <td align="center"><img src="docs/ekran-goruntuleri/sofor-cevrimdisi.jpg" width="220" alt="Çevrimdışı rota"><br><sub>Sunucu kapalı: son rota telefondan, teslim kalıcı</sub></td>
-    <td></td>
+    <td align="center"><img src="docs/ekran-goruntuleri/sofor-koyu-tema.jpg" width="220" alt="Karanlık tema"><br><sub>Telefon karanlık moddaysa karanlık tema</sub></td>
   </tr>
 </table>
 

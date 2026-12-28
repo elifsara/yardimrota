@@ -1,5 +1,6 @@
 package com.yardimrota.app.ui.saha
 
+import com.yardimrota.app.ui.tema.hataSeridiRengi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -99,7 +100,7 @@ fun SahaEkrani(geri: () -> Unit, vm: SahaViewModel = viewModel(factory = SahaVie
                 Serit(
                     stringResource(R.string.saha_reddedilen, reddedilenler.size) + ": " +
                         reddedilenler.mapNotNull { it.kaliciHata }.distinct().joinToString("; "),
-                    Color(0xFFB71C1C), Color(0xFFFFEBEE)
+                    hataSeridiRengi().yazi, hataSeridiRengi().zemin
                 )
             }
             when {

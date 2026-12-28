@@ -1,5 +1,7 @@
 package com.yardimrota.app.ui.ortak
 
+import com.yardimrota.app.ui.tema.cevrimdisiRengi
+import com.yardimrota.app.ui.tema.oncelikRengi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -62,7 +64,8 @@ fun BosDurum(mesaj: String, modifier: Modifier = Modifier) {
 @Composable
 fun CevrimdisiSeridi(zamanMs: Long?) {
     if (zamanMs == null) return
-    Serit(stringResource(R.string.cevrimdisi, saatYaz(zamanMs)), Color(0xFF5D4037), Color(0xFFFFF3E0))
+    val r = cevrimdisiRengi()
+    Serit(stringResource(R.string.cevrimdisi, saatYaz(zamanMs)), r.yazi, r.zemin)
 }
 
 @Composable

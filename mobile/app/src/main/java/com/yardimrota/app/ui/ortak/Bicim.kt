@@ -37,8 +37,4 @@ fun oncelikAdi(oncelik: String): String = when (oncelik) {
     else -> stringResource(R.string.oncelik_normal)
 }
 
-fun oncelikRengi(oncelik: String): Color = when (oncelik) {
-    "kritik" -> Color(0xFFC62828)
-    "yuksek" -> Color(0xFFEF6C00)
-    else -> Color(0xFF2E7D32)
-}
+// oncelikRengi: ui/tema/Renkler.kt

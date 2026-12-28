@@ -43,7 +43,7 @@ import com.yardimrota.app.ui.ortak.geo
 import com.yardimrota.app.ui.ortak.haritaKur
 import com.yardimrota.app.ui.ortak.kapaliYolIsareti
 import com.yardimrota.app.ui.ortak.numaraliIsaret
-import com.yardimrota.app.ui.ortak.oncelikRengi
+import com.yardimrota.app.ui.tema.oncelikRengi
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint

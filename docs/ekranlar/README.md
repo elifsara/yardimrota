@@ -1,6 +1,6 @@
 # Ekran taslakları ve gezinme akışı (İP-2, #5)
 
-Ekranlar önce kodda yapıldığı için (#43, #67) taslaklar çalışan uygulamadan çıkarıldı. Görüntüler S1 senaryosu ve gerçek sunucuyla alındı ([docs/ekran-goruntuleri](../ekran-goruntuleri)). Görsel tasarım (renk, ikon, karanlık tema, erişilebilirlik) #12'de sürüyor; bu sayfa **ne nerede, hangi durumda ne görünür** sorusunun cevabıdır.
+Ekranlar önce kodda yapıldığı için (#43, #67) taslaklar çalışan uygulamadan çıkarıldı. Görüntüler S1 senaryosu ve gerçek sunucuyla alındı ([docs/ekran-goruntuleri](../ekran-goruntuleri)). Renkler ve karanlık tema #78'de, erişilebilirlik #79'da; bu sayfa **ne nerede, hangi durumda ne görünür** sorusunun cevabıdır.
 
 ## Gezinme akışı
 
@@ -50,8 +50,27 @@ Diğer durumlar: [teslim edildi](../ekran-goruntuleri/sofor-teslim-edildi.jpg), 
 - Saha: "Bu senaryoda ihtiyaç noktası yok."
 - Şoför: "Bu araca durak atanmadı." (ör. S2'de stok bitince bir araç boş kalabilir)
 
-## Açık konular (#12)
+## Renkler (#78)
 
-- Görsel tasarım: renk paleti, uygulama ikonu, karanlık tema.
+Renkler tek dosyada: `mobile/.../ui/tema/Renkler.kt`. Beyaz yazı ya da numara taşıyan her zemin en az 4,5:1 kontrast verir (WCAG AA).
+
+| Anlam | Renk | Beyaz yazıyla |
+|---|---|---|
+| Marka, üst çubuk, ana düğme, rota çizgisi | `#C2410C` | 5,2:1 |
+| Depo (D) | `#1A237E` | 13,2:1 |
+| Kritik / kapalı yol ✕ | `#B3261E` | 6,5:1 |
+| Yüksek | `#B54800` | 5,4:1 |
+| Normal | `#1B6E20` | 6,4:1 |
+| Teslim edildi | `#757575` | 4,6:1 |
+
+- **Karanlık tema:** Telefon karanlık moddaysa koyu, sıcak yüzeyler kullanılır. Üst çubuk koyu turuncuya geçer. Çevrimdışı ve hata şeritleri koyu zemine uyarlanır (yazı/zemin ≥ 7:1). Harita karoları her zaman açık renkli olduğu için harita işaretleri iki temada da aynıdır.
+- **Durum çubuğu:** Üst çubuğun olduğu ekranlarda simgeler beyazdır.
+- **Uygulama simgesi:** Turuncu zeminde konum iğnesi ve artı. Android 13+ temalı simgede artı iğneden oyulur; önceden tek renge boyanınca kayboluyordu.
+
+![Karanlık tema](../ekran-goruntuleri/sofor-koyu-tema.jpg)
+
+## Açık konular
+
+- Erişilebilirlik (#79): TalkBack etiketleri, dokunma alanları, yazı büyütme.
 - Erişilebilirlik: harita işaretleri yalnız renkle ayrılmasın (numara ve ✕ var, öncelik için metin de eklenebilir), dokunma alanları ≥ 48 dp, TalkBack etiketleri.
 - Saha telefonunda kendi konumunu haritada göstermek (gerçek kullanımda faydalı, kamp kapsamı dışında olabilir).

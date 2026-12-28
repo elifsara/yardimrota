@@ -1,5 +1,6 @@
 package com.yardimrota.app.ui.ortak
 
+import com.yardimrota.app.ui.tema.Renk
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -16,10 +17,11 @@ import org.osmdroid.views.overlay.Marker
 
 /** Saha ve şoför haritalarının ortak parçaları (osmdroid). */
 
-val TURUNCU = Color(0xFFE65100).toArgb()
-val LACIVERT = Color(0xFF1A237E).toArgb()
-val GRI = Color(0xFF9E9E9E).toArgb()
-val KIRMIZI = Color(0xFFC62828).toArgb()
+// Renkler ui/tema/Renkler.kt'den; harita karoları açık olduğu için iki temada da aynı.
+val TURUNCU = Renk.Turuncu.toArgb()
+val LACIVERT = Renk.Lacivert.toArgb()
+val GRI = Renk.Teslim.toArgb()
+val KIRMIZI = Renk.Kapali.toArgb()
 
 fun List<Double>.geo() = GeoPoint(this[0], this[1])
 
