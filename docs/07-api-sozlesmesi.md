@@ -164,6 +164,8 @@ Görevli önceliği seçmek yerine gördüğünü girebilir (#110). İstekte `ac
 
 Yanıt (201) hesaplananı da döner: `{ "cihaz_kayit_id": "…", "durum": "islendi", "oncelik": "kritik", "gerekce": ["su_6", "ilac_yarali"] }`. Gerekçeler yalnızca seçilen düzeyin nedenleridir. Son cevaplar noktada `aciliyet` olarak saklanır ve `GET /senaryolar/{id}` ile döner.
 
+Her ihtiyaç bildirimi (cevaplı ya da cevapsız) uygulanınca noktanın `son_bildirim` alanı bildirimin `zaman` değeri olur. `null` ise noktadan hiç bildirim gelmemiştir. Böyle bir nokta "sorunsuz" değil, **kontrol edilecek** sayılır; telefon bunu saha listesinde gösterir. Plan bu alana bakmaz.
+
 `POST /teslimatlar` için ek kural: Durak, plan üretildiğinde bu aracın rotasındaysa teslimat kabul edilir. Şoför çevrimdışıyken yol kapanması yüzünden rotadan çıkmış olsa da kayıt kaybolmaz.
 
 ## Rota güncellemesi

@@ -40,3 +40,13 @@ def test_hassas_kisiden_fazla_olamaz():
 
 def test_bilinmeyen_barinak_reddedilir(istemci):
     assert istemci.post("/ihtiyaclar", json=ihtiyac(aciliyet={**IYI, "barinak": "otel"})).status_code == 422
+
+
+def test_son_bildirim_hic_gelmediyse_bos_gelince_dolar(istemci):
+    """Hiç bildirim gelmeyen nokta "sorunsuz" değil "kontrol edilecek" sayılır (#110)."""
+    noktalar = lambda: {n["id"]: n for n in istemci.get("/senaryolar/ornek").json()["ihtiyac_noktalari"]}
+    assert all(n["son_bildirim"] is None for n in noktalar().values())
+    istemci.post("/ihtiyaclar", json=ihtiyac())
+    n = noktalar()
+    assert n["N03"]["son_bildirim"].startswith("2027-02-01T10:15:00")
+    assert n["N01"]["son_bildirim"] is None
