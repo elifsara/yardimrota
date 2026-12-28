@@ -41,7 +41,8 @@ import com.yardimrota.app.ui.tema.YardimRotaTema
 fun RolSecimEkrani(
     sahaSecildi: () -> Unit, soforSecildi: () -> Unit, herkesSecildi: () -> Unit = {},
     /** Giriş yapılmış kullanıcı adı (#98); null ise oturum yok. */
-    oturum: String? = null, cik: () -> Unit = {}
+    oturum: String? = null, cik: () -> Unit = {},
+    koordinatorSecildi: () -> Unit = {}
 ) {
     Scaffold { ic ->
         Column(
@@ -65,6 +66,10 @@ fun RolSecimEkrani(
             RolKarti(Icons.Filled.LocationOn, stringResource(R.string.rol_sofor), stringResource(R.string.rol_sofor_aciklama), soforSecildi)
             Spacer(Modifier.height(12.dp))
             RolKarti(Icons.Filled.Info, stringResource(R.string.rol_herkes), stringResource(R.string.rol_herkes_aciklama), herkesSecildi)
+            Spacer(Modifier.height(8.dp))
+            androidx.compose.material3.TextButton(onClick = koordinatorSecildi) {
+                Text(stringResource(R.string.koordinator_giris))
+            }
             if (oturum != null) {
                 Spacer(Modifier.height(16.dp))
                 com.yardimrota.app.ui.giris.OturumSatiri(oturum, cik)

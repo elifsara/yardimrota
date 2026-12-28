@@ -139,4 +139,11 @@
     <string name="arac_kamyon">Kamyon</string>
     <string name="arac_tir">Tır</string>
     <string name="arac_otomobil">Otomobil</string>
+    <string name="koordinator_baslik">Hesap onayı</string>
+    <string name="koordinator_giris">Koordinatör girişi</string>
+    <string name="giris_baslik_koordinator">Koordinatör girişi</string>
+    <string name="koordinator_aciklama">Onaylanmayan hesabın bildirimleri plana girmez. Kuruluşunu ve araç bilgisini kontrol edip onaylayın.</string>
+    <string name="koordinator_bos">Onay bekleyen hesap yok</string>
+    <string name="koordinator_onayla">Onayla</string>
+    <string name="koordinator_yenile">Yenile</string>
 </resources>

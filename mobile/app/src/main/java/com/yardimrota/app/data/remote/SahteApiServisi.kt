@@ -109,13 +109,38 @@ class SahteApiServisi(private val gecikmeMs: Long = 400) : ApiServisi {
     override suspend fun girisYap(istek: GirisIstegi): Response<GirisYaniti> {
         delay(gecikmeMs)
         val (parola, hesap) = hesaplar[istek.kullaniciAdi]
-            ?: (istek.parola to HesapDto(1, istek.kullaniciAdi, if ("sofor" in istek.kullaniciAdi) "sofor" else "saha", true,
+            ?: (istek.parola to HesapDto(1, istek.kullaniciAdi, when {
+                    istek.kullaniciAdi == "koordinator" -> "koordinator"
+                    "sofor" in istek.kullaniciAdi -> "sofor"
+                    else -> "saha"
+                }, true,
                 ad = "Örnek hesap (temsili)"))  // önceden açılmamış ad: örnek hesap
         if (parola != istek.parola) {
             return Response.error(401, """{"hata":"giris_hatali","mesaj":"Kullanıcı adı ya da parola yanlış"}"""
                 .toResponseBody("application/json".toMediaType()))
         }
         return Response.success(201, GirisYaniti("sahte-belirtec", hesap))
+    }
+
+    // Sahte sunucuda onay bekleyen örnek hesaplar: koordinatör ekranı gösterimde boş kalmasın.
+    private val bekleyenler = java.util.concurrent.CopyOnWriteArrayList(listOf(
+        HesapDto(101, "saha.ornek", "saha", false, ad = "Örnek görevli (temsili)", kurulus = "Kurum B (temsili)", gorevBolgesi = "Bölge 2"),
+        HesapDto(102, "sofor.ornek", "sofor", false, ad = "Örnek şoför (temsili)", kurulus = "Kurum A (temsili)",
+            plaka = "00 TMS 02", aracTuru = "kamyonet", kapasiteKg = 1500.0)
+    ))
+
+    override suspend fun hesaplar(durum: String): Response<List<HesapDto>> {
+        delay(gecikmeMs)
+        return Response.success(bekleyenler.filter { !it.onayli })
+    }
+
+    override suspend fun hesapOnayla(hesapId: Int): Response<HesapDto> {
+        delay(gecikmeMs)
+        val i = bekleyenler.indexOfFirst { it.hesapId == hesapId }
+        if (i < 0) return Response.error(404, """{"hata":"hesap_bulunamadi","mesaj":"$hesapId yok"}""".toResponseBody("application/json".toMediaType()))
+        val h = bekleyenler[i].copy(onayli = true)
+        bekleyenler[i] = h
+        return Response.success(h)
     }
 
     override suspend fun ben(): Response<HesapDto> = Response.error(401, "{}".toResponseBody("application/json".toMediaType()))

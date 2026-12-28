@@ -31,6 +31,9 @@ class GirisViewModel(private val oturum: OturumDeposu, val rol: String) : ViewMo
     /** Oturum bu rol için kullanılabilir mi: rol uygun ve hesap onaylı. */
     fun hazir(h: HesapDto? = _durum.value.hesap) = h != null && h.onayli && (h.rol == rol || h.rol == "koordinator")
 
+    // Koordinatör ekranı yalnızca koordinatör hesabıyla açılır.
+    init { require(rol in setOf("saha", "sofor", "koordinator")) }
+
     fun girisYap(kullaniciAdi: String, parola: String) = calistir {
         if (kullaniciAdi.isBlank() || parola.isBlank()) "Kullanıcı adı ve parola girin" else oturum.girisYap(kullaniciAdi, parola)
     }
@@ -73,7 +76,7 @@ class GirisViewModel(private val oturum: OturumDeposu, val rol: String) : ViewMo
             val hata = is_()
             val h = oturum.hesap.value
             val rolHatasi = if (hata == null && h != null && h.rol != rol && h.rol != "koordinator")
-                "Bu hesap ${if (h.rol == "sofor") "şoför" else "saha görevlisi"} hesabı" else null
+                "Bu hesap ${when (h.rol) { "sofor" -> "şoför"; "saha" -> "saha görevlisi"; else -> h.rol }} hesabı" else null
             _durum.update { it.copy(calisiyor = false, hata = hata ?: rolHatasi, hesap = h) }
         }
     }
