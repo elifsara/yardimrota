@@ -2,15 +2,19 @@
 
 Sorumlu: **Rua**. Dosyalar `data/senaryolar/` altında durur. Küçük biçim örneği: [`senaryolar/ornek-mini.json`](senaryolar/ornek-mini.json).
 
-Üç senaryoda da 3 depo, 20 ihtiyaç noktası, 2.000 kişi ve 5 araç bulunur. Konumlar, talepler, öncelikler ve araçlar sabittir.
+S1–S3'te 3 depo, 20 ihtiyaç noktası, 2.000 kişi ve 5 araç bulunur. Konumlar, talepler, öncelikler ve araçlar sabittir.
 
 | Senaryo | Her malzeme için toplam stok / toplam talep | Kapalı yollar |
 |---|---|---|
 | [S1 Temel](senaryolar/s1-temel.json) | %115 | Yok |
 | [S2 Stok kıtlığı](senaryolar/s2-stok-kitligi.json) | %70 | Yok |
 | [S3 Yol kapanması](senaryolar/s3-yol-kapanmasi.json) | %115 | 4 sokak: N05–N06, N02–N07, N11–N14 ve N18–N20 arasındaki en kısa yolun üzerinde |
+| [S4 Barınma kıtlığı](senaryolar/s4-barinma.json) | S1 gibi; çadır %50 | Yok |
 
-Üç senaryo da `yol_agi: "sokak"` kullanır (karar K9): mesafeler gerçek sokak ağından hesaplanır, kapalı yollar konumla verilir. S3'ün kapalı sokakları, eskiden kapalı olan nokta çiftleri arasındaki sokak yolunun en uzun parçasının ortasıdır. Sokak ağına geçerken D1 (88 m; tek çıkışı tek yönlü bir sokaktı), D2 (177 m), D3 (274 m), N13 (266 m) ve N18 (660 m; yola 439 m uzaktı) kaydırıldı. Her depo ve noktanın çevresindeki sokaklar tek tek kapatıldığında bütün yerlere ulaşılabildiği denendi.
+
+S4, S1'in aynısıdır; yalnızca çadır (`cadir`) eklenmiştir (#111). Çadır stoku talebin yarısıdır. Çadır ağır olduğu için (400 × 30 kg = 12.000 kg) araç kapasitesi de yetmez: aynı 5 araçla talebin yaklaşık %62'si karşılanır, kritik noktaların hepsi karşılanır. S4, raporlanmış T1–T2 sonuçlarına girmez.
+
+Dört senaryo da `yol_agi: "sokak"` kullanır (karar K9): mesafeler gerçek sokak ağından hesaplanır, kapalı yollar konumla verilir. S3'ün kapalı sokakları, eskiden kapalı olan nokta çiftleri arasındaki sokak yolunun en uzun parçasının ortasıdır. Sokak ağına geçerken D1 (88 m; tek çıkışı tek yönlü bir sokaktı), D2 (177 m), D3 (274 m), N13 (266 m) ve N18 (660 m; yola 439 m uzaktı) kaydırıldı. Her depo ve noktanın çevresindeki sokaklar tek tek kapatıldığında bütün yerlere ulaşılabildiği denendi.
 
 Koordinatlar **temsilidir**. Bir ilçe merkezi çevresinde rastgele seçilir ve gerçek bir toplanma alanını göstermez.
 
@@ -39,6 +43,7 @@ Koordinatlar **temsilidir**. Bir ilçe merkezi çevresinde rastgele seçilir ve 
 | Gıda | 5 kişiye 1 koli (5 kg) |
 | Battaniye | Kişi başı 1 adet (2 kg) |
 | İlaç kiti | 20 kişiye 1 kit (1 kg) |
+| Çadır (yalnızca S4) | 5 kişiye 1 çadır (30 kg) |
 | Yol katsayısı | Kuş uçuşu × 1,3 (yalnızca `kus_ucusu`; S1–S3 sokak ağını kullanır) |
 | Durak boşaltma süresi | 10 dk |
 
