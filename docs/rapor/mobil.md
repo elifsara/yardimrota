@@ -1,6 +1,6 @@
 # Mobil uygulama: veri katmanı
 
-> **Taslak.** Yazan: Elif Sara Han. Bu bölüm uygulamanın veri, senkronizasyon ve önbellek katmanını anlatır. Ekranlar ve harita Meryem'in bölümündedir. Bölüm 8'deki sonuçlar emülatörde ve yerel sunucuyla alındı; T3 ve T4'ün telefon ölçümlerinden sonra güncellenecek.
+> **Taslak.** Yazan: Elif Sara Han. Bu bölüm uygulamanın veri, senkronizasyon ve önbellek katmanını anlatır. Ekranlar ve harita Meryem'in bölümündedir. Bölüm 8'deki sonuçların çoğu emülatörde ve yerel sunucuyla alındı; T4 telefonda da ölçüldü, T3 telefon ölçümünden sonra güncellenecek.
 
 ## 1. Görevi
 
@@ -98,7 +98,7 @@ Gerçek sunucu testinde sunucunun verdiği yanıtlar:
 | Yol kapanmasından sonra aktif plan | Sürüm arttı | – |
 | Bilinmeyen nokta | 404 | Hatalı işaretlendi, tekrar denenmedi |
 
-Bu test T4'ün telefon tarafının mantığını doğrular. Uçak moduyla telefonda yapılacak T4 ve iki telefonla ölçülecek T3 ayrıca yapılacaktır.
+Bu test T4'ün telefon tarafının mantığını doğrular. **Telefonda T4 (28.12, Samsung A24, Android 16):** uçak modunda girilen 20 ihtiyaç kaydı bağlantı gelince 4 sn içinde sunucuya ulaştı; 0 eksik, 0 tekrar. Sunucu yeniden başlatılıp aynı kayıtlar tekrar gönderildiğinde hiçbiri ikinci kez işlenmedi. İki telefonla T3, yeniden planlama hızlandırıldıktan sonra ölçülecek.
 
 ## 9. Sınırlılıklar
 
