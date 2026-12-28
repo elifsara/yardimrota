@@ -16,7 +16,7 @@ class SokakHaritasi(
     kapaliSokaklar: List<List<Double>> = emptyList()
 ) {
     private val kapali = HashSet<Long>()
-    private val giris = HashMap<String, LinkedHashMap<Int, Double>>()  // nokta -> {varılan düğüm: noktaya kalan km}
+    internal val giris = HashMap<String, LinkedHashMap<Int, Double>>()  // nokta -> {varılan düğüm: noktaya kalan km}
     private val sonuc = HashMap<String, Pair<DoubleArray, IntArray>>()  // başlangıç -> (km, önceki düğüm)
 
     init {
@@ -38,7 +38,7 @@ class SokakHaritasi(
 
     private fun anahtar(a: Int, b: Int): Long = a.toLong() * ag.boyut + b
 
-    private fun kapaliMi(a: Int, b: Int) = anahtar(a, b) in kapali
+    internal fun kapaliMi(a: Int, b: Int) = anahtar(a, b) in kapali
 
     /** Düğüm kapalı sokağın içinde ya da çıkmaz ucundaysa sokağın açık uçları, değilse kendisi. */
     private fun acikUclar(dugum: Int, km: Double): LinkedHashMap<Int, Double> {
