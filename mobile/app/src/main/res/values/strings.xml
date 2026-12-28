@@ -146,4 +146,11 @@
     <string name="koordinator_bos">Onay bekleyen hesap yok</string>
     <string name="koordinator_onayla">Onayla</string>
     <string name="koordinator_yenile">Yenile</string>
+    <string name="konum_buradasiniz">Buradasınız</string>
+    <string name="konum_bulundugum_yer">Bulunduğum yer</string>
+    <string name="konum_izin_yok">Konum izni yok</string>
+    <string name="konum_araniyor">Konum aranıyor (GPS)…</string>
+    <string name="konum_siradaki">Sıradaki durak %1$s: sokaktan %2$s km · yaklaşık %3$d dk</string>
+    <string name="konum_ulasilamaz">%1$s: bulunduğunuz yerden açık yol yok</string>
+    <string name="konum_harita_disinda">Konumunuz sokak haritasının dışında (senaryo bölgesi temsili)</string>
 </resources>

@@ -43,6 +43,8 @@ import com.yardimrota.app.R
 import com.yardimrota.app.data.remote.DepoDto
 import com.yardimrota.app.data.remote.IhtiyacNoktasiDto
 import com.yardimrota.app.ui.ortak.LACIVERT
+import com.yardimrota.app.ui.ortak.konumIsareti
+import com.yardimrota.app.konum.rememberKonum
 import com.yardimrota.app.ui.ortak.atifKatmani
 import com.yardimrota.app.ui.ortak.rememberSokakKatmani
 import com.yardimrota.app.ui.ortak.geo
@@ -74,6 +76,8 @@ fun KapaliYolHaritasi(
     kapat: () -> Unit,
     bildir: (List<Double>, YolBildirimi) -> String?
 ) {
+    val gps = rememberKonum()
+    val buradasiniz = stringResource(R.string.konum_buradasiniz)
     var secili by rememberSaveable { mutableStateOf<List<Double>?>(null) }
     var tur by rememberSaveable { mutableStateOf(YolBildirimi.KAPALI) }
     val yogunAdi = stringResource(R.string.yogun_yol)
@@ -129,6 +133,7 @@ fun KapaliYolHaritasi(
                 }
                 kapaliYerler.forEach { m.overlays += kapaliYolIsareti(m, it, kapaliAdi) }
                 yogunYerler.forEach { m.overlays += yogunYolIsareti(m, it, yogunAdi) }
+                gps.konum?.let { m.overlays += konumIsareti(m, it, buradasiniz) }
                 secili?.let {
                     m.overlays += (if (tur == YolBildirimi.KAPALI) kapaliYolIsareti(m, it, seciliAdi)
                     else yogunYolIsareti(m, it, seciliAdi)).apply { alpha = 0.75f }
@@ -167,7 +172,13 @@ fun KapaliYolHaritasi(
                     style = MaterialTheme.typography.bodyMedium
                 )
                 hata?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    // Bulunduğu yolu bildirmek için: konumu seçili yer yapar, haritayı sokak düzeyinde oraya götürür.
+                    TextButton(onClick = {
+                        gps.konum?.let { k -> secili = k; hata = null; harita.controller.animateTo(k.geo(), 17.0, 600L) }
+                    }, enabled = gps.konum != null, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(if (gps.izinVar) R.string.konum_bulundugum_yer else R.string.konum_izin_yok), maxLines = 1)
+                    }
                     TextButton(onClick = kapat) { Text(stringResource(R.string.iptal)) }
                     Button(onClick = { secili?.let { hata = bildir(it, tur) } }, enabled = secili != null) {
                         Text(stringResource(R.string.saha_bildir))

@@ -16,6 +16,8 @@ import com.yardimrota.app.data.remote.RotaDto
 import com.yardimrota.app.data.remote.cizgiNoktalari
 import com.yardimrota.app.ui.ortak.GRI
 import com.yardimrota.app.ui.ortak.LACIVERT
+import com.yardimrota.app.ui.ortak.MAVI
+import com.yardimrota.app.ui.ortak.konumIsareti
 import com.yardimrota.app.ui.ortak.TURUNCU
 import com.yardimrota.app.ui.ortak.atifKatmani
 import com.yardimrota.app.ui.ortak.rememberSokakKatmani
@@ -41,8 +43,12 @@ fun RotaHaritasi(
     oncelikBul: (String) -> String?,
     durakSecildi: (String) -> Unit,
     modifier: Modifier = Modifier,
-    kapaliYerler: List<List<Double>> = emptyList()
+    kapaliYerler: List<List<Double>> = emptyList(),
+    /** Telefonun konumu ve oradan sıradaki durağa sokak çizgisi (kesik). */
+    benimKonumum: List<Double>? = null,
+    konumCizgisi: List<List<Double>> = emptyList()
 ) {
+    val buradasiniz = stringResource(R.string.konum_buradasiniz)
     val context = LocalContext.current
     val depoAdi = stringResource(R.string.sofor_depo)
     val kapaliAdi = stringResource(R.string.kapali_yol)
@@ -89,6 +95,13 @@ fun RotaHaritasi(
             }
         }
         kapaliYerler.forEach { m.overlays += kapaliYolIsareti(m, it, kapaliAdi) }
+        if (konumCizgisi.size > 1) m.overlays += Polyline(m).apply {
+            setPoints(konumCizgisi.map { it.geo() })
+            outlinePaint.color = MAVI
+            outlinePaint.strokeWidth = 7f
+            outlinePaint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(18f, 12f), 0f)
+        }
+        benimKonumum?.let { m.overlays += konumIsareti(m, it, buradasiniz) }
         m.invalidate()
     })
 }

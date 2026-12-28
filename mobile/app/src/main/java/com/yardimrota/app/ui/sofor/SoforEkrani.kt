@@ -66,6 +66,8 @@ import com.yardimrota.app.ui.ortak.miktarOzeti
 import com.yardimrota.app.ui.ortak.rememberMiktarGirdisi
 import com.yardimrota.app.ui.ortak.sayiYaz
 import kotlin.math.roundToInt
+import com.yardimrota.app.konum.rememberKonum
+import com.yardimrota.app.rota.KonumMesafesi
 
 /**
  * Şoför: araç seçimi → harita (rota çizgisi, numaralı duraklar) + durak listesi →
@@ -106,11 +108,17 @@ fun SoforEkrani(geri: () -> Unit, vm: SoforViewModel = viewModel(factory = Sofor
                         rota == null && d.hata != null -> HataKutusu(d.hata!!, { vm.aracSec(d.seciliArac!!) })
                         rota == null -> Yukleniyor()
                         else -> {
+                            val gps = rememberKonum()
+                            LaunchedEffect(gps.konum, rota, d.teslimEdilenler) { vm.konumGuncelle(gps.konum) }
+                            val mesafe = d.konumMesafesi
                             RotaHaritasi(
                                 rota, d.depoKonumu ?: rota.duraklar.firstOrNull()?.konum, d.teslimEdilenler,
                                 d::noktaAdi, { oncelik(d, it) }, { seciliDurak = it },
-                                Modifier.fillMaxWidth().weight(1f), kapaliYerler = d.kapaliYerler
+                                Modifier.fillMaxWidth().weight(1f), kapaliYerler = d.kapaliYerler,
+                                benimKonumum = gps.konum.takeIf { mesafe !is KonumMesafesi.Sonuc.HaritaDisinda },
+                                konumCizgisi = (mesafe as? KonumMesafesi.Sonuc.Mesafe)?.cizgi.orEmpty()
                             )
+                            KonumSatiri(gps.izinVar, gps.konum != null, mesafe, d::noktaAdi)
                             Text(
                                 stringResource(R.string.sofor_ozet, rota.duraklar.size, sayiYaz(rota.toplamKm), d.planSurumu),
                                 style = MaterialTheme.typography.labelLarge,
@@ -244,4 +252,20 @@ private fun DurakDetayi(
             }
         }
     }
+}
+
+/** Haritanın altında: konumdan sıradaki durağa sokaktan mesafe ya da neden gösterilemediği. */
+@Composable
+private fun KonumSatiri(izinVar: Boolean, konumVar: Boolean, sonuc: KonumMesafesi.Sonuc?, noktaAdi: (String) -> String) {
+    val yazi = when {
+        !izinVar -> stringResource(R.string.konum_izin_yok)
+        !konumVar -> stringResource(R.string.konum_araniyor)
+        sonuc is KonumMesafesi.Sonuc.Mesafe -> stringResource(R.string.konum_siradaki,
+            noktaAdi(sonuc.noktaId), sayiYaz(Math.round(sonuc.km * 10) / 10.0), sonuc.dakika.roundToInt().coerceAtLeast(1))
+        sonuc is KonumMesafesi.Sonuc.Ulasilamaz -> stringResource(R.string.konum_ulasilamaz, noktaAdi(sonuc.noktaId))
+        sonuc == KonumMesafesi.Sonuc.HaritaDisinda -> stringResource(R.string.konum_harita_disinda)
+        else -> return
+    }
+    Text(yazi, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
 }

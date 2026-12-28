@@ -14,6 +14,7 @@ import com.yardimrota.app.data.repo.KayitDeposu
 import com.yardimrota.app.data.repo.OnbellekliVeri
 import com.yardimrota.app.rota.CevrimdisiRota
 import com.yardimrota.app.rota.SokakAgi
+import com.yardimrota.app.rota.KonumMesafesi
 import com.yardimrota.app.rota.kusUcusuKm
 import com.yardimrota.app.telsiz.TelsizKapanmasi
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +54,9 @@ data class SoforDurumu(
     /** Telsizle gelen, sunucunun henüz bilmediği kapanmalar; haritada kapalı yer olarak çizilir. */
     val telsizKapaliYerler: List<List<Double>> = emptyList(),
     /** Güvensiz bildirilen noktalar (sunucu, bu telefon, telsiz); ekranda işaretlenir. */
-    val guvensizNoktalar: Set<String> = emptySet()
+    val guvensizNoktalar: Set<String> = emptySet(),
+    /** Telefonun konumundan sıradaki durağa sokak mesafesi; konum yoksa null. */
+    val konumMesafesi: KonumMesafesi.Sonuc? = null
 ) {
     fun noktaAdi(id: String): String =
         senaryo?.ihtiyacNoktalari?.firstOrNull { it.id == id }?.ad
@@ -290,6 +293,25 @@ class SoforViewModel(
         } catch (e: Exception) {
             _durum.update { it.copy(hata = "Rota yüklenemedi: ${e.message}") }
             return false
+        }
+    }
+
+    private var konumIsi: kotlinx.coroutines.Job? = null
+
+    /** GPS konumu değişince sıradaki durağa mesafe yeniden hesaplanır (yalnızca telefonda). */
+    fun konumGuncelle(konum: List<Double>?) {
+        konumIsi?.cancel()
+        if (konum == null) { _durum.update { it.copy(konumMesafesi = null) }; return }
+        konumIsi = viewModelScope.launch {
+            val d = _durum.value
+            val s = d.senaryo ?: return@launch
+            val rota = d.rota ?: return@launch
+            if (s.yolAgi != "sokak") return@launch
+            val ag = sokakAgi() ?: return@launch
+            val sonuc = withContext(hesapDispatcher) {
+                runCatching { KonumMesafesi.siradakiDuraga(ag, s, rota, d.teslimEdilenler, d.kapaliYerler, konum) }.getOrNull()
+            }
+            _durum.update { it.copy(konumMesafesi = sonuc) }
         }
     }
 
