@@ -65,4 +65,20 @@
     <string name="sofor_harita_aciklama">Rota haritası: %1$d durak, %2$d kapalı yol. Duraklar aşağıdaki listede.</string>
     <string name="saha_harita_erisim">Kapalı yol seçme haritası. Kapalı yolun üzerine dokunun.</string>
     <string name="sofor_telsizle_yenilendi">Rota telsizle gelen kapanmaya göre telefonda yenilendi. Merkez onayı bekleniyor.</string>
+    <string name="rol_herkes">Herkes</string>
+    <string name="rol_herkes_aciklama">Girişsiz: en yakın hastane, karakol ve toplanma alanı</string>
+    <string name="herkes_baslik">Yakındaki yerler</string>
+    <string name="herkes_konum_sec">Haritada bulunduğunuz yere dokunun. En yakın hastane, karakol, toplanma alanı ve şehir çıkışı açık yollardan hesaplanır.</string>
+    <string name="herkes_ulasilamadi">Bu noktadan açık yoldan bir yere ulaşılamıyor ya da nokta haritanın dışında.</string>
+    <string name="herkes_konum_notu">Konumunuz telefonda kalır, hiçbir yere gönderilmez. Hastane ve karakollar temsilidir.</string>
+    <string name="herkes_hastane">Hastane</string>
+    <string name="herkes_karakol">Karakol</string>
+    <string name="herkes_toplanma">Toplanma alanı</string>
+    <string name="herkes_dagitim">Yardım dağıtım noktası</string>
+    <string name="herkes_cikis">Şehirden çıkış</string>
+    <string name="herkes_km">%1$s km, açık yoldan</string>
+    <string name="herkes_durum_bilinmiyor">Durumu bilinmiyor</string>
+    <string name="herkes_koridor">Yolun %1$s km\'si yardım araçlarının güzergâhında. Araçlara yol verin.</string>
+    <string name="herkes_buradayim">Buradayım</string>
+    <string name="herkes_harita_aciklama">Harita: yakındaki yerler, kapalı yollar ve seçili rota</string>
 </resources>
