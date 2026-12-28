@@ -38,7 +38,11 @@ import com.yardimrota.app.R
 import com.yardimrota.app.ui.tema.YardimRotaTema
 
 @Composable
-fun RolSecimEkrani(sahaSecildi: () -> Unit, soforSecildi: () -> Unit, herkesSecildi: () -> Unit = {}) {
+fun RolSecimEkrani(
+    sahaSecildi: () -> Unit, soforSecildi: () -> Unit, herkesSecildi: () -> Unit = {},
+    /** Giriş yapılmış kullanıcı adı (#98); null ise oturum yok. */
+    oturum: String? = null, cik: () -> Unit = {}
+) {
     Scaffold { ic ->
         Column(
             modifier = Modifier.fillMaxSize().padding(ic).padding(24.dp),
@@ -61,6 +65,10 @@ fun RolSecimEkrani(sahaSecildi: () -> Unit, soforSecildi: () -> Unit, herkesSeci
             RolKarti(Icons.Filled.LocationOn, stringResource(R.string.rol_sofor), stringResource(R.string.rol_sofor_aciklama), soforSecildi)
             Spacer(Modifier.height(12.dp))
             RolKarti(Icons.Filled.Info, stringResource(R.string.rol_herkes), stringResource(R.string.rol_herkes_aciklama), herkesSecildi)
+            if (oturum != null) {
+                Spacer(Modifier.height(16.dp))
+                com.yardimrota.app.ui.giris.OturumSatiri(oturum, cik)
+            }
             if (BuildConfig.SAHTE_API) {
                 Spacer(Modifier.height(24.dp))
                 Text(stringResource(R.string.rol_sahte_veri), style = MaterialTheme.typography.labelMedium,

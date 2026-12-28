@@ -91,6 +91,35 @@ class SahteApiServisi(private val gecikmeMs: Long = 400) : ApiServisi {
     override suspend fun ihtiyacGonder(istek: IhtiyacIstegi) = kaydet(istek.cihazKayitId, istek)
     override suspend fun yolKapanmasiGonder(istek: YolKapanmasiIstegi) = kaydet(istek.cihazKayitId, istek)
     override suspend fun teslimatGonder(istek: TeslimatIstegi) = kaydet(istek.cihazKayitId, istek)
+    // Sahte sunucuda hesaplar bellekte durur ve hemen onaylı sayılır (gösterim için; gerçek sunucuda koordinatör onaylar).
+    private val hesaplar = java.util.concurrent.ConcurrentHashMap<String, Pair<String, HesapDto>>()
+
+    override suspend fun hesapAc(istek: HesapAcmaIstegi): Response<HesapDto> {
+        delay(gecikmeMs)
+        val hesap = HesapDto(hesaplar.size + 2, istek.kullaniciAdi, istek.rol, onayli = true, ad = istek.ad,
+            kurulus = istek.kurulus, plaka = istek.plaka, aracTuru = istek.aracTuru, kapasiteKg = istek.kapasiteKg,
+            gorevBolgesi = istek.gorevBolgesi)
+        if (hesaplar.putIfAbsent(istek.kullaniciAdi, istek.parola to hesap) != null) {
+            return Response.error(409, """{"hata":"kullanici_adi_alinmis","mesaj":"${istek.kullaniciAdi} kullanılıyor"}"""
+                .toResponseBody("application/json".toMediaType()))
+        }
+        return Response.success(201, hesap)
+    }
+
+    override suspend fun girisYap(istek: GirisIstegi): Response<GirisYaniti> {
+        delay(gecikmeMs)
+        val (parola, hesap) = hesaplar[istek.kullaniciAdi]
+            ?: (istek.parola to HesapDto(1, istek.kullaniciAdi, if ("sofor" in istek.kullaniciAdi) "sofor" else "saha", true,
+                ad = "Örnek hesap (temsili)"))  // önceden açılmamış ad: örnek hesap
+        if (parola != istek.parola) {
+            return Response.error(401, """{"hata":"giris_hatali","mesaj":"Kullanıcı adı ya da parola yanlış"}"""
+                .toResponseBody("application/json".toMediaType()))
+        }
+        return Response.success(201, GirisYaniti("sahte-belirtec", hesap))
+    }
+
+    override suspend fun ben(): Response<HesapDto> = Response.error(401, "{}".toResponseBody("application/json".toMediaType()))
+
     override suspend fun yolYogunluguGonder(istek: YolYogunluguIstegi) = kaydet(istek.cihazKayitId, istek)
 
     private suspend fun kaydet(id: String, govde: Any): Response<Unit> {

@@ -59,7 +59,13 @@ class Senkronizator(
                     olay?.let { OlcumKaydi.olay(it, "id=${kayit.cihazKayitId} http=${yanit.code()}") }
                 }
                 in 400..499 -> {
-                    val mesaj = HataCevirici.kullaniciMesaji(yanit.code(), yanit.errorBody()?.string())
+                    val govde = yanit.errorBody()?.string()
+                    if (HataCevirici.kod(govde) in BEKLETILEN_HATALAR) {
+                        // Hesap onaylanınca ya da yeniden giriş yapılınca gönderilir; kayıt kaybolmaz (#98).
+                        dao.denemeArttir(kayit.cihazKayitId); bekleyen++
+                        continue
+                    }
+                    val mesaj = HataCevirici.kullaniciMesaji(yanit.code(), govde)
                     dao.hataliIsaretle(kayit.cihazKayitId, mesaj)
                     OlcumKaydi.olay(OlcumKaydi.KAYIT_REDDEDILDI, "id=${kayit.cihazKayitId} tur=${kayit.tur} http=${yanit.code()}")
                     hatali++
@@ -68,6 +74,11 @@ class Senkronizator(
             }
         }
         return SenkronSonucu(gonderilen, hatali, bekleyen)
+    }
+
+    companion object {
+        /** Kalıcı değil, kullanıcının durumuna bağlı hatalar: kayıt hatalı sayılmaz, bekler. */
+        val BEKLETILEN_HATALAR = setOf("hesap_onaysiz", "oturum_gecersiz", "oturum_gerekli")
     }
 
     private suspend fun kalanSayisi(buKayitId: String): Int {

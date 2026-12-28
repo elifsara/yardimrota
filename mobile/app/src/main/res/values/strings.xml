@@ -116,4 +116,27 @@
     <string name="yol_yogun">Yoğun</string>
     <string name="yol_yogunluk_bitti">Açıldı</string>
     <string name="yol_yogun_aciklama">Yoğun yol kapanmaz: araçlar oradan kaçınır ama gerekirse yine geçer. Yoğunluk bitince \"Açıldı\" seçip aynı yere dokunun.</string>
+    <string name="giris_baslik_saha">Saha görevlisi girişi</string>
+    <string name="giris_baslik_sofor">Şoför girişi</string>
+    <string name="giris_giris">Giriş yap</string>
+    <string name="giris_hesap_ac">Hesap aç</string>
+    <string name="giris_kullanici_adi">Kullanıcı adı</string>
+    <string name="giris_parola">Parola</string>
+    <string name="giris_parola_yeni">Parola (en az 8 karakter)</string>
+    <string name="giris_ad">Ad soyad</string>
+    <string name="giris_kurulus">Bağlı olduğunuz kuruluş</string>
+    <string name="giris_plaka">Plaka</string>
+    <string name="giris_arac_turu">Araç türü</string>
+    <string name="giris_kapasite">Taşıma kapasitesi (kg)</string>
+    <string name="giris_gorev_bolgesi">Görev bölgesi</string>
+    <string name="giris_aciklama">Giriş bir kez internetle yapılır, sonra telefon oturumu hatırlar. Yeni hesap koordinatör onaylayana kadar bildirim gönderemez. Gösterimde temsili hesaplar kullanılır.</string>
+    <string name="giris_onay_bekleniyor_baslik">Onay bekleniyor</string>
+    <string name="giris_onay_bekleniyor">%1$s hesabı açıldı. Koordinatör onaylayınca ekran açılır; onaysız hesabın bildirimleri plana girmez.</string>
+    <string name="giris_onay_yenile">Yeniden dene</string>
+    <string name="giris_cikis">Çıkış</string>
+    <string name="giris_oturum">Oturum: %1$s</string>
+    <string name="arac_kamyonet">Kamyonet</string>
+    <string name="arac_kamyon">Kamyon</string>
+    <string name="arac_tir">Tır</string>
+    <string name="arac_otomobil">Otomobil</string>
 </resources>

@@ -202,3 +202,37 @@ data class NoktaGuvenligiIstegi(
     val guvenli: Boolean,
     val zaman: String
 )
+
+/** POST /hesaplar (#98). Şoförde plaka, araç türü ve kapasite; saha görevlisinde görev bölgesi zorunlu. */
+data class HesapAcmaIstegi(
+    @SerializedName("kullanici_adi") val kullaniciAdi: String,
+    val parola: String,
+    val rol: String,                  // sofor / saha
+    val ad: String,
+    val kurulus: String,
+    val plaka: String? = null,
+    @SerializedName("arac_turu") val aracTuru: String? = null,
+    @SerializedName("kapasite_kg") val kapasiteKg: Double? = null,
+    @SerializedName("gorev_bolgesi") val gorevBolgesi: String? = null
+)
+
+data class GirisIstegi(
+    @SerializedName("kullanici_adi") val kullaniciAdi: String,
+    val parola: String
+)
+
+/** Parolasız hesap bilgisi. */
+data class HesapDto(
+    @SerializedName("hesap_id") val hesapId: Int,
+    @SerializedName("kullanici_adi") val kullaniciAdi: String,
+    val rol: String,                  // sofor / saha / koordinator
+    val onayli: Boolean,
+    val ad: String? = null,
+    val kurulus: String? = null,
+    val plaka: String? = null,
+    @SerializedName("arac_turu") val aracTuru: String? = null,
+    @SerializedName("kapasite_kg") val kapasiteKg: Double? = null,
+    @SerializedName("gorev_bolgesi") val gorevBolgesi: String? = null
+)
+
+data class GirisYaniti(val belirtec: String, val hesap: HesapDto)
