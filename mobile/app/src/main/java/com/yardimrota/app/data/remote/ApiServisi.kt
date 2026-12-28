@@ -44,6 +44,9 @@ interface ApiServisi {
     @POST("yol-kapanmalari")
     suspend fun yolKapanmasiGonder(@Body istek: YolKapanmasiIstegi): Response<Unit>
 
+    @POST("nokta-guvenligi")
+    suspend fun noktaGuvenligiGonder(@Body istek: NoktaGuvenligiIstegi): Response<Unit>
+
     @POST("teslimatlar")
     suspend fun teslimatGonder(@Body istek: TeslimatIstegi): Response<Unit>
 }

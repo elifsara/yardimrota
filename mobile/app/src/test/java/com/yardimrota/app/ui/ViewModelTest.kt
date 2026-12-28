@@ -52,6 +52,34 @@ class ViewModelTest {
     }
 
     @Test
+    fun saha_hic_bildirim_gelmeyenler_once_kaydedince_son_bildirim_dolar() = runTest(dispatcher) {
+        val vm = SahaViewModel(veri, depo, "ornek")
+        advanceUntilIdle()
+        // Sahte senaryoda yalnızca N02'den bildirim gelmiş; ötekiler kontrol edilecek, listenin başında.
+        assertEquals(listOf("N01", "N03", "N02"), vm.durum.value.noktalar.map { it.id })
+        assertNull(vm.ihtiyacKaydet("N01", 40, "kritik", Miktarlar(suL = 120.0)))
+        advanceUntilIdle()
+        assertTrue(vm.durum.value.noktalar.single { it.id == "N01" }.sonBildirim != null)
+        assertEquals("N01", vm.durum.value.noktalar.first().id)  // kaydedince liste zıplamaz
+    }
+
+    @Test
+    fun saha_cevaplardan_oncelik_hesaplanir() = runTest(dispatcher) {
+        val vm = SahaViewModel(veri, depo, "ornek")
+        advanceUntilIdle()
+        val c = com.yardimrota.app.data.remote.AciliyetCevaplari(3.0, 0, 0, "bina", false, 2.0)
+        assertNull(vm.ihtiyacKaydet("N01", 40, "normal", Miktarlar(suL = 120.0), c))
+        advanceUntilIdle()
+        assertEquals("kritik", vm.durum.value.noktalar.single { it.id == "N01" }.oncelik)
+        val istek = com.google.gson.Gson().fromJson(dao.kayitlar.value.single().govdeJson,
+            com.yardimrota.app.data.remote.IhtiyacIstegi::class.java)
+        assertEquals("kritik", istek.oncelik)
+        assertEquals(c, istek.aciliyet)
+        assertEquals("Hasta, yaralı ya da bebek-yaşlı-engelli sayısı toplam kişiden fazla olamaz",
+            vm.ihtiyacKaydet("N01", 5, "normal", Miktarlar(suL = 1.0), c.copy(hassas = 6)))
+    }
+
+    @Test
     fun saha_kaydedilen_ihtiyac_listede_hemen_ve_yeniden_yuklemede_gorunur() = runTest(dispatcher) {
         val vm = SahaViewModel(veri, depo, "ornek")
         advanceUntilIdle()
