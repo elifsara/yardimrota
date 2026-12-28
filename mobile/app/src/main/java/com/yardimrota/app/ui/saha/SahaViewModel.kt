@@ -29,7 +29,9 @@ data class SahaDurumu(
     /** Dolu ise internet yok, noktalar bu zamanda (ms) alınmış önbellekten geliyor. Ekran uyarı gösterir. */
     val onbellekZamani: Long? = null,
     /** Son kaydetme denemesinin sonucu; ekran gösterdikten sonra mesajGosterildi() çağırır. */
-    val mesaj: String? = null
+    val mesaj: String? = null,
+    /** Güvensiz bildirilen noktalar (#109): sunucunun listesi ve bu telefonun bildirimleri. */
+    val guvensizNoktalar: Set<String> = emptySet()
 )
 
 val ONCELIKLER = listOf("kritik", "yuksek", "normal")
@@ -70,7 +72,9 @@ class SahaViewModel(
                         noktalar = sonuc.veri.ihtiyacNoktalari.map { n -> yerelIhtiyaclar[n.id] ?: n },
                         depolar = sonuc.veri.depolar,
                         kapaliYerler = (sonuc.veri.kapaliYerler + it.kapaliYerler).distinct(),
-                        onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten }
+                        onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten },
+                        guvensizNoktalar = (sonuc.veri.guvensizNoktalar.orEmpty().toSet() +
+                            yerelGuvenlik.filterValues { g -> !g }.keys) - yerelGuvenlik.filterValues { g -> g }.keys
                     )
                 }
             } catch (e: Exception) {
@@ -80,23 +84,32 @@ class SahaViewModel(
     }
 
     /** Doğrulama hatası varsa mesajını döner, kaydetmez. Başarılıysa null döner. */
-    fun ihtiyacKaydet(noktaId: String, kisi: Int, oncelik: String, talep: Miktarlar): String? {
+    fun ihtiyacKaydet(
+        noktaId: String, kisi: Int, oncelikSecilen: String, talep: Miktarlar,
+        aciliyet: com.yardimrota.app.data.remote.AciliyetCevaplari? = null
+    ): String? {
+        // Cevaplar varsa öncelik onlardan hesaplanır (#110); sunucu da aynısını hesaplar.
+        val oncelik = aciliyet?.let { com.yardimrota.app.aciliyet.AciliyetHesabi.hesapla(kisi, it).oncelik } ?: oncelikSecilen
         val hata = when {
             _durum.value.noktalar.none { it.id == noktaId } -> "Nokta bulunamadı"
             kisi < 0 -> "Kişi sayısı negatif olamaz"
             oncelik !in ONCELIKLER -> "Geçersiz öncelik"
             talep.negatifVarMi() -> "Miktarlar negatif olamaz"
             talep.bosMu() -> "En az bir malzeme miktarı girin"
+            aciliyet != null && (aciliyet.suSaat < 0 || (aciliyet.sonYardimSaat ?: 0.0) < 0) -> "Saatler negatif olamaz"
+            aciliyet != null && (aciliyet.ilacYarali < 0 || aciliyet.hassas < 0) -> "Kişi sayısı negatif olamaz"
+            aciliyet != null && (aciliyet.ilacYarali > kisi || aciliyet.hassas > kisi) ->
+                "Hasta, yaralı ya da bebek-yaşlı-engelli sayısı toplam kişiden fazla olamaz"
             else -> null
         }
         if (hata != null) return hata
         viewModelScope.launch {
-            kayitDeposu.ihtiyacKaydet(senaryoId, noktaId, kisi, oncelik, talep)
+            kayitDeposu.ihtiyacKaydet(senaryoId, noktaId, kisi, oncelik, talep, aciliyet)
             _durum.update { d ->
                 d.copy(
                     noktalar = d.noktalar.map { n ->
                         if (n.id != noktaId) n
-                        else n.copy(kisi = kisi, oncelik = oncelik, talep = talep).also { yerelIhtiyaclar[noktaId] = it }
+                        else n.copy(kisi = kisi, oncelik = oncelik, talep = talep, aciliyet = aciliyet ?: n.aciliyet).also { yerelIhtiyaclar[noktaId] = it }
                     },
                     mesaj = "Kaydedildi. İnternet gelince gönderilecek."
                 )
@@ -114,6 +127,22 @@ class SahaViewModel(
                 mesaj = "Kapalı yol bildirildi. İnternet gelince gönderilecek.") }
         }
         return null
+    }
+
+    private val yerelGuvenlik = HashMap<String, Boolean>()
+
+    /** Nokta güvensiz ([guvenli] false) ya da yeniden güvenli (#109). Kuyruğa yazılır, telsizle de yayınlanır. */
+    fun guvenlikBildir(noktaId: String, guvenli: Boolean) {
+        yerelGuvenlik[noktaId] = guvenli
+        viewModelScope.launch {
+            kayitDeposu.noktaGuvenligiKaydet(senaryoId, noktaId, guvenli)
+            _durum.update {
+                it.copy(
+                    guvensizNoktalar = if (guvenli) it.guvensizNoktalar - noktaId else it.guvensizNoktalar + noktaId,
+                    mesaj = if (guvenli) "Nokta yeniden güvenli bildirildi." else "Nokta güvensiz bildirildi. Araçlar oraya gönderilmeyecek."
+                )
+            }
+        }
     }
 
     fun mesajGosterildi() = _durum.update { it.copy(mesaj = null) }

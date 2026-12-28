@@ -1,0 +1,297 @@
+[
+ {
+  "ad": "hepsi iyi",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "normal",
+  "gerekce": []
+ },
+ {
+  "ad": "su 5 saat",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 5,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "kritik",
+  "gerekce": [
+   "su_6"
+  ]
+ },
+ {
+  "ad": "su tam 6 saat kritik değil",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 6,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "yuksek",
+  "gerekce": [
+   "su_24"
+  ]
+ },
+ {
+  "ad": "su 23,5 saat",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 23.5,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "yuksek",
+  "gerekce": [
+   "su_24"
+  ]
+ },
+ {
+  "ad": "su tam 24 saat",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 24,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "normal",
+  "gerekce": []
+ },
+ {
+  "ad": "ilacı biten 1 kişi",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 1,
+   "hassas": 10,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "kritik",
+  "gerekce": [
+   "ilac_yarali"
+  ]
+ },
+ {
+  "ad": "açıkta ve soğuk",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "acikta",
+   "soguk": true,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "kritik",
+  "gerekce": [
+   "acikta_soguk"
+  ]
+ },
+ {
+  "ad": "açıkta, hava iyi",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "acikta",
+   "soguk": false,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "yuksek",
+  "gerekce": [
+   "acikta"
+  ]
+ },
+ {
+  "ad": "geçici barınak ve soğuk",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "gecici",
+   "soguk": true,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "yuksek",
+  "gerekce": [
+   "gecici_soguk"
+  ]
+ },
+ {
+  "ad": "geçici barınak, hava iyi",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "gecici",
+   "soguk": false,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "normal",
+  "gerekce": []
+ },
+ {
+  "ad": "bina ve soğuk",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "bina",
+   "soguk": true,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "normal",
+  "gerekce": []
+ },
+ {
+  "ad": "hassas %19",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 19,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "normal",
+  "gerekce": []
+ },
+ {
+  "ad": "hassas tam %20",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 20,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "yuksek",
+  "gerekce": [
+   "hassas_20"
+  ]
+ },
+ {
+  "ad": "kişi 0, hassas yok",
+  "kisi": 0,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 0,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": 6
+  },
+  "oncelik": "normal",
+  "gerekce": []
+ },
+ {
+  "ad": "son yardım 24 saat",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": 24
+  },
+  "oncelik": "yuksek",
+  "gerekce": [
+   "yardim_24"
+  ]
+ },
+ {
+  "ad": "son yardım 23 saat",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": 23
+  },
+  "oncelik": "normal",
+  "gerekce": []
+ },
+ {
+  "ad": "hiç yardım gelmedi",
+  "kisi": 100,
+  "cevaplar": {
+   "su_saat": 48,
+   "ilac_yarali": 0,
+   "hassas": 10,
+   "barinak": "bina",
+   "soguk": false,
+   "son_yardim_saat": null
+  },
+  "oncelik": "yuksek",
+  "gerekce": [
+   "yardim_hic"
+  ]
+ },
+ {
+  "ad": "birden çok kritik neden",
+  "kisi": 60,
+  "cevaplar": {
+   "su_saat": 2,
+   "ilac_yarali": 3,
+   "hassas": 30,
+   "barinak": "acikta",
+   "soguk": true,
+   "son_yardim_saat": null
+  },
+  "oncelik": "kritik",
+  "gerekce": [
+   "su_6",
+   "ilac_yarali",
+   "acikta_soguk"
+  ]
+ },
+ {
+  "ad": "birden çok yüksek neden",
+  "kisi": 60,
+  "cevaplar": {
+   "su_saat": 12,
+   "ilac_yarali": 0,
+   "hassas": 15,
+   "barinak": "gecici",
+   "soguk": true,
+   "son_yardim_saat": 30
+  },
+  "oncelik": "yuksek",
+  "gerekce": [
+   "su_24",
+   "hassas_20",
+   "gecici_soguk",
+   "yardim_24"
+  ]
+ }
+]

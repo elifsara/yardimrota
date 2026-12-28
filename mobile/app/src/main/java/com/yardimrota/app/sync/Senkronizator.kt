@@ -7,6 +7,7 @@ import com.yardimrota.app.data.local.KayitTuru
 import com.yardimrota.app.data.remote.ApiServisi
 import com.yardimrota.app.data.remote.HataCevirici
 import com.yardimrota.app.data.remote.IhtiyacIstegi
+import com.yardimrota.app.data.remote.NoktaGuvenligiIstegi
 import com.yardimrota.app.data.remote.TeslimatIstegi
 import com.yardimrota.app.data.remote.YolKapanmasiIstegi
 import retrofit2.Response
@@ -36,6 +37,8 @@ class Senkronizator(
                     KayitTuru.IHTIYAC -> api.ihtiyacGonder(gson.fromJson(kayit.govdeJson, IhtiyacIstegi::class.java))
                     KayitTuru.YOL_KAPANMASI -> api.yolKapanmasiGonder(gson.fromJson(kayit.govdeJson, YolKapanmasiIstegi::class.java))
                     KayitTuru.TESLIMAT -> api.teslimatGonder(gson.fromJson(kayit.govdeJson, TeslimatIstegi::class.java))
+                    KayitTuru.NOKTA_GUVENLIGI ->
+                        api.noktaGuvenligiGonder(gson.fromJson(kayit.govdeJson, NoktaGuvenligiIstegi::class.java))
                 }
             } catch (e: IOException) {
                 // Ağ yok: bu turda kalanları denemenin anlamı yok, hepsi beklemede kalır.
@@ -48,7 +51,7 @@ class Senkronizator(
                     val olay = when (kayit.tur) {
                         KayitTuru.YOL_KAPANMASI -> OlcumKaydi.YOL_KAPANMASI_ILETILDI
                         KayitTuru.IHTIYAC -> OlcumKaydi.IHTIYAC_ILETILDI
-                        KayitTuru.TESLIMAT -> null
+                        KayitTuru.TESLIMAT, KayitTuru.NOKTA_GUVENLIGI -> null
                     }
                     olay?.let { OlcumKaydi.olay(it, "id=${kayit.cihazKayitId} http=${yanit.code()}") }
                 }

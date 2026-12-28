@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from . import depo, planlama
+from .planlama.aciliyet import aciliyet_hesapla
 from .models import IhtiyacKaydi, PlanIstegi, SahaKaydi, Senaryo, TeslimatKaydi, YolKapanmasi
 
 app = FastAPI(title="YardımRota", version="0.2.0")
@@ -146,10 +147,14 @@ def ihtiyac_bildir(kayit: IhtiyacKaydi) -> JSONResponse:
         if nokta is None:
             raise ApiHatasi(404, "nokta_bulunamadi", f"{kayit.nokta_id} senaryoda yok")
         _malzeme_kontrol(senaryo, kayit.talep)
+        oncelik, gerekce = kayit.oncelik, None
+        if kayit.aciliyet is not None:
+            oncelik, gerekce = aciliyet_hesapla(kayit.kisi, kayit.aciliyet)
         if depo.ihtiyac_guncel_mi(db, senaryo.id, nokta.id, kayit.zaman.timestamp()):
-            nokta.kisi, nokta.oncelik, nokta.talep = kayit.kisi, kayit.oncelik, kayit.talep
+            nokta.kisi, nokta.oncelik, nokta.talep = kayit.kisi, oncelik, kayit.talep
+            nokta.aciliyet = kayit.aciliyet
             depo.senaryo_yaz(db, senaryo)
-        return {}
+        return {} if gerekce is None else {"oncelik": oncelik, "gerekce": gerekce}
     return _tek_kez(kayit, "ihtiyac", isle)
 
 

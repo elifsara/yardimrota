@@ -64,9 +64,12 @@ class SoforTelsizTest {
     @Before fun kur() = Dispatchers.setMain(dispatcher)
     @After fun temizle() = Dispatchers.resetMain()
 
+    private val guvenlik = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    private val dao = SahteDao()
+
     private fun vm() = SoforViewModel(
-        OnbellekliVeri(api, SahteOnbellekDao()), KayitDeposu(SahteDao(), {}), senaryo.id, kontrolAraligiMs = 1_000,
-        telsizKapanmalari = telsiz, sokakAgi = { ag }, hesapDispatcher = dispatcher
+        OnbellekliVeri(api, SahteOnbellekDao()), KayitDeposu(dao, {}), senaryo.id, kontrolAraligiMs = 1_000,
+        telsizKapanmalari = telsiz, telsizGuvenlikleri = guvenlik, sokakAgi = { ag }, hesapDispatcher = dispatcher
     )
 
     private fun sira(r: RotaDto?) = r!!.duraklar.map { it.noktaId }
@@ -120,6 +123,27 @@ class SoforTelsizTest {
         dispatcher.scheduler.runCurrent()
         assertEquals(sira(rota("once")), sira(vm.durum.value.rota))
         assertFalse(vm.durum.value.telsizleYenilendi)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun guvensiz_durak_cikar_telsizle_yeniden_guvenli_olunca_geri_gelir() = runTest(dispatcher) {
+        val vm = vm()
+        vm.aracSec("A1")
+        dispatcher.scheduler.runCurrent()
+        val once = sira(vm.durum.value.rota)
+        val nokta = once[1]
+        vm.guvenlikBildir(nokta, guvenli = false)
+        dispatcher.scheduler.runCurrent()
+        assertTrue(nokta !in sira(vm.durum.value.rota))
+        assertTrue(nokta in vm.durum.value.guvensizNoktalar)
+        assertTrue(vm.durum.value.telsizleYenilendi)
+        assertEquals(com.yardimrota.app.data.local.KayitTuru.NOKTA_GUVENLIGI, dao.kayitlar.value.single().tur)
+
+        guvenlik.value = mapOf(nokta to true)  // saha görevlisi telsizle "yeniden güvenli" dedi
+        dispatcher.scheduler.runCurrent()
+        assertEquals(once.sorted(), sira(vm.durum.value.rota).sorted())
+        assertTrue(nokta !in vm.durum.value.guvensizNoktalar)
         vm.viewModelScope.cancel()
     }
 }

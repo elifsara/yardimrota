@@ -18,6 +18,16 @@ class Depo(BaseModel):
     stok: dict[str, Miktar]
 
 
+class AciliyetCevaplari(BaseModel):
+    """Saha görevlisinin gördükleri (#110); öncelik bunlardan hesaplanır (planlama/aciliyet.py)."""
+    su_saat: float = Field(ge=0, allow_inf_nan=False)  # güvenli içme suyu (şişe, dağıtılan) kaç saat yeter
+    ilac_yarali: int = Field(ge=0)  # ilacı biten hasta ya da yaralı kişi sayısı
+    hassas: int = Field(ge=0)  # bebek, yaşlı, engelli sayısı
+    barinak: Literal["acikta", "gecici", "bina"]
+    soguk: bool  # hava soğuk ya da yağışlı
+    son_yardim_saat: float | None = Field(default=None, ge=0, allow_inf_nan=False)  # None: hiç gelmedi
+
+
 class IhtiyacNoktasi(BaseModel):
     id: str
     ad: str
@@ -25,6 +35,7 @@ class IhtiyacNoktasi(BaseModel):
     kisi: int = Field(ge=0)
     oncelik: Oncelik
     talep: dict[str, Miktar]
+    aciliyet: AciliyetCevaplari | None = None  # son bildirilen cevaplar (#110)
 
 
 class Arac(BaseModel):
@@ -32,6 +43,22 @@ class Arac(BaseModel):
     depo: str
     kapasite_kg: float = Field(gt=0)
     hiz_kmsa: float = Field(gt=0)
+
+
+class OnemliYer(BaseModel):
+    """Herkese açık ekranda gösterilen temsili hastane ya da karakol (#97). Gerçek kurum bilgisi değildir."""
+    id: str
+    ad: str
+    tur: Literal["hastane", "karakol"]
+    konum: Konum
+    durum: Literal["acik", "bilinmiyor"] = "bilinmiyor"
+
+
+class SehirCikisi(BaseModel):
+    """Komşu şehre çıkan yolun şehir sınırındaki noktası (temsili)."""
+    id: str
+    ad: str
+    konum: Konum
 
 
 class Senaryo(BaseModel):
@@ -45,6 +72,8 @@ class Senaryo(BaseModel):
     kapali_yollar: list[tuple[str, str]] = []  # yalnızca kus_ucusu: [nokta_a, nokta_b] çiftleri
     kapali_sokaklar: list[Konum] = []  # yalnızca sokak: kapanan yerlerin konumları
     varsayimlar: dict[str, float] = {}
+    onemli_yerler: list[OnemliYer] = []  # herkese açık ekran (#97); planlamada kullanılmaz
+    sehir_cikislari: list[SehirCikisi] = []
 
     @model_validator(mode="after")
     def kimlikler_tutarli(self) -> "Senaryo":
@@ -52,6 +81,9 @@ class Senaryo(BaseModel):
         tum_idler = depo_idleri | {n.id for n in self.ihtiyac_noktalari}
         if len(tum_idler) != len(self.depolar) + len(self.ihtiyac_noktalari):
             raise ValueError("Depo ve nokta kimlikleri benzersiz olmalı")
+        diger = [y.id for y in self.onemli_yerler] + [c.id for c in self.sehir_cikislari]
+        if len(set(diger)) != len(diger) or set(diger) & tum_idler:
+            raise ValueError("Önemli yer ve şehir çıkışı kimlikleri benzersiz olmalı")
         if len({a.id for a in self.araclar}) != len(self.araclar):
             raise ValueError("Araç kimlikleri benzersiz olmalı")
         for a in self.araclar:
@@ -90,6 +122,14 @@ class IhtiyacKaydi(SahaKaydi):
     kisi: int = Field(ge=0)
     oncelik: Oncelik
     talep: dict[str, Miktar]
+    aciliyet: AciliyetCevaplari | None = None  # varsa öncelik sunucuda bundan hesaplanır, `oncelik` yok sayılır
+
+    @model_validator(mode="after")
+    def _aciliyet_kisiyi_asmaz(self):
+        a = self.aciliyet
+        if a is not None and (a.ilac_yarali > self.kisi or a.hassas > self.kisi):
+            raise ValueError("Hasta, yaralı ya da hassas kişi sayısı toplam kişiden fazla olamaz")
+        return self
 
 
 class YolKapanmasi(SahaKaydi):
