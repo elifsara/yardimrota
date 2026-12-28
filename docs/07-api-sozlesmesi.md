@@ -18,6 +18,11 @@
 | GET | `/planlar/{plan_id}` | Hepsi | Plan + metrikler |
 | GET | `/planlar/{plan_id}/araclar/{arac_id}/rota` | Mobil (şoför) | Aracın durak listesi |
 | POST | `/teslimatlar` | Mobil (şoför) | Teslim onayı |
+| POST | `/hesaplar` | Mobil (şoför, saha) | Hesap açar; hesap onaysız başlar (#98, [Hesaplar ve giriş](#hesaplar-ve-giriş)) |
+| POST | `/oturumlar` | Mobil | Giriş: `{ "kullanici_adi", "parola" }` → `{ "belirtec", "hesap" }` |
+| GET | `/hesaplar/ben` | Mobil | Oturumun hesabı (onaylandı mı) |
+| GET | `/hesaplar?durum=bekleyen` | Koordinatör | Onay bekleyen hesaplar (`hepsi` ile tümü) |
+| POST | `/hesaplar/{hesap_id}/onay` | Koordinatör | Hesabı onaylar |
 
 ## Örnekler
 
@@ -119,6 +124,12 @@ Hata yanıtı: `{ "hata": "nokta_bulunamadi", "mesaj": "N99 senaryoda yok" }` (H
 | `sokak_agi_disinda` | 400 | `POST /senaryolar`: bir depo veya nokta sokak ağına 1 km'den uzak, ya da kapalı sokak konumunda sokak yok |
 | `kayit_kimligi_cakisti` | 400 | Aynı `cihaz_kayit_id` başka türde bir kayıtta kullanılmış |
 | `gecersiz_istek` | 422 | Eksik alan, yanlış tür veya negatif miktar |
+| `kullanici_adi_alinmis` | 409 | `POST /hesaplar`: kullanıcı adı alınmış |
+| `giris_hatali` | 401 | `POST /oturumlar`: kullanıcı adı ya da parola yanlış |
+| `oturum_gerekli` / `oturum_gecersiz` | 401 | Belirteç yok ya da geçersiz (bkz. Hesaplar ve giriş) |
+| `hesap_onaysiz` | 403 | Hesap koordinatör onayı bekliyor |
+| `yetki_yok` | 403 | Rol bu işi yapamaz |
+| `hesap_bulunamadi` | 404 | Onaylanacak hesap yok |
 
 ## Mobil kayıtların yanıt kuralları (POST /ihtiyaclar, /yol-kapanmalari, /teslimatlar)
 
@@ -134,6 +145,38 @@ Hata yanıtı: `{ "hata": "nokta_bulunamadi", "mesaj": "N99 senaryoda yok" }` (H
 `POST /ihtiyaclar` için ek kural: Aynı nokta için birden çok bildirim gelirse `zaman` değeri en yeni olan geçerlidir. Geç ulaşan eski bildirim saklanır ama ihtiyacı değiştirmez, yanıtı yine 201 `islendi` olur. Senaryo yeniden yüklenince bu karşılaştırma sıfırlanır.
 
 `POST /teslimatlar` için ek kural: Durak, plan üretildiğinde bu aracın rotasındaysa teslimat kabul edilir. Şoför çevrimdışıyken yol kapanması yüzünden rotadan çıkmış olsa da kayıt kaybolmaz.
+
+## Hesaplar ve giriş
+
+Basit hâli (#98, docs/08 bölüm 6). Gösterimde **temsili** hesaplar kullanılır.
+
+`POST /hesaplar` (201):
+```json
+{ "kullanici_adi": "sofor.ali", "parola": "en az 8 karakter", "rol": "sofor",
+  "ad": "Ali (temsili)", "kurulus": "Kurum A (temsili)",
+  "plaka": "00 TMS 01", "arac_turu": "kamyon", "kapasite_kg": 3000 }
+```
+- `rol`: `sofor` ya da `saha`.
+- Şoförde `plaka`, `arac_turu` (`kamyonet` / `kamyon` / `tir` / `otomobil`) ve `kapasite_kg` zorunludur. Saha görevlisinde `gorev_bolgesi` zorunludur.
+- `kullanici_adi` küçük harf, rakam ve `.` `_` `-` içerebilir (3–32 karakter).
+
+Yanıt parolasız hesaptır: `{ "hesap_id": 2, "kullanici_adi": "sofor.ali", "rol": "sofor", "onayli": false, "ad": …, … }`. Aynı kullanıcı adı alınmışsa 409 `kullanici_adi_alinmis`.
+
+`POST /oturumlar` başarılı girişte 201 döner: `{ "belirtec": "…", "hesap": { … } }`. Telefon belirteci saklar ve kayıtlarla birlikte `Authorization: Bearer <belirtec>` başlığında gönderir. Giriş bir kez internetle yapılır; belirtecin süresi dolmaz.
+
+**Onay:** Herkes kendini bir kuruluşa bağlı yazabildiği için yeni hesap onaysız başlar. Koordinatör `POST /hesaplar/{id}/onay` ile onaylar. Koordinatör hesabı temsilidir: kullanıcı adı `koordinator`, parolası `YARDIMROTA_KOORDINATOR_PAROLA` ortam değişkeninden gelir.
+
+**Kayıt uçları** (`/ihtiyaclar`, `/yol-kapanmalari`, `/yol-yogunluklari`, `/nokta-guvenligi`, `/teslimatlar`):
+
+| Durum | HTTP | `hata` |
+|---|---|---|
+| Belirteç yok | Kabul edilir (geçiş dönemi) | – |
+| Belirteç yok ve sunucu `YARDIMROTA_ZORUNLU_GIRIS=1` ile çalışıyor | 401 | `oturum_gerekli` |
+| Belirteç geçersiz | 401 | `oturum_gecersiz` |
+| Hesap onaysız: bildirim plana girmez | 403 | `hesap_onaysiz` |
+| Rol uygun değil: ihtiyacı saha görevlisi, teslimatı şoför gönderir | 403 | `yetki_yok` |
+
+Telefon 401 ve 403 alınca tekrar denemez, kaydı **hatalı** işaretler (genel kural). Parolalar PBKDF2-SHA256 ile tuzlu özet olarak saklanır; belirteçlerin yalnızca özeti tutulur. Bağlantı henüz HTTP; gerçek kullanımda HTTPS gerekir.
 
 ## Rota güncellemesi
 
