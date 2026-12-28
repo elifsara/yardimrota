@@ -34,6 +34,22 @@ class Arac(BaseModel):
     hiz_kmsa: float = Field(gt=0)
 
 
+class OnemliYer(BaseModel):
+    """Herkese açık ekranda gösterilen temsili hastane ya da karakol (#97). Gerçek kurum bilgisi değildir."""
+    id: str
+    ad: str
+    tur: Literal["hastane", "karakol"]
+    konum: Konum
+    durum: Literal["acik", "bilinmiyor"] = "bilinmiyor"
+
+
+class SehirCikisi(BaseModel):
+    """Komşu şehre çıkan yolun şehir sınırındaki noktası (temsili)."""
+    id: str
+    ad: str
+    konum: Konum
+
+
 class Senaryo(BaseModel):
     id: str
     ad: str
@@ -45,6 +61,8 @@ class Senaryo(BaseModel):
     kapali_yollar: list[tuple[str, str]] = []  # yalnızca kus_ucusu: [nokta_a, nokta_b] çiftleri
     kapali_sokaklar: list[Konum] = []  # yalnızca sokak: kapanan yerlerin konumları
     varsayimlar: dict[str, float] = {}
+    onemli_yerler: list[OnemliYer] = []  # herkese açık ekran (#97); planlamada kullanılmaz
+    sehir_cikislari: list[SehirCikisi] = []
 
     @model_validator(mode="after")
     def kimlikler_tutarli(self) -> "Senaryo":
@@ -52,6 +70,9 @@ class Senaryo(BaseModel):
         tum_idler = depo_idleri | {n.id for n in self.ihtiyac_noktalari}
         if len(tum_idler) != len(self.depolar) + len(self.ihtiyac_noktalari):
             raise ValueError("Depo ve nokta kimlikleri benzersiz olmalı")
+        diger = [y.id for y in self.onemli_yerler] + [c.id for c in self.sehir_cikislari]
+        if len(set(diger)) != len(diger) or set(diger) & tum_idler:
+            raise ValueError("Önemli yer ve şehir çıkışı kimlikleri benzersiz olmalı")
         if len({a.id for a in self.araclar}) != len(self.araclar):
             raise ValueError("Araç kimlikleri benzersiz olmalı")
         for a in self.araclar:

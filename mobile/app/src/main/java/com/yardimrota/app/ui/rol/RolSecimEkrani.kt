@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
@@ -37,7 +38,7 @@ import com.yardimrota.app.R
 import com.yardimrota.app.ui.tema.YardimRotaTema
 
 @Composable
-fun RolSecimEkrani(sahaSecildi: () -> Unit, soforSecildi: () -> Unit) {
+fun RolSecimEkrani(sahaSecildi: () -> Unit, soforSecildi: () -> Unit, herkesSecildi: () -> Unit = {}) {
     Scaffold { ic ->
         Column(
             modifier = Modifier.fillMaxSize().padding(ic).padding(24.dp),
@@ -58,6 +59,8 @@ fun RolSecimEkrani(sahaSecildi: () -> Unit, soforSecildi: () -> Unit) {
             RolKarti(Icons.Filled.Person, stringResource(R.string.rol_saha), stringResource(R.string.rol_saha_aciklama), sahaSecildi)
             Spacer(Modifier.height(12.dp))
             RolKarti(Icons.Filled.LocationOn, stringResource(R.string.rol_sofor), stringResource(R.string.rol_sofor_aciklama), soforSecildi)
+            Spacer(Modifier.height(12.dp))
+            RolKarti(Icons.Filled.Info, stringResource(R.string.rol_herkes), stringResource(R.string.rol_herkes_aciklama), herkesSecildi)
             if (BuildConfig.SAHTE_API) {
                 Spacer(Modifier.height(24.dp))
                 Text(stringResource(R.string.rol_sahte_veri), style = MaterialTheme.typography.labelMedium,

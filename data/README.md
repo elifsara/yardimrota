@@ -32,6 +32,8 @@ Koordinatlar **temsilidir**. Bir ilçe merkezi çevresinde rastgele seçilir ve 
 | `kapali_sokaklar[]` | liste | Yalnızca `sokak`: kapanan yerlerin `[enlem, boylam]` konumları; en yakın sokak iki kavşak arasında kapanır |
 | `kapali_yollar[]` | liste | Yalnızca `kus_ucusu`: `[nokta_a, nokta_b]` çiftleri (depo id de olabilir) |
 | `varsayimlar` | nesne | `yol_katsayisi` ve `bosaltma_dk` |
+| `onemli_yerler[]` | liste | İsteğe bağlı, herkese açık ekran için (#97): `id`, `ad`, `tur` (`hastane` / `karakol`), `konum`, `durum` (`acik` / `bilinmiyor`, varsayılan `bilinmiyor`). **Temsili noktalardır**, gerçek kurum konumu değil. Planlamada kullanılmaz |
+| `sehir_cikislari[]` | liste | İsteğe bağlı: `id`, `ad`, `konum`. Komşu şehre çıkan yolların ağın sınırındaki noktaları (temsili) |
 
 ## Senaryo varsayımları
 
