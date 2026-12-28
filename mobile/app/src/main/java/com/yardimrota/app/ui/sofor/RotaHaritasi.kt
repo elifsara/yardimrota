@@ -18,6 +18,7 @@ import com.yardimrota.app.ui.ortak.GRI
 import com.yardimrota.app.ui.ortak.LACIVERT
 import com.yardimrota.app.ui.ortak.TURUNCU
 import com.yardimrota.app.ui.ortak.atifKatmani
+import com.yardimrota.app.ui.ortak.rememberSokakKatmani
 import com.yardimrota.app.ui.ortak.geo
 import com.yardimrota.app.ui.ortak.haritaKur
 import com.yardimrota.app.ui.ortak.kapaliYolIsareti
@@ -47,6 +48,7 @@ fun RotaHaritasi(
     val kapaliAdi = stringResource(R.string.kapali_yol)
     val harita = remember { haritaKur(context, depo?.geo()) }
     val atif = remember { atifKatmani(context) }
+    val altlik = rememberSokakKatmani()
     // Aynı rota için haritayı her çizimde yeniden ortalamamak için son ortalanan rota tutulur.
     val ortalanan = remember { arrayOfNulls<Any>(1) }
     DisposableEffect(Unit) {
@@ -56,6 +58,7 @@ fun RotaHaritasi(
     val aciklama = stringResource(R.string.sofor_harita_aciklama, rota?.duraklar?.size ?: 0, kapaliYerler.size)
     AndroidView(factory = { harita }, modifier = modifier.clipToBounds().semantics { contentDescription = aciklama }, update = { m ->
         m.overlays.clear()
+        altlik?.let { m.overlays += it }  // internet yokken sokaklar (#108)
         m.overlays += atif
         if (rota != null && depo != null) {
             val noktalar = rota.cizgiNoktalari(depo).map { it.geo() }

@@ -7,15 +7,19 @@ import com.google.gson.annotations.SerializedName
  * Sözleşme değişirse önce doküman, sonra bu dosya güncellenir.
  */
 
-/** Malzeme miktarları. Birimler: su litre, diğerleri adet. */
+/**
+ * Malzeme miktarları. Birimler: su litre, diğerleri adet.
+ * [cadir] yalnızca senaryoda çadır varsa dolu (S4, #111); null ise sunucuya hiç gönderilmez.
+ */
 data class Miktarlar(
     @SerializedName("su_l") val suL: Double = 0.0,
     @SerializedName("gida_koli") val gidaKoli: Double = 0.0,
     @SerializedName("battaniye") val battaniye: Double = 0.0,
-    @SerializedName("ilac_kiti") val ilacKiti: Double = 0.0
+    @SerializedName("ilac_kiti") val ilacKiti: Double = 0.0,
+    @SerializedName("cadir") val cadir: Double? = null
 ) {
-    fun negatifVarMi(): Boolean = suL < 0 || gidaKoli < 0 || battaniye < 0 || ilacKiti < 0
-    fun bosMu(): Boolean = suL == 0.0 && gidaKoli == 0.0 && battaniye == 0.0 && ilacKiti == 0.0
+    fun negatifVarMi(): Boolean = suL < 0 || gidaKoli < 0 || battaniye < 0 || ilacKiti < 0 || (cadir ?: 0.0) < 0
+    fun bosMu(): Boolean = suL == 0.0 && gidaKoli == 0.0 && battaniye == 0.0 && ilacKiti == 0.0 && (cadir ?: 0.0) == 0.0
 }
 
 data class DepoDto(
@@ -52,7 +56,12 @@ data class SenaryoDto(
     /** Kapanan yerlerin [enlem, boylam] konumları (yalnızca sokak ağlı senaryoda). */
     @SerializedName("kapali_sokaklar") val kapaliSokaklar: List<List<Double>>? = null,
     /** Planlama varsayımları, ör. "bosaltma_dk" (durakta boşaltma süresi). */
-    val varsayimlar: Map<String, Double>? = null
+    val varsayimlar: Map<String, Double>? = null,
+    /** Herkese açık ekran (#97): temsili hastane ve karakollar. Eski sunucuda yok. */
+    @SerializedName("onemli_yerler") val onemliYerler: List<OnemliYerDto>? = null,
+    @SerializedName("sehir_cikislari") val sehirCikislari: List<SehirCikisiDto>? = null,
+    /** Güvensiz bildirilen noktalar (#109); araç gönderilmez. */
+    @SerializedName("guvensiz_noktalar") val guvensizNoktalar: List<String>? = null
 ) {
     val kapaliYerler: List<List<Double>> get() = kapaliSokaklar.orEmpty()
 }
@@ -146,3 +155,17 @@ data class CihazAnahtarIstegi(@SerializedName("acik_anahtar") val acikAnahtar: S
 data class CihazAnahtariDto(val cihaz: String, val rol: String, @SerializedName("acik_anahtar") val acikAnahtar: String)
 
 data class CihazAnahtarlariDto(val anahtarlar: List<CihazAnahtariDto> = emptyList())
+
+/** tur: "hastane" / "karakol"; durum: "acik" / "bilinmiyor". */
+data class OnemliYerDto(val id: String, val ad: String, val tur: String, val konum: List<Double>, val durum: String? = null)
+
+data class SehirCikisiDto(val id: String, val ad: String, val konum: List<Double>)
+
+/** POST /nokta-guvenligi (#109). [guvenli] false: nokta güvensiz, araç gönderilmez. */
+data class NoktaGuvenligiIstegi(
+    @SerializedName("cihaz_kayit_id") val cihazKayitId: String,
+    @SerializedName("senaryo_id") val senaryoId: String,
+    @SerializedName("nokta_id") val noktaId: String,
+    val guvenli: Boolean,
+    val zaman: String
+)

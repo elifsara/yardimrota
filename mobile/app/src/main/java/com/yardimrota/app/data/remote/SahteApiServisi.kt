@@ -83,6 +83,11 @@ class SahteApiServisi(private val gecikmeMs: Long = 400) : ApiServisi {
         return CihazAnahtarlariDto(anahtarlar.values.sortedBy { it.cihaz })
     }
 
+    override suspend fun noktaGuvenligiGonder(istek: NoktaGuvenligiIstegi): Response<Unit> {
+        delay(gecikmeMs)
+        return Response.success(201, Unit)
+    }
+
     override suspend fun ihtiyacGonder(istek: IhtiyacIstegi) = kaydet(istek.cihazKayitId, istek)
     override suspend fun yolKapanmasiGonder(istek: YolKapanmasiIstegi) = kaydet(istek.cihazKayitId, istek)
     override suspend fun teslimatGonder(istek: TeslimatIstegi) = kaydet(istek.cihazKayitId, istek)

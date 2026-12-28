@@ -43,6 +43,17 @@ class TelsizMesajiTest {
     }
 
     @Test
+    fun guvenlik_mesaji_gidip_gelir() {
+        for (guvenli in listOf(false, true)) {
+            val m = TelsizMesaji("s1", saha.kimlik, 9, 1_798_470_200, Icerik.NoktaGuvenligi("N04", guvenli))
+            val metin = imzala(m, saha)
+            assertTrue(metin, metin.contains(";N04,${if (guvenli) 1 else 0};"))
+            assertEquals(m, dogrulayici.dogrula(metin))
+        }
+        assertNull(TelsizMesaji.coz("YR1;G;s1;abc;1;2;N04,2;xx"))
+    }
+
+    @Test
     fun degistirilen_mesaj_reddedilir() {
         val metin = imzala(kapali(), saha)
         assertNull(dogrulayici.dogrula(metin.replace("38.67776", "38.67777")))
