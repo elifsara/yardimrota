@@ -133,6 +133,37 @@ Hata yanıtı: `{ "hata": "nokta_bulunamadi", "mesaj": "N99 senaryoda yok" }` (H
 
 `POST /ihtiyaclar` için ek kural: Aynı nokta için birden çok bildirim gelirse `zaman` değeri en yeni olan geçerlidir. Geç ulaşan eski bildirim saklanır ama ihtiyacı değiştirmez, yanıtı yine 201 `islendi` olur. Senaryo yeniden yüklenince bu karşılaştırma sıfırlanır.
 
+### Aciliyet (POST /ihtiyaclar, isteğe bağlı)
+
+Görevli önceliği seçmek yerine gördüğünü girebilir (#110). İstekte `aciliyet` varsa öncelik sunucuda hesaplanır, `oncelik` alanı yok sayılır. Hesap `backend/app/planlama/aciliyet.py` içindedir; telefon aynı kuralla önceliği ekranda gösterir. **Eşikler örnektir**, uzmanla belirlenecek.
+
+```json
+"aciliyet": { "su_saat": 4, "ilac_yarali": 2, "hassas": 18, "barinak": "gecici", "soguk": true, "son_yardim_saat": null }
+```
+
+| Alan | Anlamı |
+|---|---|
+| `su_saat` | Güvenli içme suyu (şişe, dağıtılan) kaç saat yeter. Şebeke ve kuyu suyu sayılmaz: depremden sonra toprak ve çamur karışır |
+| `ilac_yarali` | İlacı biten hasta ya da yaralı kişi sayısı (≤ `kisi`) |
+| `hassas` | Bebek, yaşlı, engelli sayısı (≤ `kisi`) |
+| `barinak` | `acikta` / `gecici` (çadır, araç) / `bina` |
+| `soguk` | Hava soğuk ya da yağışlı |
+| `son_yardim_saat` | Son yardım kaç saat önce geldi; `null`: hiç gelmedi |
+
+| Öncelik | Örnek eşik (biri yeter) | Gerekçe kodu |
+|---|---|---|
+| `kritik` | su < 6 saat | `su_6` |
+| | ilacı biten hasta ya da yaralı var | `ilac_yarali` |
+| | açıkta ve hava soğuk | `acikta_soguk` |
+| `yuksek` | su < 24 saat | `su_24` |
+| | hassas kişi oranı ≥ %20 | `hassas_20` |
+| | açıkta | `acikta` |
+| | geçici barınakta ve hava soğuk | `gecici_soguk` |
+| | son yardım ≥ 24 saat önce / hiç gelmedi | `yardim_24` / `yardim_hic` |
+| `normal` | geri kalanı | – |
+
+Yanıt (201) hesaplananı da döner: `{ "cihaz_kayit_id": "…", "durum": "islendi", "oncelik": "kritik", "gerekce": ["su_6", "ilac_yarali"] }`. Gerekçeler yalnızca seçilen düzeyin nedenleridir. Son cevaplar noktada `aciliyet` olarak saklanır ve `GET /senaryolar/{id}` ile döner.
+
 `POST /teslimatlar` için ek kural: Durak, plan üretildiğinde bu aracın rotasındaysa teslimat kabul edilir. Şoför çevrimdışıyken yol kapanması yüzünden rotadan çıkmış olsa da kayıt kaybolmaz.
 
 ## Rota güncellemesi
