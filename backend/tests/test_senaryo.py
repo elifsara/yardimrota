@@ -34,10 +34,10 @@ def test_senaryo_yukle_ve_getir():
 
 
 def test_onemli_yerler_ve_cikislar_sokak_aginda_ve_temsili():
-    """#97: S1–S3'teki hastane, karakol ve çıkışlar temsili adlı ve sokak ağının içinde."""
+    """#97: S1–S4'teki hastane, karakol ve çıkışlar temsili adlı ve sokak ağının içinde."""
     from app.planlama.sokak import ag_yukle
     ag = ag_yukle()
-    for dosya in ["s1-temel.json", "s2-stok-kitligi.json", "s3-yol-kapanmasi.json"]:
+    for dosya in ["s1-temel.json", "s2-stok-kitligi.json", "s3-yol-kapanmasi.json", "s4-barinma.json"]:
         s = Senaryo(**json.loads((ORNEK.parent / dosya).read_text(encoding="utf-8")))
         assert {y.tur for y in s.onemli_yerler} == {"hastane", "karakol"}, dosya
         assert len(s.sehir_cikislari) >= 2, dosya
