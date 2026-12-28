@@ -56,6 +56,14 @@ fun numaraliIsaret(context: Context, metin: String, renk: Int, boyutDp: Int = 32
 }
 
 /** Kapalı yol işareti: kırmızı daire içinde ✕. */
+/** Yoğun yol (#121): turuncu "!"; kapalı yoldan ayrı görünür. */
+fun yogunYolIsareti(m: MapView, konum: List<Double>, baslik: String) = Marker(m).apply {
+    position = konum.geo()
+    icon = numaraliIsaret(m.context, "!", TURUNCU, boyutDp = 26)
+    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+    title = baslik
+}
+
 fun kapaliYolIsareti(m: MapView, konum: List<Double>, baslik: String) = Marker(m).apply {
     position = konum.geo()
     icon = numaraliIsaret(m.context, "✕", KIRMIZI, boyutDp = 28)

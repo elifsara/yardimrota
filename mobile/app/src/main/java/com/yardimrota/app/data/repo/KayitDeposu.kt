@@ -58,6 +58,13 @@ class KayitDeposu(
         return id
     }
 
+    /** Sokak yoğun ([yogun] true) ya da yoğunluk bitti (#121). */
+    suspend fun yolYogunluguKaydet(senaryoId: String, konum: List<Double>, yogun: Boolean): String {
+        val id = yeniKimlik()
+        ekle(id, KayitTuru.YOL_YOGUNLUGU, com.yardimrota.app.data.remote.YolYogunluguIstegi(id, senaryoId, konum, yogun, simdi()))
+        return id
+    }
+
     /** Nokta güvensiz ([guvenli] false) ya da yeniden güvenli (#109). */
     suspend fun noktaGuvenligiKaydet(senaryoId: String, noktaId: String, guvenli: Boolean): String {
         val id = yeniKimlik()

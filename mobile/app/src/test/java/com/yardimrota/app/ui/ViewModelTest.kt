@@ -64,6 +64,20 @@ class ViewModelTest {
     }
 
     @Test
+    fun saha_yogun_yol_kuyruga_yazilir_bitince_isaret_kalkar() = runTest(dispatcher) {
+        val vm = SahaViewModel(veri, depo, "ornek")
+        advanceUntilIdle()
+        assertNull(vm.yolYogunluguBildir(listOf(38.6800, 39.2300), yogun = true))
+        advanceUntilIdle()
+        assertEquals(listOf(listOf(38.6800, 39.2300)), vm.durum.value.yogunYerler)
+        assertNull(vm.yolYogunluguBildir(listOf(38.6801, 39.2301), yogun = false))  // aynı sokakta, 100 m'den yakın
+        advanceUntilIdle()
+        assertTrue(vm.durum.value.yogunYerler.isEmpty())
+        assertEquals(listOf(KayitTuru.YOL_YOGUNLUGU, KayitTuru.YOL_YOGUNLUGU), dao.kayitlar.value.map { it.tur })
+        assertEquals("Geçersiz konum", vm.yolYogunluguBildir(listOf(99.0, 0.0), yogun = true))
+    }
+
+    @Test
     fun saha_cevaplardan_oncelik_hesaplanir() = runTest(dispatcher) {
         val vm = SahaViewModel(veri, depo, "ornek")
         advanceUntilIdle()

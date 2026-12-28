@@ -75,6 +75,8 @@ data class SenaryoDto(
     @SerializedName("yol_agi") val yolAgi: String? = null,
     /** Kapanan yerlerin [enlem, boylam] konumları (yalnızca sokak ağlı senaryoda). */
     @SerializedName("kapali_sokaklar") val kapaliSokaklar: List<List<Double>>? = null,
+    /** Yoğun bildirilen yerler (#121); kapanmaz, yavaş sayılır. */
+    @SerializedName("yogun_sokaklar") val yogunSokaklar: List<List<Double>>? = null,
     /** Planlama varsayımları, ör. "bosaltma_dk" (durakta boşaltma süresi). */
     val varsayimlar: Map<String, Double>? = null,
     /** Herkese açık ekran (#97): temsili hastane ve karakollar. Eski sunucuda yok. */
@@ -108,6 +110,15 @@ data class IhtiyacIstegi(
  * Sokak ağlı senaryoda [konum] (haritada dokunulan yer), kuş uçuşu senaryoda [a] ve [b] (docs/07).
  * Gson null alanları göndermez, sunucu ikisinden yalnızca birini görür.
  */
+/** POST /yol-yogunluklari (#121). [yogun] false: yoğunluk bitti. */
+data class YolYogunluguIstegi(
+    @SerializedName("cihaz_kayit_id") val cihazKayitId: String,
+    @SerializedName("senaryo_id") val senaryoId: String,
+    val konum: List<Double>,
+    val yogun: Boolean,
+    val zaman: String
+)
+
 data class YolKapanmasiIstegi(
     @SerializedName("cihaz_kayit_id") val cihazKayitId: String,
     @SerializedName("senaryo_id") val senaryoId: String,

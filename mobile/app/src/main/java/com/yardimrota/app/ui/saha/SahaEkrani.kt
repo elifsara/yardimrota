@@ -136,9 +136,14 @@ fun SahaEkrani(geri: () -> Unit, vm: SahaViewModel = viewModel(factory = SahaVie
         }, guvenlikDegistir = { guvenli -> vm.guvenlikBildir(n.id, guvenli); seciliNokta = null })
     }
     if (yolFormu) {
-        KapaliYolHaritasi(durum.noktalar, durum.depolar, durum.kapaliYerler, kapat = { yolFormu = false }, bildir = { konum ->
-            vm.yolKapanmasiBildir(konum).also { if (it == null) yolFormu = false }
-        })
+        KapaliYolHaritasi(durum.noktalar, durum.depolar, durum.kapaliYerler, durum.yogunYerler, kapat = { yolFormu = false },
+            bildir = { konum, tur ->
+                when (tur) {
+                    YolBildirimi.KAPALI -> vm.yolKapanmasiBildir(konum)
+                    YolBildirimi.YOGUN -> vm.yolYogunluguBildir(konum, yogun = true)
+                    YolBildirimi.YOGUNLUK_BITTI -> vm.yolYogunluguBildir(konum, yogun = false)
+                }.also { if (it == null) yolFormu = false }
+            })
     }
 }
 

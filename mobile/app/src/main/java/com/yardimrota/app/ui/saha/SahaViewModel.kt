@@ -31,7 +31,9 @@ data class SahaDurumu(
     /** Son kaydetme denemesinin sonucu; ekran gösterdikten sonra mesajGosterildi() çağırır. */
     val mesaj: String? = null,
     /** Güvensiz bildirilen noktalar (#109): sunucunun listesi ve bu telefonun bildirimleri. */
-    val guvensizNoktalar: Set<String> = emptySet()
+    val guvensizNoktalar: Set<String> = emptySet(),
+    /** Yoğun bildirilen yerler (#121). */
+    val yogunYerler: List<List<Double>> = emptyList()
 )
 
 val ONCELIKLER = listOf("kritik", "yuksek", "normal")
@@ -74,6 +76,7 @@ class SahaViewModel(
                             .sortedBy { n -> n.sonBildirim != null },
                         depolar = sonuc.veri.depolar,
                         kapaliYerler = (sonuc.veri.kapaliYerler + it.kapaliYerler).distinct(),
+                        yogunYerler = (sonuc.veri.yogunSokaklar.orEmpty() + it.yogunYerler).distinct(),
                         onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten },
                         guvensizNoktalar = (sonuc.veri.guvensizNoktalar.orEmpty().toSet() +
                             yerelGuvenlik.filterValues { g -> !g }.keys) - yerelGuvenlik.filterValues { g -> g }.keys
@@ -128,6 +131,26 @@ class SahaViewModel(
             kayitDeposu.yolKapanmasiKaydet(senaryoId, konum)
             _durum.update { it.copy(kapaliYerler = it.kapaliYerler + listOf(konum),
                 mesaj = "Kapalı yol bildirildi. İnternet gelince gönderilecek.") }
+        }
+        return null
+    }
+
+    /**
+     * Haritada dokunulan yoğun yer (#121): [yogun] true yoğun, false yoğunluk bitti. Sokak kapanmaz, yavaş sayılır.
+     * "Bitti" denince bu telefonda o yere 100 m'den yakın yoğun işaretleri kalkar; sunucu sokağı kendisi bulur.
+     */
+    fun yolYogunluguBildir(konum: List<Double>, yogun: Boolean): String? {
+        if (konum.size != 2 || konum[0] !in -90.0..90.0 || konum[1] !in -180.0..180.0) return "Geçersiz konum"
+        viewModelScope.launch {
+            kayitDeposu.yolYogunluguKaydet(senaryoId, konum, yogun)
+            _durum.update {
+                it.copy(
+                    yogunYerler = if (yogun) it.yogunYerler + listOf(konum)
+                    else it.yogunYerler.filter { y -> com.yardimrota.app.rota.kusUcusuKm(y[0], y[1], konum[0], konum[1]) > 0.1 },
+                    mesaj = if (yogun) "Yoğun yol bildirildi. İnternet gelince gönderilecek."
+                    else "Yoğunluğun bittiği bildirildi. İnternet gelince gönderilecek."
+                )
+            }
         }
         return null
     }

@@ -33,8 +33,8 @@ object CevrimdisiRota {
         val hiz = requireNotNull(arac.hizKmsa) { "${arac.id} için hız bilinmiyor" }
         val bosaltma = senaryo.varsayimlar?.get("bosaltma_dk") ?: 10.0
         val konumlar = senaryo.depolar.associate { it.id to it.konum } + senaryo.ihtiyacNoktalari.associate { it.id to it.konum }
-        val onceki = SokakHaritasi(ag, konumlar, bosaltma, oncekiKapali)
-        val harita = SokakHaritasi(ag, konumlar, bosaltma, oncekiKapali + yeniKapali)
+        val onceki = SokakHaritasi(ag, konumlar, bosaltma, oncekiKapali, senaryo.yogunSokaklar.orEmpty())
+        val harita = SokakHaritasi(ag, konumlar, bosaltma, oncekiKapali + yeniKapali, senaryo.yogunSokaklar.orEmpty())
 
         val duraklar = rota.duraklar.sortedBy { it.sira }
         val gecmis = duraklar.filter { it.noktaId in teslimEdilen }
@@ -72,7 +72,7 @@ object CevrimdisiRota {
         val hiz = requireNotNull(arac.hizKmsa) { "${arac.id} için hız bilinmiyor" }
         val bosaltma = senaryo.varsayimlar?.get("bosaltma_dk") ?: 10.0
         val konumlar = senaryo.depolar.associate { it.id to it.konum } + senaryo.ihtiyacNoktalari.associate { it.id to it.konum }
-        val harita = SokakHaritasi(ag, konumlar, bosaltma, kapali)
+        val harita = SokakHaritasi(ag, konumlar, bosaltma, kapali, senaryo.yogunSokaklar.orEmpty())
         val duraklar = rota.duraklar.sortedBy { it.sira }
         val gecmis = duraklar.filter { it.noktaId in teslimEdilen }
         val kalan = duraklar.filter { it.noktaId !in teslimEdilen && it.noktaId !in cikar } +

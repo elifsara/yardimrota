@@ -91,6 +91,7 @@ class SahteApiServisi(private val gecikmeMs: Long = 400) : ApiServisi {
     override suspend fun ihtiyacGonder(istek: IhtiyacIstegi) = kaydet(istek.cihazKayitId, istek)
     override suspend fun yolKapanmasiGonder(istek: YolKapanmasiIstegi) = kaydet(istek.cihazKayitId, istek)
     override suspend fun teslimatGonder(istek: TeslimatIstegi) = kaydet(istek.cihazKayitId, istek)
+    override suspend fun yolYogunluguGonder(istek: YolYogunluguIstegi) = kaydet(istek.cihazKayitId, istek)
 
     private suspend fun kaydet(id: String, govde: Any): Response<Unit> {
         delay(gecikmeMs)

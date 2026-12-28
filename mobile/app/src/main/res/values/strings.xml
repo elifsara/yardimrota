@@ -6,7 +6,7 @@
     <string name="rol_alt_baslik">Afet sonrası yardım dağıtımı</string>
     <string name="rol_sec">Rolünüzü seçin</string>
     <string name="rol_saha">Saha görevlisi</string>
-    <string name="rol_saha_aciklama">İhtiyaç ve kapalı yol bildirir</string>
+    <string name="rol_saha_aciklama">İhtiyaç ve yol durumu bildirir</string>
     <string name="rol_sofor">Şoför</string>
     <string name="rol_sofor_aciklama">Rotayı görür, teslimatı onaylar</string>
     <string name="rol_sahte_veri">Örnek veriyle çalışıyor (sunucu bağlı değil)</string>
@@ -36,12 +36,12 @@
     <string name="saha_baslik">Saha görevlisi</string>
     <string name="saha_noktalar">İhtiyaç noktaları</string>
     <string name="saha_bos">Bu senaryoda ihtiyaç noktası yok.</string>
-    <string name="saha_kapali_yol">Kapalı yol bildir</string>
+    <string name="saha_kapali_yol">Yol bildir</string>
     <string name="saha_ihtiyac_baslik">İhtiyaç bildir: %1$s</string>
     <string name="saha_ihtiyac_aciklama">Noktadaki güncel ihtiyacı girin. İnternet yoksa telefonda saklanır, bağlantı gelince gönderilir.</string>
     <string name="kaydet">Kaydet</string>
     <string name="saha_bildir">Bildir</string>
-    <string name="saha_yol_harita_aciklama">Kapalı yolun üzerine dokunun. En yakın sokak iki kavşak arasında kapatılır, şoförler yeni rotayı görür.</string>
+    <string name="saha_yol_harita_aciklama">Kapalı ya da yoğun yolun üzerine dokunun. En yakın sokak iki kavşak arasında işaretlenir, şoförler yeni rotayı görür.</string>
     <string name="saha_yer_sec">Haritada kapalı yolun üzerine dokunun.</string>
     <string name="saha_secilen_konum">Seçilen yer: %1$.5f, %2$.5f</string>
     <string name="saha_secilen_yer">Bildirilecek yer</string>
@@ -111,4 +111,9 @@
     <string name="saha_kontrol_edilecek">Hiç bildirim yok · kontrol edilecek</string>
     <string name="saha_kontrol_ozet">%1$d noktadan hiç bildirim gelmedi. Sorunsuz sayılmaz, kontrol edilecek.</string>
     <string name="saha_son_bildirim">Son bildirim %1$s</string>
+    <string name="yogun_yol">Yoğun yol</string>
+    <string name="yol_kapali">Kapalı</string>
+    <string name="yol_yogun">Yoğun</string>
+    <string name="yol_yogunluk_bitti">Açıldı</string>
+    <string name="yol_yogun_aciklama">Yoğun yol kapanmaz: araçlar oradan kaçınır ama gerekirse yine geçer. Yoğunluk bitince \"Açıldı\" seçip aynı yere dokunun.</string>
 </resources>
