@@ -34,6 +34,10 @@ CREATE TABLE IF NOT EXISTS saha_kayitlari (
     istek TEXT NOT NULL,
     yanit TEXT NOT NULL
 );
+-- Telsiz mesajlarını imzalayan telefon anahtarları (#96); cihaz kimliği anahtardan türer.
+CREATE TABLE IF NOT EXISTS cihaz_anahtarlari (
+    cihaz TEXT PRIMARY KEY, rol TEXT NOT NULL, acik_anahtar TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS teslimatlar (
     cihaz_kayit_id TEXT PRIMARY KEY, plan_id TEXT NOT NULL, arac_id TEXT NOT NULL, nokta_id TEXT NOT NULL
 );
@@ -129,3 +133,15 @@ def teslimat_yaz(db, kayit_id: str, plan_id: str, arac_id: str, nokta_id: str) -
 
 def teslim_edilenler(db, plan_id: str) -> set[tuple[str, str]]:
     return set(db.execute("SELECT arac_id, nokta_id FROM teslimatlar WHERE plan_id = ?", (plan_id,)))
+
+
+def cihaz_anahtari_yaz(db, cihaz: str, rol: str, acik_anahtar: str) -> bool:
+    """Yeni anahtarsa True. Kayıtlı anahtarın rolü güncellenir."""
+    yeni = db.execute("SELECT 1 FROM cihaz_anahtarlari WHERE cihaz = ?", (cihaz,)).fetchone() is None
+    db.execute("INSERT OR REPLACE INTO cihaz_anahtarlari VALUES (?, ?, ?)", (cihaz, rol, acik_anahtar))
+    return yeni
+
+
+def cihaz_anahtarlari(db) -> list[dict]:
+    satirlar = db.execute("SELECT cihaz, rol, acik_anahtar FROM cihaz_anahtarlari ORDER BY cihaz").fetchall()
+    return [{"cihaz": c, "rol": r, "acik_anahtar": a} for c, r, a in satirlar]

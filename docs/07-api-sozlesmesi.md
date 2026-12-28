@@ -25,6 +25,8 @@
 | GET | `/hesaplar/ben` | Mobil | Oturumun hesabı (onaylandı mı) |
 | GET | `/hesaplar?durum=bekleyen` | Koordinatör | Onay bekleyen hesaplar (`hepsi` ile tümü) |
 | POST | `/hesaplar/{hesap_id}/onay` | Koordinatör | Hesabı onaylar |
+| POST | `/cihaz-anahtarlari` | Mobil | Telsiz imza anahtarını kaydeder; bkz. [telsiz mesajı](#telsiz-mesajı-cihazdan-cihaza) |
+| GET | `/cihaz-anahtarlari` | Mobil (şoför) | Güvenilen telefon anahtarları |
 
 ## Örnekler
 
@@ -142,6 +144,39 @@ Telefon internet varken ağı indirip saklar; bağlantı yokken rotayı kendi he
 - Biçim: `{ "kaynak": "© OpenStreetMap katkıcıları, ODbL 1.0", "dugumler": [[enlem, boylam], …], "kenarlar": [[a, b, tek_yon], …] }`. `a` ve `b` düğüm sıra numarasıdır; `tek_yon` 1 ise yalnızca a'dan b'ye gidilir. Kenar uzunluğu iki düğüm arası kuş uçuşu km'dir (sunucudaki hesapla aynı).
 - `ETag` ağın sürümüdür. Telefon sonraki indirmede `If-None-Match` gönderir; ağ değişmediyse yanıt **304**, gövde boştur.
 - Kapalı sokaklar ağda yoktur; `GET /senaryolar/{senaryo_id}` yanıtındaki `kapali_sokaklar` konumlarından bulunur (her konum, 100 m içindeki en yakın sokağın iki kavşak arası parçasını kapatır).
+
+## Telsiz mesajı (cihazdan cihaza)
+
+İnternet yokken saha telefonu kapalı yol ve ihtiyaç bildirimini telsizle de yayınlar; şoför telefonu mesajı doğrulayıp rotayı kendisi yeniler (#96). Bu mesaj sunucudan geçmez, ama biçimi iki uygulama arasında sözleşmedir.
+
+```
+YR1;<tür>;<senaryo>;<cihaz>;<sıra>;<zaman>;<içerik>;<imza>
+YR1;K;s1;k3dfXuFQ;7;1798470000;38.67776,39.22614;<86 harf>
+YR1;I;s1;k3dfXuFQ;8;1798470100;N04,k,120,400,24,120,6;<86 harf>
+```
+
+| Alan | Açıklama |
+|---|---|
+| tür | `K` kapalı yol, `I` ihtiyaç |
+| cihaz | Gönderenin açık anahtarından türeyen kimlik: SHA-256 özetinin ilk 6 baytı, base64url (8 harf) |
+| sıra | Gönderen cihazda artan sayı. (cihaz, sıra) aynı mesajın iki kez işlenmesini önler |
+| zaman | Unix saniyesi |
+| içerik | `K`: `enlem,boylam`, 5 basamak. `I`: `nokta,öncelik,kişi,su_l,gida_koli,battaniye,ilac_kiti`, öncelik `k`/`y`/`n` |
+| imza | Kendisinden önceki metnin ECDSA P-256 / SHA-256 imzası, ham r‖s (64 bayt), base64url, dolgusuz |
+
+- Mesaj en çok **200 bayttır** (LoRa paketi); kapalı yol yaklaşık 140 bayt.
+- Alıcı yalnızca `GET /cihaz-anahtarlari` listesindeki anahtarların mesajını kabul eder; imzasız, değiştirilmiş ya da tanınmayan mesaj yok sayılır.
+- Telsizle gelen bilgi geçicidir. Bağlantı gelince sunucunun planı (`surum`) yerini alır; kayıt ayrıca normal yoldan (`POST /yol-kapanmalari`, `/ihtiyaclar`) gönderilir.
+
+`POST /cihaz-anahtarlari`
+```json
+{ "acik_anahtar": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE…", "rol": "saha" }
+```
+`acik_anahtar` X.509 biçiminde ECDSA P-256 açık anahtardır (base64, 91 bayt). `rol`: `saha`, `sofor` ya da `koordinator`. Yanıt 201 (yeni) ya da 200 (aynı anahtar yeniden): `{ "cihaz": "k3dfXuFQ", "rol": "saha" }`. Biçim yanlışsa 400 `gecersiz_anahtar`.
+
+`GET /cihaz-anahtarlari` → `{ "anahtarlar": [ { "cihaz": "k3dfXuFQ", "rol": "saha", "acik_anahtar": "…" } ] }`
+
+Şimdilik kaydolan her telefon güvenilir sayılır; hesaplar ve koordinatör onayı gelince (#98) yalnızca onaylı cihazlar listelenecek.
 
 ## Mobil kayıtların yanıt kuralları (POST /ihtiyaclar, /yol-kapanmalari, /teslimatlar)
 

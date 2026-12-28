@@ -3,6 +3,7 @@
 Sorumlu: Kübra (API, veritabanı). Planlama fonksiyonları app/planlama/ altında, sorumlu Rümeysa.
 Kayıt katmanı: depo.py
 """
+import base64
 import hashlib
 from functools import lru_cache
 from threading import Lock
@@ -14,7 +15,7 @@ from fastapi.responses import JSONResponse, Response
 from . import depo, hesaplar, planlama
 from .planlama.aciliyet import aciliyet_hesapla
 from .planlama.sokak import AG_DOSYASI
-from .models import IhtiyacKaydi, PlanIstegi, SahaKaydi, Senaryo, TeslimatKaydi, YolKapanmasi, YolYogunlugu
+from .models import CihazAnahtarKaydi, IhtiyacKaydi, PlanIstegi, SahaKaydi, Senaryo, TeslimatKaydi, YolKapanmasi, YolYogunlugu
 
 app = FastAPI(title="YardımRota", version="0.2.0")
 app.include_router(hesaplar.router)
@@ -108,6 +109,40 @@ def sokak_agi(istek: Request) -> Response:
     if istek.headers.get("if-none-match") == etiket:
         return Response(status_code=304, headers=basliklar)
     return Response(veri, media_type="application/json", headers={**basliklar, "Content-Encoding": "gzip"})
+
+
+# ECDSA P-256 açık anahtarının X.509 (SubjectPublicKeyInfo) başlangıcı; anahtar hep 91 bayttır.
+P256_ON_EK = bytes.fromhex("3059301306072a8648ce3d020106082a8648ce3d03010703420004")
+
+
+def cihaz_kimligi(acik_anahtar: bytes) -> str:
+    """Telefondaki `cihazKimligi` ile aynı: SHA-256 özetinin ilk 6 baytı, base64url (8 harf)."""
+    return base64.urlsafe_b64encode(hashlib.sha256(acik_anahtar).digest()[:6]).decode()
+
+
+@app.post("/cihaz-anahtarlari", status_code=201)
+def cihaz_anahtari_kaydet(kayit: CihazAnahtarKaydi) -> JSONResponse:
+    """Telefon telsiz imza anahtarını internet varken kaydeder. Aynı anahtar yeniden gelirse 200.
+
+    Şimdilik kaydolan her cihaz güvenilir sayılır; hesap onayı gelince (#98) yalnızca onaylılar listelenecek.
+    """
+    try:
+        anahtar = base64.b64decode(kayit.acik_anahtar, validate=True)
+    except ValueError:
+        anahtar = b""
+    if len(anahtar) != 91 or not anahtar.startswith(P256_ON_EK):
+        raise ApiHatasi(400, "gecersiz_anahtar", "acik_anahtar X.509 biçiminde ECDSA P-256 açık anahtar olmalı (base64)")
+    cihaz = cihaz_kimligi(anahtar)
+    with YAZMA_KILIDI, depo.baglan() as db:
+        yeni = depo.cihaz_anahtari_yaz(db, cihaz, kayit.rol, base64.b64encode(anahtar).decode())
+    return JSONResponse({"cihaz": cihaz, "rol": kayit.rol}, status_code=201 if yeni else 200)
+
+
+@app.get("/cihaz-anahtarlari")
+def cihaz_anahtarlari() -> dict:
+    """Telsiz mesajı doğrulamak için güvenilen telefon anahtarları; şoför telefonu internet varken indirir."""
+    with depo.baglan() as db:
+        return {"anahtarlar": depo.cihaz_anahtarlari(db)}
 
 
 @app.post("/senaryolar")
