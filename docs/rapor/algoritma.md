@@ -37,6 +37,8 @@ Problemi iki aşamaya böldük. Önce öncelik kuralıyla miktarları, sonra rot
 
 İki nokta arasındaki mesafe, kuş uçuşu uzaklığın (haversine) 1,3 yol katsayısıyla çarpımıdır. Varış süresi, yol süresi ile önceki duraklardaki boşaltma sürelerinin (durak başına 10 dakika) toplamıdır. Yol kapalıysa araç başka bir nokta veya depo üzerinden, en kısa yoldan dolaşır (Floyd-Warshall). Dolaşırken geçtiği noktalar rotaya sırasıyla yazılır, böylece harita çizgisi kapalı yolun üzerinden geçmez.
 
+**Gerçek sokaklar (isteğe bağlı):** Motor, kuş uçuşu hesabın yerine bölgenin sokak haritasını da kullanabilir. Harita OpenStreetMap'ten alındı, yaklaşık 53 bin düğümden oluşuyor ve projenin içinde durduğu için çalışırken internet gerekmiyor. En kısa yol Dijkstra algoritmasıyla bulunur, tek yönlü sokaklara uyulur. Her durağa, önceki duraktan oraya hangi sokaklardan gidileceği de yazılır.
+
 ### 3.2 Aşama 1: Dağıtım
 
 Her noktanın bir önceliği var. Ağırlıklar bizim varsayımımızdır:
@@ -66,13 +68,15 @@ Ardından her aracın durak sırası ayrıca iyileştirilir. En fazla 10 durakl�
 
 Yalnızca kalan rotası kapanan yoldan geçen araçlar yeniden planlanır. Araç gerekirse kapalı yolun etrafından dolaşır ve rotadaki geçilen noktalar da yenilenir. Teslim edilmiş duraklara dokunulmaz. Araçlar yola yüklü çıktığı için yükler araçlar arasında taşınmaz. Hiçbir yoldan ulaşılamayan duraklar rotadan çıkar ve "karşılanmayan" listesine yazılır.
 
+Sokak haritası kullanıldığında kapanan yer konumuyla bildirilir. Motor o konuma en yakın sokağı iki kavşak arasında kapatır ve araçlara bu sokağa girmeyen en kısa yolu bulur. Nokta kapalı sokağın üzerindeyse araç sokağın açık ucuna kadar gider.
+
 ## 4. Karşılaştırma için basit plan
 
 Sonuçları ölçmek için bir de basit plan ürettik. Bu planda ilk boşalan araç, kendisine en yakın karşılanmamış noktaya gider. Öncelik dikkate alınmaz. İki plan aynı çıktı biçimini ve aynı metrikleri kullanır.
 
 ## 5. Doğrulama
 
-Otomatik testler stok, kapasite, talep ve kapalı yol kurallarını plan çıktısı üzerinden ayrıca kontrol eder. Stok kıtlığı, 25 kapalı yol, ulaşılamayan nokta, araçsız senaryo ve OR-Tools'un sonuç vermemesi gibi durumlar da test edilir.
+Otomatik testler stok, kapasite, talep ve kapalı yol kurallarını plan çıktısı üzerinden ayrıca kontrol eder. Stok kıtlığı, 25 kapalı yol, ulaşılamayan nokta, sokak kapanması, tek yönlü sokak, araçsız senaryo ve OR-Tools'un sonuç vermemesi gibi durumlar da test edilir.
 
 ## 6. Sonuçlar
 
@@ -150,9 +154,28 @@ Stok veya araç kapasitesi yetmediğinde planlama daha uzun sürüyor, çünkü 
 
 **Teslim süresi:** Optimize plan kritik noktalara ortalama %42–51 daha kısa sürede ulaştı ve kazanç 12 örneğin hepsinde görüldü (%33–54). Bütün noktaların ortalaması ise 12 örneğin 8'inde basit plandan biraz uzun çıktı. Yöntem, bütün noktaların ortalamasını değil öncelik ağırlıklı süreyi kısalttığı için bu beklenen bir sonuçtur.
 
+### Gerçek sokaklarla deneme
+
+T1, T2 ve T5 sonuçları kuş uçuşu hesapla alındı. Sokak haritasını ayrıca S1 ve S2'de denedik:
+
+| Senaryo | Plan | Karşılanan talep | Kritik talep | Kritik ort. teslim (dk) | Ort. teslim (dk) | Toplam km |
+|---|---|---|---|---|---|---|
+| S1 Temel | Basit | %100 | %100 | 44,3 | **31,2** | 87,7 |
+| S1 Temel | Optimize | %100 | %100 | **12,8** | 33,8 | **76,3** |
+| S2 Stok kıtlığı | Basit | %70 | %46,4 | 34,0 | 18,8 | 38,0 |
+| S2 Stok kıtlığı | Optimize | %70 | **%100** | 18,8 | 56,8 | 126,9 |
+
+S1'de kritik noktalara teslim gerçek sokaklarda da %71 kısaldı. Optimize plan, sokak mesafelerinin hesabı dahil 5,8 saniyede hazırlandı.
+
+**1,3 katsayısı ne kadar doğru?** S1'deki 23 depo ve nokta arasında gerçek yol, kuş uçuşu uzaklığın ortanca 1,23 katı çıktı. Oran 1,06 ile 3,23 arasında değişti. Katsayı genel olarak yakın, ama bazı yollarda gerçek mesafeyi çok az gösteriyor.
+
+**Sokak kapanması:** 6 denemede araçların geçeceği sokaklardan rastgele üçünü kapattık. Yeniden planlama hesabı 1,0–1,4 saniye sürdü ve hiçbir araç kapalı sokağa girmedi. 4 denemede karşılanan talep değişmedi. Birinde D1 deposunun tek çıkışı kapandığı için iki araç yola çıkamadı ve karşılanan talep %60'a düştü. Diğerinde tek yolu kapanan N18'e ulaşılamadı ve oran %93 oldu.
+
 ## 7. Sınırlılıklar
 
-- Mesafeler gerçek yol ağından değil, kuş uçuşu uzaklıktan hesaplanıyor. Trafik ve yol durumu hesaba katılmıyor.
+- Resmî sonuçlardaki mesafeler gerçek yol ağından değil, kuş uçuşu uzaklıktan hesaplandı. Trafik iki yöntemde de hesaba katılmıyor, araç hızı sabit.
+- Sokak haritası şimdilik yalnızca planlama motorunda var, API ve mobil uygulama henüz kullanmıyor.
+- Bölünmüş yollarda bildirilen konum yalnızca o yöndeki şeridi kapatır, karşı şerit açık kalır.
 - Her araç tek sefer yapıyor. Depoya dönüş süreye ve kilometreye eklenmiyor.
 - Öncelik ağırlıkları, yol katsayısı ve boşaltma süresi varsayımdır.
 - Sonuçlar az sayıda temsili örneğe dayanıyor, gerçek bir afet için genellenemez.
