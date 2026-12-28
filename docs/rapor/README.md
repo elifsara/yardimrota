@@ -30,6 +30,8 @@ YardımRota, saha ekiplerinin bildirdiği ihtiyaçları depo stokları ve araç 
 
 Ölçümlerde önceliklendirme, sınırlı stoğun kritik noktalara ulaşan payını artırdı. Bu kazanımın diğer teslimatlara etkisini değerlendirmek için kritik noktaların ve tüm noktaların sürelerini birlikte raporluyoruz.
 
+Hedeflerin ikisi de geçti, ama sınırları var ([ayrıntı](test.md#sonuçları-nasıl-okumalı)). T1'deki %90 tam sınırda ve bu değeri yöntem değil stok belirliyor: basit plan da %90 alıyor. Yöntemlerin farkı kıtlıkta, kritik talepte görülüyor (%35,7'ye karşı %100). T2'de karşılaştırdığımız basit plan önceliğe hiç bakmıyor, yani zayıf bir rakip. Önceliği gözeten basit bir kurala karşı ölçüm yapmadık.
+
 Koordinatlar temsilidir. Mesafeler kuş uçuşu uzaklıktan sabit bir katsayıyla hesaplanır. Gerçek trafik, değişken yol koşulları ve saha personelinin işlem süreleri bu deneyin kapsamı dışındadır. Mobil bildirim gecikmesi ve çevrimdışı kayıt bütünlüğü için telefon ölçümleri bekleniyor.
 
 ## Teslim öncesi kontrol

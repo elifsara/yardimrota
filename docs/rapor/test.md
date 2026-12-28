@@ -43,6 +43,14 @@ Bir noktaya birden fazla araç uğradığında son teslimatın varış zamanı k
 
 **T2 geçti.** Kritik noktalarda her iki senaryo da %20 hedefini aştı. İlk hedef tüm noktaların ortalama süresini %20 kısaltmaktı. Ekip ilk ölçümleri gördükten sonra [K6 kararıyla](../toplanti-notlari.md) kritik noktaları esas aldı. S1 ve S3'te tüm noktaların ortalaması uzadığı için ilk hedef karşılanmadı. S2'de iki yöntem farklı sayıda kritik noktaya ulaştığından süre karşılaştırması yapılmadı.
 
+## Sonuçları nasıl okumalı
+
+İki hedef de geçti, ama ikisinin de sınırı var. Bunları açıkça yazıyoruz.
+
+- **T1 sınırda geçti ve yöntemleri ayırmıyor.** Ortalama tam %90 çıktı. Bu değeri yöntem değil stok belirliyor. S1 ve S3'te stok talebin %115'i olduğu için iki yöntem de talebin tamamını karşıladı. S2'de stok talebin %70'i olduğu için hiçbir plan %70'i aşamaz. Ortalama bu yüzden (100 + 70 + 100) / 3 = %90 oluyor; basit plan da aynı sonucu alıyor. Stok biraz daha az olsaydı hedef tutmazdı. Yöntemler arasındaki asıl fark T1 tablosunun kritik sütununda: S2'de basit plan kritik talebin %35,7'sini, optimize plan tamamını karşıladı.
+- **T2'deki rakip zayıf.** Basit plan önceliğe hiç bakmıyor, ilk boşalan araç en yakın noktaya gidiyor. Kritik noktaları önce gözeten her yöntem kritik teslimde ona karşı kazanır; %56–70'lik kazancın bir kısmı bundan geliyor. Daha adil bir karşılaştırma için önceliği gözeten basit bir kural da denenmeli. Örneğin araç önce en yakın kritik noktaya, sonra en yakın diğer noktaya gidebilir. Bu karşılaştırmayı yapmadık.
+- **Tüm noktaların ortalaması uzadı.** S1'de 1,9, S3'te 1,6 dakika uzadı. Kritik noktalara erken gitmenin bedeli diğer noktaların biraz beklemesi oldu.
+
 ![Şekil 1. İki yöntemin talep karşılama oranları ve kritik teslim süreleri](https://github.com/elifsara/yardimrota/blob/64e84947fd34541b147c570d40c6093d7583d4ea/data/t1-t2.png?raw=true)
 
 ## T3 ve T4 · Telefon ölçümleri
