@@ -19,8 +19,10 @@ import androidx.compose.ui.unit.dp
 import com.yardimrota.app.R
 import com.yardimrota.app.data.remote.Miktarlar
 
-/** Dört malzeme için metin durumu. [miktarlar] geçersiz alan varsa null. */
+/** Malzemeler için metin durumu. [miktarlar] geçersiz alan varsa null. Çadır alanı yalnızca başlangıçta çadır varsa (#111). */
 class MiktarGirdisi(baslangic: Miktarlar) {
+    val cadirVar = baslangic.cadir != null
+    var cadir by mutableStateOf(baslangic.cadir?.let(::sayiYaz) ?: "0")
     var su by mutableStateOf(sayiYaz(baslangic.suL))
     var gida by mutableStateOf(sayiYaz(baslangic.gidaKoli))
     var battaniye by mutableStateOf(sayiYaz(baslangic.battaniye))
@@ -32,7 +34,8 @@ class MiktarGirdisi(baslangic: Miktarlar) {
             val g = sayiAyristir(gida) ?: return null
             val b = sayiAyristir(battaniye) ?: return null
             val i = sayiAyristir(ilac) ?: return null
-            return Miktarlar(s, g, b, i)
+            val c = if (cadirVar) sayiAyristir(cadir) ?: return null else null
+            return Miktarlar(s, g, b, i, c)
         }
 }
 
@@ -46,6 +49,12 @@ fun MiktarAlanlari(girdi: MiktarGirdisi) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SayiAlani(girdi.battaniye, { girdi.battaniye = it }, stringResource(R.string.battaniye), Modifier.weight(1f))
             SayiAlani(girdi.ilac, { girdi.ilac = it }, stringResource(R.string.ilac_kiti), Modifier.weight(1f))
+        }
+        if (girdi.cadirVar) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SayiAlani(girdi.cadir, { girdi.cadir = it }, stringResource(R.string.cadir), Modifier.weight(1f))
+                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            }
         }
     }
 }

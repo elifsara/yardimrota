@@ -7,15 +7,19 @@ import com.google.gson.annotations.SerializedName
  * Sözleşme değişirse önce doküman, sonra bu dosya güncellenir.
  */
 
-/** Malzeme miktarları. Birimler: su litre, diğerleri adet. */
+/**
+ * Malzeme miktarları. Birimler: su litre, diğerleri adet.
+ * [cadir] yalnızca senaryoda çadır varsa dolu (S4, #111); null ise sunucuya hiç gönderilmez.
+ */
 data class Miktarlar(
     @SerializedName("su_l") val suL: Double = 0.0,
     @SerializedName("gida_koli") val gidaKoli: Double = 0.0,
     @SerializedName("battaniye") val battaniye: Double = 0.0,
-    @SerializedName("ilac_kiti") val ilacKiti: Double = 0.0
+    @SerializedName("ilac_kiti") val ilacKiti: Double = 0.0,
+    @SerializedName("cadir") val cadir: Double? = null
 ) {
-    fun negatifVarMi(): Boolean = suL < 0 || gidaKoli < 0 || battaniye < 0 || ilacKiti < 0
-    fun bosMu(): Boolean = suL == 0.0 && gidaKoli == 0.0 && battaniye == 0.0 && ilacKiti == 0.0
+    fun negatifVarMi(): Boolean = suL < 0 || gidaKoli < 0 || battaniye < 0 || ilacKiti < 0 || (cadir ?: 0.0) < 0
+    fun bosMu(): Boolean = suL == 0.0 && gidaKoli == 0.0 && battaniye == 0.0 && ilacKiti == 0.0 && (cadir ?: 0.0) == 0.0
 }
 
 data class DepoDto(
