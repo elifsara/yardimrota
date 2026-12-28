@@ -153,6 +153,7 @@ def ihtiyac_bildir(kayit: IhtiyacKaydi) -> JSONResponse:
         if depo.ihtiyac_guncel_mi(db, senaryo.id, nokta.id, kayit.zaman.timestamp()):
             nokta.kisi, nokta.oncelik, nokta.talep = kayit.kisi, oncelik, kayit.talep
             nokta.aciliyet = kayit.aciliyet
+            nokta.son_bildirim = kayit.zaman
             depo.senaryo_yaz(db, senaryo)
         return {} if gerekce is None else {"oncelik": oncelik, "gerekce": gerekce}
     return _tek_kez(kayit, "ihtiyac", isle)

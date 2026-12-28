@@ -36,6 +36,7 @@ class IhtiyacNoktasi(BaseModel):
     oncelik: Oncelik
     talep: dict[str, Miktar]
     aciliyet: AciliyetCevaplari | None = None  # son bildirilen cevaplar (#110)
+    son_bildirim: datetime | None = None  # son uygulanan ihtiyaç bildirimi; None: hiç gelmedi, kontrol edilecek
 
 
 class Arac(BaseModel):
