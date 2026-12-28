@@ -10,6 +10,7 @@ Kabuller:
 - Kapalı yol kullanılmaz; araç başka bir nokta veya depo üzerinden en kısa yoldan dolaşır.
 """
 import time
+from collections import OrderedDict
 from functools import lru_cache
 
 from ..models import Senaryo
@@ -28,8 +29,36 @@ def harita_olustur(senaryo: Senaryo) -> Harita:
     """Senaryonun `yol_agi` alanına göre harita: sokak ağı (kapali_sokaklar ile) ya da kuş uçuşu × yol katsayısı.
     Nokta sokak ağının dışındaysa ValueError."""
     if senaryo.yol_agi == "sokak":
-        return SokakHaritasi(senaryo, senaryo.kapali_sokaklar)
+        return sokak_haritasi(senaryo, senaryo.kapali_sokaklar)
     return Harita(senaryo)
+
+
+# Son kullanılan sokak haritaları. Bir yol kapanmasının yeni haritası, sonraki kapanmanın eski haritasıdır;
+# hesaplanmış en kısa yollar böylece bildirimler arasında korunur.
+_haritalar: "OrderedDict[tuple, SokakHaritasi]" = OrderedDict()
+HARITA_ONBELLEGI = 4
+
+
+def _harita_anahtari(senaryo: Senaryo, kapali) -> tuple:
+    yerler = tuple(sorted((k.id, tuple(k.konum)) for k in [*senaryo.depolar, *senaryo.ihtiyac_noktalari]))
+    return (id(sokak.ag_yukle()), yerler, senaryo.varsayimlar.get("bosaltma_dk", 10), tuple(tuple(k) for k in kapali))
+
+
+def _sakla(anahtar: tuple, harita: SokakHaritasi) -> SokakHaritasi:
+    _haritalar[anahtar] = harita
+    _haritalar.move_to_end(anahtar)
+    while len(_haritalar) > HARITA_ONBELLEGI:
+        _haritalar.popitem(last=False)
+    return harita
+
+
+def sokak_haritasi(senaryo: Senaryo, kapali) -> SokakHaritasi:
+    """Aynı yerler ve aynı kapalı sokaklar için daha önce kurulan haritayı verir, yoksa kurar."""
+    anahtar = _harita_anahtari(senaryo, kapali)
+    harita = _haritalar.get(anahtar)
+    if harita is None or harita.ag is not sokak.ag_yukle():
+        harita = SokakHaritasi(senaryo, kapali)
+    return _sakla(anahtar, harita)
 
 
 def sokak_parcasi(konum) -> list[tuple[float, float]]:
@@ -71,8 +100,8 @@ def yeniden_planla_sokak(senaryo: Senaryo, plan: dict, onceki_kapali: list, yeni
     """`yeniden_planla`nın sokak haritasıyla çalışanı. Listeler kapanan sokakların konumlarıdır:
     `onceki_kapali` plan yapılırken bilinenler, `yeni_kapali` sonradan bildirilenler."""
     basla = time.perf_counter()
-    onceki = SokakHaritasi(senaryo, onceki_kapali)
-    harita = SokakHaritasi(senaryo, [*onceki_kapali, *yeni_kapali])
+    onceki = sokak_haritasi(senaryo, onceki_kapali)
+    harita = _sakla(_harita_anahtari(senaryo, [*onceki_kapali, *yeni_kapali]), onceki.kapat(yeni_kapali))
     return _rotalari_guncelle(senaryo, plan, onceki, harita, teslim_edilen, basla)
 
 

@@ -1,6 +1,6 @@
 # Sunucu
 
-> **Taslak.** Yazan: Kübra Tüten. Uçların ilk sürümünü Rümeysa Akbulut geliştirdi. Bölüm 7'deki süreler geliştirme bilgisayarında ölçüldü. Telefonla yapılacak T3 ve T4 testlerinden sonra güncellenecek.
+> **Taslak.** Yazan: Kübra Tüten. Uçların ilk sürümünü Rümeysa Akbulut geliştirdi. Bölüm 7'deki süreler geliştirme bilgisayarında ölçüldü. İki telefonlu T3 ölçümünden sonra güncellenecek.
 
 ## 1. Görevi
 
@@ -150,7 +150,7 @@ Bellekteki haritalar sunucu kapanınca silinir. Bu yüzden yeniden başlatmadan 
 
 **Yeniden planlama (T3):** Hedef 10 saniyedir. T3 süresi yeni rota şoförün ekranında görününce biter (karar K4). Bunun için şoför uygulaması sürümü 5 saniyede bir sorar, saha kayıtları da beklemeden gönderilir. Emülatör ve yerel sunucuyla yapılan ön denemede yeni rota ekrana 1,6–4,2 saniyede geldi, ancak bu deneme kuş uçuşu mesafeyle yapıldı. Sokak ağında en uzun yeniden planlama 2,4 saniye sürdü. Buna 5 saniyelik sorma aralığı eklenince en kötü durumda yaklaşık 7,4 saniye beklenir. Telefonların ağ gecikmesi bu hesaba dahil değildir, iki telefonla ölçüm henüz yapılmadı.
 
-**Kayıt bütünlüğü (T4):** 20 ihtiyaç kaydı gönderildi, sunucu kapatılıp yeniden açıldı ve aynı kayıtlar tekrar gönderildi. İkinci gönderimin hepsi "zaten işlendi" yanıtı aldı, veritabanında 20 kayıt kaldı. Mobil uygulamanın kendi gönderme koduyla da denendi: üç kayıt (ihtiyaç, teslimat, yol kapanması) iki kez gönderildi, ikincisinde "zaten işlendi" yanıtı alındı. Uçak moduyla telefon testi ayrıca yapılacaktır.
+**Kayıt bütünlüğü (T4):** 20 ihtiyaç kaydı gönderildi, sunucu kapatılıp yeniden açıldı ve aynı kayıtlar tekrar gönderildi. İkinci gönderimin hepsi "zaten işlendi" yanıtı aldı, veritabanında 20 kayıt kaldı. Mobil uygulamanın kendi gönderme koduyla da denendi: üç kayıt (ihtiyaç, teslimat, yol kapanması) iki kez gönderildi, ikincisinde "zaten işlendi" yanıtı alındı. Samsung A24 ile yapılan [T4 testinde](test.md) 20 ihtiyaç kaydı bağlantı döndükten sonra 4 saniye içinde eksiksiz ulaştı.
 
 ## 8. Sınırlılıklar
 

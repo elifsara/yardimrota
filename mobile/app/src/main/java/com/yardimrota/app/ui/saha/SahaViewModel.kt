@@ -122,6 +122,7 @@ class SahaViewModel(
         val Fabrika = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as YardimRotaApp
+                app.telsiziHazirla("saha")
                 SahaViewModel(app.veri, app.kayitDeposu, app.senaryoId)
             }
         }

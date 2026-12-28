@@ -16,6 +16,10 @@ object OlcumKaydi {
     const val YOL_KAPANMASI_KAYDEDILDI = "yol_kapanmasi_kaydedildi"
     const val YOL_KAPANMASI_ILETILDI = "yol_kapanmasi_iletildi"
     const val YENI_ROTA_EKRANDA = "yeni_rota_ekranda"
+    /** Telsizle yayınlandı (#96). Ayrıntı: cihaz, sira, deneme. */
+    const val TELSIZ_GONDERILDI = "telsiz_gonderildi"
+    /** Telsizden imzası doğrulanmış yeni mesaj geldi. */
+    const val TELSIZ_ALINDI = "telsiz_alindi"
     const val IHTIYAC_KAYDEDILDI = "ihtiyac_kaydedildi"
     const val IHTIYAC_ILETILDI = "ihtiyac_iletildi"
     /** Sunucu 4xx ile reddetti; kayıt tekrar gönderilmez. Ayrıntı: id, tur, http. */
