@@ -76,6 +76,7 @@ class Senaryo(BaseModel):
     varsayimlar: dict[str, float] = {}
     onemli_yerler: list[OnemliYer] = []  # herkese açık ekran (#97); planlamada kullanılmaz
     sehir_cikislari: list[SehirCikisi] = []
+    guvensiz_noktalar: list[str] = []  # güvensiz bildirilen noktalar (#109); araç gönderilmez
 
     @model_validator(mode="after")
     def kimlikler_tutarli(self) -> "Senaryo":
@@ -97,6 +98,10 @@ class Senaryo(BaseModel):
             raise ValueError("yogun_sokaklar yalnızca yol_agi \"sokak\" olan senaryoda kullanılır")
         if self.yol_agi == "kus_ucusu" and self.kapali_sokaklar:
             raise ValueError("kapali_sokaklar yalnızca yol_agi \"sokak\" olan senaryoda kullanılır")
+        nokta_idleri = {n.id for n in self.ihtiyac_noktalari}
+        for n in self.guvensiz_noktalar:
+            if n not in nokta_idleri:
+                raise ValueError(f"Güvensiz noktada bilinmeyen kimlik: {n}")
         for x, y in self.kapali_yollar:
             if x not in tum_idler or y not in tum_idler:
                 raise ValueError(f"Kapalı yolda bilinmeyen kimlik: {x}-{y}")
@@ -155,6 +160,13 @@ class YolYogunlugu(SahaKaydi):
     senaryo_id: str
     konum: Konum
     yogun: bool = True
+
+
+class NoktaGuvenligi(SahaKaydi):
+    """Nokta güvensiz (`guvenli` false) ya da yeniden güvenli bildirildi (#109)."""
+    senaryo_id: str
+    nokta_id: str
+    guvenli: bool
 
 
 class TeslimatKaydi(SahaKaydi):

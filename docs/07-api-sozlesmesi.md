@@ -27,6 +27,7 @@
 | POST | `/hesaplar/{hesap_id}/onay` | Koordinatör | Hesabı onaylar |
 | POST | `/cihaz-anahtarlari` | Mobil | Telsiz imza anahtarını kaydeder; bkz. [telsiz mesajı](#telsiz-mesajı-cihazdan-cihaza) |
 | GET | `/cihaz-anahtarlari` | Mobil (şoför) | Güvenilen telefon anahtarları |
+| POST | `/nokta-guvenligi` | Mobil (saha, şoför) | Nokta güvensiz ya da yeniden güvenli; aktif planda durak çıkar ya da geri gelir. Bkz. [nokta güvenliği](#nokta-güvenliği) |
 
 ## Örnekler
 
@@ -177,6 +178,20 @@ YR1;I;s1;k3dfXuFQ;8;1798470100;N04,k,120,400,24,120,6;<86 harf>
 `GET /cihaz-anahtarlari` → `{ "anahtarlar": [ { "cihaz": "k3dfXuFQ", "rol": "saha", "acik_anahtar": "…" } ] }`
 
 Şimdilik kaydolan her telefon güvenilir sayılır; hesaplar ve koordinatör onayı gelince (#98) yalnızca onaylı cihazlar listelenecek.
+
+## Nokta güvenliği
+
+`POST /nokta-guvenligi`
+```json
+{ "cihaz_kayit_id": "…", "senaryo_id": "s1", "nokta_id": "N04", "guvenli": false, "zaman": "2027-02-01T10:15:00+03:00" }
+```
+
+- `guvenli: false`: Nokta güvensiz, oraya araç gönderilmez. Aktif planda noktaya yük taşıyan aracın kalan rotasından durak çıkar, kalan duraklar yeniden sıralanır, `surum` artar. Yük araçta kalır ve plandaki `guvensiz_duraklar` altında tutulur: `{ "N04": { "arac_id": "A1", "yuk": {…} } }`. Talep `karsilanmayan` listesinde görünür.
+- `guvenli: true`: Bekleyen yük aynı araca geri eklenir, kalan duraklar yeniden sıralanır.
+- Teslim edilmiş durak değişmez. Yeni üretilen plan güvensiz noktaya araç göndermez.
+- Güvensiz noktalar senaryonun `guvensiz_noktalar` listesinde durur (`GET /senaryolar/{id}`).
+- Noktanın daha yeni bir güvenlik bildirimi varsa eski kayıt saklanır ama durumu değiştirmez. Durum zaten bildirilen gibiyse de bir şey değişmez.
+- Yanıt (201): `{ "cihaz_kayit_id": "…", "durum": "islendi", "etkilenen_araclar": ["A1"] }`. Bilinmeyen nokta: 404 `nokta_bulunamadi`.
 
 ## Mobil kayıtların yanıt kuralları (POST /ihtiyaclar, /yol-kapanmalari, /teslimatlar)
 

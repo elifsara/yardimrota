@@ -72,6 +72,11 @@ def ihtiyac_guncel_mi(db, senaryo_id: str, nokta_id: str, zaman: float) -> bool:
                       (senaryo_id, nokta_id, zaman)).rowcount == 1
 
 
+def guvenlik_guncel_mi(db, senaryo_id: str, nokta_id: str, zaman: float) -> bool:
+    """`ihtiyac_guncel_mi`nin güvenlik bildirimi için olanı; aynı tabloda "guvenlik:" önekiyle tutulur."""
+    return ihtiyac_guncel_mi(db, senaryo_id, f"guvenlik:{nokta_id}", zaman)
+
+
 def ihtiyac_zamanlarini_sil(db, senaryo_id: str) -> None:
     db.execute("DELETE FROM ihtiyac_zamanlari WHERE senaryo_id = ?", (senaryo_id,))
 

@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse, Response
 from . import depo, hesaplar, planlama
 from .planlama.aciliyet import aciliyet_hesapla
 from .planlama.sokak import AG_DOSYASI
-from .models import CihazAnahtarKaydi, IhtiyacKaydi, PlanIstegi, SahaKaydi, Senaryo, TeslimatKaydi, YolKapanmasi, YolYogunlugu
+from .models import CihazAnahtarKaydi, IhtiyacKaydi, NoktaGuvenligi, PlanIstegi, SahaKaydi, Senaryo, TeslimatKaydi, YolKapanmasi, YolYogunlugu
 
 app = FastAPI(title="YardımRota", version="0.2.0")
 app.include_router(hesaplar.router)
@@ -323,6 +323,38 @@ def yol_yogunlugu_bildir(kayit: YolYogunlugu) -> JSONResponse:
             depo.plan_guncelle(db, plan)
         return {"etkilenen_araclar": degisen, **yanit}
     return _tek_kez(kayit, "yol_yogunlugu", isle)
+
+
+@app.post("/nokta-guvenligi", status_code=201)
+def nokta_guvenligi_bildir(kayit: NoktaGuvenligi) -> JSONResponse:
+    """Noktayı güvensiz ya da yeniden güvenli işaretler (#109). Güvensiz noktaya araç gönderilmez: aktif planda
+    oraya yük taşıyan aracın durağı çıkar, yeniden güvenli olunca geri eklenir.
+
+    Noktanın daha yeni bir güvenlik bildirimi varsa kayıt saklanır ama durumu değiştirmez.
+    """
+    def isle(db) -> dict:
+        senaryo = _senaryo(db, kayit.senaryo_id)
+        if kayit.nokta_id not in {n.id for n in senaryo.ihtiyac_noktalari}:
+            raise ApiHatasi(404, "nokta_bulunamadi", f"{kayit.nokta_id} senaryoda yok")
+        if not depo.guvenlik_guncel_mi(db, senaryo.id, kayit.nokta_id, kayit.zaman.timestamp()):
+            return {"etkilenen_araclar": []}
+        if (kayit.nokta_id in senaryo.guvensiz_noktalar) != kayit.guvenli:
+            return {"etkilenen_araclar": []}  # durum zaten bu
+        if kayit.guvenli:
+            senaryo.guvensiz_noktalar.remove(kayit.nokta_id)
+        else:
+            senaryo.guvensiz_noktalar.append(kayit.nokta_id)
+        depo.senaryo_yaz(db, senaryo)
+        plan = depo.aktif_plan(db, senaryo.id)
+        if plan is None:
+            return {"etkilenen_araclar": []}
+        degisen = planlama.nokta_guvenligi(senaryo, plan, kayit.nokta_id, kayit.guvenli,
+                                           depo.teslim_edilenler(db, plan["plan_id"]))
+        if degisen:
+            plan["surum"] += 1
+            depo.plan_guncelle(db, plan)
+        return {"etkilenen_araclar": degisen}
+    return _tek_kez(kayit, "nokta_guvenligi", isle)
 
 
 @app.post("/teslimatlar", status_code=201)

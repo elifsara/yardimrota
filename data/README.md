@@ -35,6 +35,7 @@ Koordinatlar **temsilidir**. Bir ilçe merkezi çevresinde rastgele seçilir ve 
 | `varsayimlar` | nesne | `yol_katsayisi` ve `bosaltma_dk` |
 | `onemli_yerler[]` | liste | İsteğe bağlı, herkese açık ekran için (#97): `id`, `ad`, `tur` (`hastane` / `karakol`), `konum`, `durum` (`acik` / `bilinmiyor`, varsayılan `bilinmiyor`). **Temsili noktalardır**, gerçek kurum konumu değil. Planlamada kullanılmaz |
 | `sehir_cikislari[]` | liste | İsteğe bağlı: `id`, `ad`, `konum`. Komşu şehre çıkan yolların ağın sınırındaki noktaları (temsili) |
+| `guvensiz_noktalar[]` | liste | İsteğe bağlı: güvensiz bildirilen ihtiyaç noktalarının kimlikleri (#109). Araç gönderilmez, talep karşılanmayan sayılır. Sunucu `POST /nokta-guvenligi` ile günceller |
 
 ## Senaryo varsayımları
 
