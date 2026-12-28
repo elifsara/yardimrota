@@ -64,7 +64,7 @@
     <string name="sofor_depo">Depo</string>
     <string name="sofor_harita_aciklama">Rota haritası: %1$d durak, %2$d kapalı yol. Duraklar aşağıdaki listede.</string>
     <string name="saha_harita_erisim">Kapalı yol seçme haritası. Kapalı yolun üzerine dokunun.</string>
-    <string name="sofor_telsizle_yenilendi">Rota telsizle gelen kapanmaya göre telefonda yenilendi. Merkez onayı bekleniyor.</string>
+    <string name="sofor_telsizle_yenilendi">Rota telsizle gelen bilgiye göre telefonda yenilendi. Merkez onayı bekleniyor.</string>
     <string name="rol_herkes">Herkes</string>
     <string name="rol_herkes_aciklama">Girişsiz: en yakın hastane, karakol ve toplanma alanı</string>
     <string name="herkes_baslik">Yakındaki yerler</string>
@@ -81,4 +81,7 @@
     <string name="herkes_koridor">Yolun %1$s km\'si yardım araçlarının güzergâhında. Araçlara yol verin.</string>
     <string name="herkes_buradayim">Buradayım</string>
     <string name="herkes_harita_aciklama">Harita: yakındaki yerler, kapalı yollar ve seçili rota</string>
+    <string name="guvenli_degil">Güvenli değil</string>
+    <string name="burasi_guvenli_degil">Güvenli değil</string>
+    <string name="yeniden_guvenli">Yeniden güvenli</string>
 </resources>

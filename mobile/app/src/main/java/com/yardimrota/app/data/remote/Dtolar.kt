@@ -55,7 +55,9 @@ data class SenaryoDto(
     val varsayimlar: Map<String, Double>? = null,
     /** Herkese açık ekran (#97): temsili hastane ve karakollar. Eski sunucuda yok. */
     @SerializedName("onemli_yerler") val onemliYerler: List<OnemliYerDto>? = null,
-    @SerializedName("sehir_cikislari") val sehirCikislari: List<SehirCikisiDto>? = null
+    @SerializedName("sehir_cikislari") val sehirCikislari: List<SehirCikisiDto>? = null,
+    /** Güvensiz bildirilen noktalar (#109); araç gönderilmez. */
+    @SerializedName("guvensiz_noktalar") val guvensizNoktalar: List<String>? = null
 ) {
     val kapaliYerler: List<List<Double>> get() = kapaliSokaklar.orEmpty()
 }
@@ -154,3 +156,12 @@ data class CihazAnahtarlariDto(val anahtarlar: List<CihazAnahtariDto> = emptyLis
 data class OnemliYerDto(val id: String, val ad: String, val tur: String, val konum: List<Double>, val durum: String? = null)
 
 data class SehirCikisiDto(val id: String, val ad: String, val konum: List<Double>)
+
+/** POST /nokta-guvenligi (#109). [guvenli] false: nokta güvensiz, araç gönderilmez. */
+data class NoktaGuvenligiIstegi(
+    @SerializedName("cihaz_kayit_id") val cihazKayitId: String,
+    @SerializedName("senaryo_id") val senaryoId: String,
+    @SerializedName("nokta_id") val noktaId: String,
+    val guvenli: Boolean,
+    val zaman: String
+)
