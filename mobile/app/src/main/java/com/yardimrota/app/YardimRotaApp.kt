@@ -33,7 +33,8 @@ class YardimRotaApp : Application() {
     val kayitDeposu by lazy {
         KayitDeposu(
             veritabani.bekleyenKayitDao(), senkronuTetikle = { SenkronPlanlayici.planla(this) },
-            telsizeYayinla = { telsiz.kapaliYolYayinla(it) }
+            telsizeYayinla = { telsiz.kapaliYolYayinla(it) },
+            guvenligiYayinla = { nokta, guvenli -> telsiz.guvenlikYayinla(nokta, guvenli) }
         )
     }
     val veri by lazy { OnbellekliVeri(api, veritabani.onbellekDao()) }

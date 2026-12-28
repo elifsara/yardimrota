@@ -33,8 +33,8 @@ object CevrimdisiRota {
         val hiz = requireNotNull(arac.hizKmsa) { "${arac.id} için hız bilinmiyor" }
         val bosaltma = senaryo.varsayimlar?.get("bosaltma_dk") ?: 10.0
         val konumlar = senaryo.depolar.associate { it.id to it.konum } + senaryo.ihtiyacNoktalari.associate { it.id to it.konum }
-        val onceki = SokakHaritasi(ag, konumlar, bosaltma, oncekiKapali)
-        val harita = SokakHaritasi(ag, konumlar, bosaltma, oncekiKapali + yeniKapali)
+        val onceki = SokakHaritasi(ag, konumlar, bosaltma, oncekiKapali, senaryo.yogunSokaklar.orEmpty())
+        val harita = SokakHaritasi(ag, konumlar, bosaltma, oncekiKapali + yeniKapali, senaryo.yogunSokaklar.orEmpty())
 
         val duraklar = rota.duraklar.sortedBy { it.sira }
         val gecmis = duraklar.filter { it.noktaId in teslimEdilen }
@@ -52,6 +52,37 @@ object CevrimdisiRota {
         val yeni = rotaCiktisi(harita, arac.depo, hiz, sira.map { yukler.getValue(it) }, gecmis)
         val yeniRota = rota.copy(duraklar = yeni.first, toplamKm = yeni.second)
         return if (ayni(yeniRota, rota)) null else yeniRota
+    }
+
+    /**
+     * Sunucudaki `nokta_guvenligi` (#109): [cikar] noktaları kalan rotadan çıkar, [ekle] durakları (yeniden güvenli
+     * olanlar) eklenir, kalan duraklar öncelik ağırlığıyla yeniden sıralanır. Teslim edilenler yerinde kalır.
+     * [kapali]: bilinen bütün kapanmalar.
+     */
+    fun duraklariDegistir(
+        ag: SokakAgi,
+        senaryo: SenaryoDto,
+        rota: RotaDto,
+        kapali: List<List<Double>>,
+        teslimEdilen: Set<String>,
+        cikar: Set<String>,
+        ekle: List<DurakDto> = emptyList()
+    ): RotaDto {
+        val arac = senaryo.araclar.first { it.id == rota.aracId }
+        val hiz = requireNotNull(arac.hizKmsa) { "${arac.id} için hız bilinmiyor" }
+        val bosaltma = senaryo.varsayimlar?.get("bosaltma_dk") ?: 10.0
+        val konumlar = senaryo.depolar.associate { it.id to it.konum } + senaryo.ihtiyacNoktalari.associate { it.id to it.konum }
+        val harita = SokakHaritasi(ag, konumlar, bosaltma, kapali, senaryo.yogunSokaklar.orEmpty())
+        val duraklar = rota.duraklar.sortedBy { it.sira }
+        val gecmis = duraklar.filter { it.noktaId in teslimEdilen }
+        val kalan = duraklar.filter { it.noktaId !in teslimEdilen && it.noktaId !in cikar } +
+            ekle.filter { e -> duraklar.none { it.noktaId == e.noktaId } }
+        val yer = gecmis.lastOrNull()?.noktaId ?: arac.depo
+        val oncelik = senaryo.ihtiyacNoktalari.associate { it.id to oncelikAgirligi(it.oncelik) }
+        val sira = sirala(harita, yer, hiz, kalan.associate { it.noktaId to oncelik.getValue(it.noktaId) })
+        val yukler = kalan.associateBy { it.noktaId }
+        val yeni = rotaCiktisi(harita, arac.depo, hiz, sira.map { yukler.getValue(it) }, gecmis)
+        return rota.copy(duraklar = yeni.first, toplamKm = yeni.second)
     }
 
     /** Sunucudaki `rota_ciktisi`: varış süreleri ve km baştan hesaplanır, geçmiş duraklar olduğu gibi kalır. */

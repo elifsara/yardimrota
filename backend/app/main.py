@@ -10,7 +10,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from . import depo, planlama
-from .models import IhtiyacKaydi, PlanIstegi, SahaKaydi, Senaryo, TeslimatKaydi, YolKapanmasi
+from .planlama.aciliyet import aciliyet_hesapla
+from .models import IhtiyacKaydi, PlanIstegi, SahaKaydi, Senaryo, TeslimatKaydi, YolKapanmasi, YolYogunlugu
 
 app = FastAPI(title="YardımRota", version="0.2.0")
 
@@ -146,10 +147,15 @@ def ihtiyac_bildir(kayit: IhtiyacKaydi) -> JSONResponse:
         if nokta is None:
             raise ApiHatasi(404, "nokta_bulunamadi", f"{kayit.nokta_id} senaryoda yok")
         _malzeme_kontrol(senaryo, kayit.talep)
+        oncelik, gerekce = kayit.oncelik, None
+        if kayit.aciliyet is not None:
+            oncelik, gerekce = aciliyet_hesapla(kayit.kisi, kayit.aciliyet)
         if depo.ihtiyac_guncel_mi(db, senaryo.id, nokta.id, kayit.zaman.timestamp()):
-            nokta.kisi, nokta.oncelik, nokta.talep = kayit.kisi, kayit.oncelik, kayit.talep
+            nokta.kisi, nokta.oncelik, nokta.talep = kayit.kisi, oncelik, kayit.talep
+            nokta.aciliyet = kayit.aciliyet
+            nokta.son_bildirim = kayit.zaman
             depo.senaryo_yaz(db, senaryo)
-        return {}
+        return {} if gerekce is None else {"oncelik": oncelik, "gerekce": gerekce}
     return _tek_kez(kayit, "ihtiyac", isle)
 
 
@@ -208,6 +214,39 @@ def yol_kapanmasi_bildir(kayit: YolKapanmasi) -> JSONResponse:
         return {"etkilenen_araclar": degisen, **yanit}
 
     return _tek_kez(kayit, "yol_kapanmasi", isle)
+
+
+@app.post("/yol-yogunluklari", status_code=201)
+def yol_yogunlugu_bildir(kayit: YolYogunlugu) -> JSONResponse:
+    """Sokak yoğun ya da yoğunluk bitti (#121). Yoğun sokak kapanmaz, YOGUNLUK_CARPANI kat uzun sayılır;
+    rotası etkilenen araçlar yeniden sıralanır."""
+    def isle(db) -> dict:
+        senaryo = _senaryo(db, kayit.senaryo_id)
+        if senaryo.yol_agi != "sokak":
+            raise ApiHatasi(400, "sokak_agi_gerekli", f"{senaryo.id} sokak ağlı senaryo değil")
+        try:
+            parca = set(planlama.sokak_parcasi(kayit.konum))
+        except ValueError as h:
+            raise ApiHatasi(400, "sokak_bulunamadi", str(h))
+        yanit = {"yogun_sokak": [list(k) for k in planlama.sokak_parcasi(kayit.konum)]}
+        ayni = [k for k in senaryo.yogun_sokaklar if set(planlama.sokak_parcasi(k)) == parca]
+        if bool(ayni) == kayit.yogun:
+            return {"etkilenen_araclar": [], **yanit}  # durum zaten böyle
+        onceki = list(senaryo.yogun_sokaklar)
+        if kayit.yogun:
+            senaryo.yogun_sokaklar.append(kayit.konum)
+        else:
+            senaryo.yogun_sokaklar = [k for k in senaryo.yogun_sokaklar if k not in ayni]
+        depo.senaryo_yaz(db, senaryo)
+        plan = depo.aktif_plan(db, senaryo.id)
+        if plan is None:
+            return {"etkilenen_araclar": [], **yanit}
+        degisen = planlama.yeniden_planla_yogunluk(senaryo, plan, onceki, depo.teslim_edilenler(db, plan["plan_id"]))
+        if degisen:
+            plan["surum"] += 1
+            depo.plan_guncelle(db, plan)
+        return {"etkilenen_araclar": degisen, **yanit}
+    return _tek_kez(kayit, "yol_yogunlugu", isle)
 
 
 @app.post("/teslimatlar", status_code=201)

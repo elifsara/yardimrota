@@ -159,3 +159,27 @@ def test_varsayilan_hesap_sozlesmedeki_alanlari_degistirmez(s1):
     kus_ucusu = s1.model_copy(update={"yol_agi": "kus_ucusu"})
     duraklar = [d for r in planlama.plan_uret(kus_ucusu, "basit")["araclar"] for d in r["duraklar"]]
     assert duraklar and not any("yol_cizgisi" in d for d in duraklar)
+
+
+def test_gercek_haritada_yogun_sokak_eklenip_kalkinca_rota_geri_doner(s1, s1_plan):
+    """#121: yoğun sokak eklenince ve kalkınca etkilenen araç yeniden sıralanır; teslim edilen durak değişmez.
+    Yeniden sıralama öncelik ağırlıklı varış süresine bakar, km'ye değil: km kısalabilir de."""
+    once = json.loads(json.dumps(s1_plan))
+    plan = json.loads(json.dumps(s1_plan))
+    cizgi = plan["araclar"][0]["duraklar"][1]["yol_cizgisi"][1:-1]
+    a, b = max(zip(cizgi, cizgi[1:]), key=lambda k: sokak.kus_ucusu_km(*k))
+    yer = [(x + y) / 2 for x, y in zip(a, b)]
+    teslim = {("A1", plan["araclar"][0]["duraklar"][0]["nokta_id"])}
+    s = s1.model_copy(update={"yogun_sokaklar": [yer]})
+    degisen = planlama.yeniden_planla_yogunluk(s, plan, [], teslim)
+    assert "A1" in degisen
+    a1 = plan["araclar"][0]
+    assert a1["duraklar"][0] == once["araclar"][0]["duraklar"][0]
+    assert {d["nokta_id"] for d in a1["duraklar"]} == {d["nokta_id"] for d in once["araclar"][0]["duraklar"]}
+    # Yoğunluk kalkınca rotanın her bacağı yoğunluksuz haritadaki en kısa yol olur (gerekirse yeniden sıralanır).
+    planlama.yeniden_planla_yogunluk(s1, plan, [yer], teslim)
+    duz = SokakHaritasi(s1)
+    for r in plan["araclar"]:
+        yol = [next(a.depo for a in s1.araclar if a.id == r["arac_id"]), *(d["nokta_id"] for d in r["duraklar"])]
+        assert [d["yol_cizgisi"] for d in r["duraklar"]] == [duz.yol_cizgisi(x, y) for x, y in zip(yol, yol[1:])]
+    assert plan["araclar"][0]["duraklar"][0] == once["araclar"][0]["duraklar"][0]

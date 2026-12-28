@@ -3,7 +3,7 @@ package com.yardimrota.app.data.local
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-enum class KayitTuru { IHTIYAC, YOL_KAPANMASI, TESLIMAT }
+enum class KayitTuru { IHTIYAC, YOL_KAPANMASI, TESLIMAT, NOKTA_GUVENLIGI, YOL_YOGUNLUGU }
 
 /**
  * Sunucuya henüz gönderilmemiş kayıt. Önce buraya yazılır, Senkronizator gönderince silinir.

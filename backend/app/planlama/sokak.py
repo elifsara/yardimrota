@@ -81,14 +81,21 @@ def ag_yukle() -> SokakAgi:
     return SokakAgi(veri["dugumler"], veri["kenarlar"])
 
 
+# Yoğun sokak bu kadar kat uzun sayılır (#121). ÖRNEK değer; sahadan gözlemle belirlenmeli.
+YOGUNLUK_CARPANI = 3.0
+
+
 class SokakHaritasi(Harita):
     """Depo ve noktalar arası sokak mesafesi (km). `kapali_sokaklar`: kapanan yerlerin [enlem, boylam] konumları.
 
     Kapanan parça iki kavşak arasıdır ve iki yönde de kullanılmaz. Kapalı sokağın içindeki noktaya araç
     sokağın açık ucuna kadar gider; kalan kısım mesafeye eklenir.
+
+    `yogun_sokaklar` (#121): yoğun bildirilen yerlerin konumları. Parça kapanmaz, YOGUNLUK_CARPANI kat uzun sayılır.
+    Süre km / hız ile bulunduğu için yoğun sokaktaki km gerçek uzunluk değil, süre eşdeğeridir.
     """
 
-    def __init__(self, senaryo: Senaryo, kapali_sokaklar=(), ag: SokakAgi | None = None):
+    def __init__(self, senaryo: Senaryo, kapali_sokaklar=(), ag: SokakAgi | None = None, yogun_sokaklar=()):
         if senaryo.kapali_yollar:
             raise ValueError("Sokak haritasında kapalı yol nokta çiftiyle değil, konumla bildirilir")
         self.ag = ag or ag_yukle()
@@ -96,6 +103,7 @@ class SokakHaritasi(Harita):
         self.bosaltma_dk = senaryo.varsayimlar.get("bosaltma_dk", 10)
         self.kapali_sokaklar = [tuple(k) for k in kapali_sokaklar]
         self._kapali = self._kenarlar(self.kapali_sokaklar)
+        self._yogun = self._kenarlar(yogun_sokaklar)
         self._girisleri_kur()
         self._sonuc: dict[str, tuple[dict, dict]] = {}  # başlangıç -> (km, önceki düğüm)
         self._ust: SokakHaritasi | None = None  # kapat() ile türetildiyse sonuçları ödünç alınan harita
@@ -118,7 +126,7 @@ class SokakHaritasi(Harita):
         yeni kapanan kenar bir başlangıcın en kısa yol ağacında yoksa o başlangıcın mesafeleri değişmez ve
         eski hesap ödünç alınır (kenar silmek ağaç dışındaki hiçbir en kısa yolu uzatmaz)."""
         yeni = object.__new__(SokakHaritasi)
-        yeni.ag, yeni.konum, yeni.bosaltma_dk = self.ag, self.konum, self.bosaltma_dk
+        yeni.ag, yeni.konum, yeni.bosaltma_dk, yeni._yogun = self.ag, self.konum, self.bosaltma_dk, self._yogun
         yeni.kapali_sokaklar = [*self.kapali_sokaklar, *(tuple(k) for k in yeni_kapali)]
         yeni._yeni_kapali = self._kenarlar(yeni_kapali) - self._kapali
         yeni._kapali = self._kapali | yeni._yeni_kapali
@@ -158,6 +166,8 @@ class SokakHaritasi(Harita):
                     continue
                 bitti.add(d)
                 for k, w in self.ag.komsular[d].items():
+                    if (d, k) in self._yogun:
+                        w *= YOGUNLUK_CARPANI
                     if km + w < uzak.get(k, YASAK) and (d, k) not in self._kapali:
                         uzak[k], onceki[k] = km + w, d
                         heapq.heappush(kuyruk, (km + w, k))

@@ -20,6 +20,7 @@ import kotlin.math.sqrt
 
 const val YASAK = Double.POSITIVE_INFINITY
 const val EN_COK_UZAKLIK_KM = 1.0       // yola bundan uzak nokta haritanın dışındadır
+const val YOGUNLUK_CARPANI = 3.0        // yoğun sokak bu kadar kat uzun (#121); sunucudakiyle aynı, örnek değer
 const val KAPATMA_UZAKLIGI_KM = 0.1     // bildirilen konumun en çok bu kadar yakınında sokak aranır
 
 /** Haversine: iki [enlem, boylam] konumu arasındaki uzaklık (km). */

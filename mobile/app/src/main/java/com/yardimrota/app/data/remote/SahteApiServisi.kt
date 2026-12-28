@@ -26,7 +26,7 @@ class SahteApiServisi(private val gecikmeMs: Long = 400) : ApiServisi {
             IhtiyacNoktasiDto("N01", "Toplanma alanı 1", listOf(38.6810, 39.2260), 120, "kritik",
                 Miktarlar(360.0, 24.0, 120.0, 6.0)),
             IhtiyacNoktasiDto("N02", "Toplanma alanı 2", listOf(38.6690, 39.2350), 80, "yuksek",
-                Miktarlar(240.0, 16.0, 80.0, 4.0)),
+                Miktarlar(240.0, 16.0, 80.0, 4.0), sonBildirim = "2027-02-01T10:15:00+03:00"),
             IhtiyacNoktasiDto("N03", "Toplanma alanı 3", listOf(38.6600, 39.2100), 60, "normal",
                 Miktarlar(180.0, 12.0, 60.0, 3.0))
         ),
@@ -83,9 +83,15 @@ class SahteApiServisi(private val gecikmeMs: Long = 400) : ApiServisi {
         return CihazAnahtarlariDto(anahtarlar.values.sortedBy { it.cihaz })
     }
 
+    override suspend fun noktaGuvenligiGonder(istek: NoktaGuvenligiIstegi): Response<Unit> {
+        delay(gecikmeMs)
+        return Response.success(201, Unit)
+    }
+
     override suspend fun ihtiyacGonder(istek: IhtiyacIstegi) = kaydet(istek.cihazKayitId, istek)
     override suspend fun yolKapanmasiGonder(istek: YolKapanmasiIstegi) = kaydet(istek.cihazKayitId, istek)
     override suspend fun teslimatGonder(istek: TeslimatIstegi) = kaydet(istek.cihazKayitId, istek)
+    override suspend fun yolYogunluguGonder(istek: YolYogunluguIstegi) = kaydet(istek.cihazKayitId, istek)
 
     private suspend fun kaydet(id: String, govde: Any): Response<Unit> {
         delay(gecikmeMs)

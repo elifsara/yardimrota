@@ -51,7 +51,9 @@ data class SoforDurumu(
      */
     val telsizleYenilendi: Boolean = false,
     /** Telsizle gelen, sunucunun henüz bilmediği kapanmalar; haritada kapalı yer olarak çizilir. */
-    val telsizKapaliYerler: List<List<Double>> = emptyList()
+    val telsizKapaliYerler: List<List<Double>> = emptyList(),
+    /** Güvensiz bildirilen noktalar (sunucu, bu telefon, telsiz); ekranda işaretlenir. */
+    val guvensizNoktalar: Set<String> = emptySet()
 ) {
     fun noktaAdi(id: String): String =
         senaryo?.ihtiyacNoktalari?.firstOrNull { it.id == id }?.ad
@@ -86,6 +88,8 @@ class SoforViewModel(
     private val kontrolAraligiMs: Long = 5_000,
     /** Telsizle gelen kapanmalar (TelsizMerkezi.kapanmalar). */
     private val telsizKapanmalari: Flow<List<TelsizKapanmasi>> = emptyFlow(),
+    /** Telsizle gelen nokta güvenliği (TelsizMerkezi.guvenlikler). */
+    private val telsizGuvenlikleri: Flow<Map<String, Boolean>> = emptyFlow(),
     /** Telefondaki sokak ağı; indirilmediyse null ve rota telefonda yenilenmez. */
     private val sokakAgi: suspend () -> SokakAgi? = { null },
     private val hesapDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default
@@ -95,11 +99,21 @@ class SoforViewModel(
     val durum: StateFlow<SoforDurumu> = _durum.asStateFlow()
     private var izleme: Job? = null
     private var telsizdenGelen: List<List<Double>> = emptyList()
+    /** Bu telefonun ve telsizin son güvenlik bildirimi: nokta → güvenli mi. */
+    private var yerelGuvenlik: Map<String, Boolean> = emptyMap()
+    /** Güvensiz olduğu için rotadan çıkarılan duraklar (yükleriyle); güvenli olunca geri eklenir. */
+    private val bekleyenDuraklar = LinkedHashMap<String, com.yardimrota.app.data.remote.DurakDto>()
     private val telsizKilidi = Mutex()
 
     init {
         planiYukle()
         viewModelScope.launch { senaryoyuYukle() }
+        viewModelScope.launch {
+            telsizGuvenlikleri.collect { harita ->
+                yerelGuvenlik = yerelGuvenlik + harita
+                telsizUygula()
+            }
+        }
         viewModelScope.launch {
             telsizKapanmalari.collect { liste ->
                 telsizdenGelen = liste.map { it.konum }
@@ -113,14 +127,19 @@ class SoforViewModel(
      * (#95). Sunucudan yeni rota gelince yeniden çağrılır; sunucu kapanmayı öğrenmişse bir şey yapmaz.
      */
     private suspend fun telsizUygula() = telsizKilidi.withLock {
+        kapanmalariUygula()
+        guvenligiUygula()
+    }
+
+    private suspend fun kapanmalariUygula() {
         val d = _durum.value
-        val s = d.senaryo ?: return@withLock
-        val rota = d.rota ?: return@withLock
-        if (s.yolAgi != "sokak") return@withLock
+        val s = d.senaryo ?: return
+        val rota = d.rota ?: return
+        if (s.yolAgi != "sokak") return
         val bilinen = s.kapaliYerler + d.telsizKapaliYerler
         val eksik = telsizdenGelen.filter { k -> bilinen.none { kusUcusuKm(it[0], it[1], k[0], k[1]) < 0.015 } }
-        if (eksik.isEmpty()) return@withLock
-        val ag = sokakAgi() ?: return@withLock
+        if (eksik.isEmpty()) return
+        val ag = sokakAgi() ?: return
         val yeni = withContext(hesapDispatcher) {
             runCatching { CevrimdisiRota.yenile(ag, s, rota, bilinen, eksik, d.teslimEdilenler) }.getOrNull()
         }
@@ -131,6 +150,48 @@ class SoforViewModel(
         }
         if (yeni != null) {
             OlcumKaydi.olay(OlcumKaydi.YENI_ROTA_EKRANDA, "plan=${rota.planId} kaynak=telsiz arac=${rota.aracId}")
+        }
+    }
+
+    /**
+     * Güvensiz bildirilen noktalar (#109): sunucunun listesi, bu telefonun bildirimi ve telsizle gelenler.
+     * Rotadaki güvensiz durak telefonda çıkarılır; yeniden güvenli olunca bekleyen durak geri eklenir.
+     */
+    private suspend fun guvenligiUygula() {
+        val d = _durum.value
+        val s = d.senaryo ?: return
+        val guvenli = yerelGuvenlik.filterValues { it }.keys
+        val guvensiz = (s.guvensizNoktalar.orEmpty().toSet() + yerelGuvenlik.filterValues { !it }.keys) - guvenli
+        if (guvensiz != d.guvensizNoktalar) _durum.update { it.copy(guvensizNoktalar = guvensiz) }
+        val rota = d.rota ?: return
+        if (s.yolAgi != "sokak") return
+        val cikar = rota.duraklar.map { it.noktaId }.filter { it in guvensiz && it !in d.teslimEdilenler }.toSet()
+        val ekle = bekleyenDuraklar.values.filter { it.noktaId !in guvensiz }
+        if (cikar.isEmpty() && ekle.isEmpty()) return
+        val ag = sokakAgi() ?: return
+        val yeni = withContext(hesapDispatcher) {
+            runCatching {
+                CevrimdisiRota.duraklariDegistir(ag, s, rota, s.kapaliYerler + d.telsizKapaliYerler, d.teslimEdilenler, cikar, ekle)
+            }.getOrNull()
+        } ?: return
+        var uygulandi = false
+        _durum.update {
+            if (it.rota !== rota) return@update it
+            uygulandi = true
+            it.copy(rota = yeni, telsizleYenilendi = true)
+        }
+        if (!uygulandi) return
+        rota.duraklar.filter { it.noktaId in cikar }.forEach { bekleyenDuraklar[it.noktaId] = it }
+        ekle.forEach { bekleyenDuraklar.remove(it.noktaId) }
+        OlcumKaydi.olay(OlcumKaydi.YENI_ROTA_EKRANDA, "plan=${rota.planId} kaynak=guvenlik arac=${rota.aracId}")
+    }
+
+    /** Şoför durağı güvensiz ([guvenli] false) ya da yeniden güvenli bildirir. Kuyruğa yazılır, telsizle yayınlanır. */
+    fun guvenlikBildir(noktaId: String, guvenli: Boolean) {
+        yerelGuvenlik = yerelGuvenlik + (noktaId to guvenli)
+        viewModelScope.launch {
+            kayitDeposu.noktaGuvenligiKaydet(senaryoId, noktaId, guvenli)
+            telsizUygula()
         }
     }
 
@@ -223,6 +284,7 @@ class SoforViewModel(
                 it.copy(rota = sonuc.veri, hata = null, onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten },
                     teslimEdilenler = teslimler, telsizleYenilendi = false, telsizKapaliYerler = emptyList())
             }
+            bekleyenDuraklar.clear()  // sunucunun rotası güvensiz noktaları zaten çıkarmış olur
             telsizUygula()  // sunucunun bilmediği telsiz kapanmaları yeni rotaya da uygulanır
             return !sonuc.onbellekten
         } catch (e: Exception) {
@@ -237,7 +299,8 @@ class SoforViewModel(
                 val app = this[APPLICATION_KEY] as YardimRotaApp
                 app.telsiziHazirla("sofor")
                 SoforViewModel(app.veri, app.kayitDeposu, app.senaryoId,
-                    telsizKapanmalari = app.telsiz.kapanmalar, sokakAgi = { app.sokakAgi.ag() })
+                    telsizKapanmalari = app.telsiz.kapanmalar, telsizGuvenlikleri = app.telsiz.guvenlikler,
+                    sokakAgi = { app.sokakAgi.ag() })
             }
         }
     }
