@@ -341,5 +341,19 @@
   "varsayimlar": {
     "yol_katsayisi": 1.3,
     "bosaltma_dk": 10
-  }
+  },
+  "onemli_yerler": [
+    {"id": "H1", "ad": "Hastane A (temsili)", "tur": "hastane", "konum": [38.680297, 39.224543], "durum": "acik"},
+    {"id": "H2", "ad": "Hastane B (temsili)", "tur": "hastane", "konum": [38.6665, 39.259421], "durum": "acik"},
+    {"id": "H3", "ad": "Hastane C (temsili)", "tur": "hastane", "konum": [38.675249, 39.171564], "durum": "bilinmiyor"},
+    {"id": "K1", "ad": "Karakol A (temsili)", "tur": "karakol", "konum": [38.669287, 39.233559], "durum": "acik"},
+    {"id": "K2", "ad": "Karakol B (temsili)", "tur": "karakol", "konum": [38.690753, 39.261506], "durum": "acik"},
+    {"id": "K3", "ad": "Karakol C (temsili)", "tur": "karakol", "konum": [38.667705, 39.209264], "durum": "bilinmiyor"}
+  ],
+  "sehir_cikislari": [
+    {"id": "C1", "ad": "Batı çıkışı (temsili)", "konum": [38.665933, 39.089345]},
+    {"id": "C2", "ad": "Doğu çıkışı (temsili)", "konum": [38.670861, 39.365625]},
+    {"id": "C3", "ad": "Kuzey çıkışı (temsili)", "konum": [38.739681, 39.221305]},
+    {"id": "C4", "ad": "Güney çıkışı (temsili)", "konum": [38.601843, 39.178193]}
+  ]
 }
