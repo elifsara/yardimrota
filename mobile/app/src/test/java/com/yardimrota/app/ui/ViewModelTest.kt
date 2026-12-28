@@ -52,6 +52,18 @@ class ViewModelTest {
     }
 
     @Test
+    fun saha_hic_bildirim_gelmeyenler_once_kaydedince_son_bildirim_dolar() = runTest(dispatcher) {
+        val vm = SahaViewModel(veri, depo, "ornek")
+        advanceUntilIdle()
+        // Sahte senaryoda yalnızca N02'den bildirim gelmiş; ötekiler kontrol edilecek, listenin başında.
+        assertEquals(listOf("N01", "N03", "N02"), vm.durum.value.noktalar.map { it.id })
+        assertNull(vm.ihtiyacKaydet("N01", 40, "kritik", Miktarlar(suL = 120.0)))
+        advanceUntilIdle()
+        assertTrue(vm.durum.value.noktalar.single { it.id == "N01" }.sonBildirim != null)
+        assertEquals("N01", vm.durum.value.noktalar.first().id)  // kaydedince liste zıplamaz
+    }
+
+    @Test
     fun saha_cevaplardan_oncelik_hesaplanir() = runTest(dispatcher) {
         val vm = SahaViewModel(veri, depo, "ornek")
         advanceUntilIdle()

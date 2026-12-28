@@ -69,7 +69,9 @@ class SahaViewModel(
                 _durum.update {
                     it.copy(
                         yukleniyor = false,
-                        noktalar = sonuc.veri.ihtiyacNoktalari.map { n -> yerelIhtiyaclar[n.id] ?: n },
+                        // Hiç bildirim gelmeyenler önce: "sorunsuz" değil, kontrol edilecek (#110). Sıra yalnızca yüklemede değişir.
+                        noktalar = sonuc.veri.ihtiyacNoktalari.map { n -> yerelIhtiyaclar[n.id] ?: n }
+                            .sortedBy { n -> n.sonBildirim != null },
                         depolar = sonuc.veri.depolar,
                         kapaliYerler = (sonuc.veri.kapaliYerler + it.kapaliYerler).distinct(),
                         onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten },
@@ -109,7 +111,8 @@ class SahaViewModel(
                 d.copy(
                     noktalar = d.noktalar.map { n ->
                         if (n.id != noktaId) n
-                        else n.copy(kisi = kisi, oncelik = oncelik, talep = talep, aciliyet = aciliyet ?: n.aciliyet).also { yerelIhtiyaclar[noktaId] = it }
+                        else n.copy(kisi = kisi, oncelik = oncelik, talep = talep, aciliyet = aciliyet ?: n.aciliyet,
+                            sonBildirim = java.time.OffsetDateTime.now().toString()).also { yerelIhtiyaclar[noktaId] = it }
                     },
                     mesaj = "Kaydedildi. İnternet gelince gönderilecek."
                 )

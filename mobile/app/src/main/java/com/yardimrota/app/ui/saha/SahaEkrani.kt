@@ -115,7 +115,14 @@ fun SahaEkrani(geri: () -> Unit, vm: SahaViewModel = viewModel(factory = SahaVie
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item {
-                        Text(stringResource(R.string.saha_noktalar), style = MaterialTheme.typography.titleMedium)
+                        Column {
+                            Text(stringResource(R.string.saha_noktalar), style = MaterialTheme.typography.titleMedium)
+                            val bakilmamis = durum.noktalar.count { it.sonBildirim == null }
+                            if (bakilmamis > 0) {
+                                Text(stringResource(R.string.saha_kontrol_ozet, bakilmamis), style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.tertiary)
+                            }
+                        }
                     }
                     items(durum.noktalar, key = { it.id }) { n -> NoktaKarti(n, n.id in durum.guvensizNoktalar) { seciliNokta = n.id } }
                 }
@@ -146,6 +153,15 @@ private fun NoktaKarti(n: IhtiyacNoktasiDto, guvensiz: Boolean, tiklandi: () -> 
             Text("${n.id} · ${stringResource(R.string.kisi, n.kisi)}", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (guvensiz) GuvensizEtiketi()
+            val son = n.sonBildirim?.let { runCatching { java.time.OffsetDateTime.parse(it) }.getOrNull() }
+            if (n.sonBildirim == null) {
+                Text(stringResource(R.string.saha_kontrol_edilecek), color = MaterialTheme.colorScheme.tertiary,
+                    style = MaterialTheme.typography.labelLarge)
+            } else if (son != null) {
+                Text(stringResource(R.string.saha_son_bildirim,
+                    son.atZoneSameInstant(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM HH:mm"))),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Spacer(Modifier.height(4.dp))
             Text(miktarOzeti(n.talep), style = MaterialTheme.typography.bodyMedium)
         }

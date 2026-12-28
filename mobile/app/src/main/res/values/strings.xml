@@ -108,4 +108,7 @@
     <string name="gerekce_gecici_soguk">Çadırda ya da araçta ve hava soğuk</string>
     <string name="gerekce_yardim_24">Son yardım 24 saatten önce</string>
     <string name="gerekce_yardim_hic">Hiç yardım gelmedi</string>
+    <string name="saha_kontrol_edilecek">Hiç bildirim yok · kontrol edilecek</string>
+    <string name="saha_kontrol_ozet">%1$d noktadan hiç bildirim gelmedi. Sorunsuz sayılmaz, kontrol edilecek.</string>
+    <string name="saha_son_bildirim">Son bildirim %1$s</string>
 </resources>

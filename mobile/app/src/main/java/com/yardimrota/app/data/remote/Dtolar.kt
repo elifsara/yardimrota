@@ -36,7 +36,9 @@ data class IhtiyacNoktasiDto(
     val oncelik: String,              // kritik / yuksek / normal
     val talep: Miktarlar,
     /** Son bildirilen saha cevapları (#110); form bunlarla açılır. */
-    val aciliyet: AciliyetCevaplari? = null
+    val aciliyet: AciliyetCevaplari? = null,
+    /** Son ihtiyaç bildirimi (ISO 8601); null: hiç gelmedi, nokta kontrol edilecek (#110). */
+    @SerializedName("son_bildirim") val sonBildirim: String? = null
 )
 
 /** Saha görevlisinin gördükleri (#110, docs/07 "Aciliyet"). Öncelik bunlardan hesaplanır. */
