@@ -29,7 +29,9 @@ data class SahaDurumu(
     /** Dolu ise internet yok, noktalar bu zamanda (ms) alınmış önbellekten geliyor. Ekran uyarı gösterir. */
     val onbellekZamani: Long? = null,
     /** Son kaydetme denemesinin sonucu; ekran gösterdikten sonra mesajGosterildi() çağırır. */
-    val mesaj: String? = null
+    val mesaj: String? = null,
+    /** Güvensiz bildirilen noktalar (#109): sunucunun listesi ve bu telefonun bildirimleri. */
+    val guvensizNoktalar: Set<String> = emptySet()
 )
 
 val ONCELIKLER = listOf("kritik", "yuksek", "normal")
@@ -70,7 +72,9 @@ class SahaViewModel(
                         noktalar = sonuc.veri.ihtiyacNoktalari.map { n -> yerelIhtiyaclar[n.id] ?: n },
                         depolar = sonuc.veri.depolar,
                         kapaliYerler = (sonuc.veri.kapaliYerler + it.kapaliYerler).distinct(),
-                        onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten }
+                        onbellekZamani = sonuc.zaman.takeIf { sonuc.onbellekten },
+                        guvensizNoktalar = (sonuc.veri.guvensizNoktalar.orEmpty().toSet() +
+                            yerelGuvenlik.filterValues { g -> !g }.keys) - yerelGuvenlik.filterValues { g -> g }.keys
                     )
                 }
             } catch (e: Exception) {
@@ -114,6 +118,22 @@ class SahaViewModel(
                 mesaj = "Kapalı yol bildirildi. İnternet gelince gönderilecek.") }
         }
         return null
+    }
+
+    private val yerelGuvenlik = HashMap<String, Boolean>()
+
+    /** Nokta güvensiz ([guvenli] false) ya da yeniden güvenli (#109). Kuyruğa yazılır, telsizle de yayınlanır. */
+    fun guvenlikBildir(noktaId: String, guvenli: Boolean) {
+        yerelGuvenlik[noktaId] = guvenli
+        viewModelScope.launch {
+            kayitDeposu.noktaGuvenligiKaydet(senaryoId, noktaId, guvenli)
+            _durum.update {
+                it.copy(
+                    guvensizNoktalar = if (guvenli) it.guvensizNoktalar - noktaId else it.guvensizNoktalar + noktaId,
+                    mesaj = if (guvenli) "Nokta yeniden güvenli bildirildi." else "Nokta güvensiz bildirildi. Araçlar oraya gönderilmeyecek."
+                )
+            }
+        }
     }
 
     fun mesajGosterildi() = _durum.update { it.copy(mesaj = null) }

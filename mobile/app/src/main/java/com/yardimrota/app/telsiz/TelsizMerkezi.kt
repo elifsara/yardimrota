@@ -52,6 +52,11 @@ class TelsizMerkezi(
     /** Bu oturumda telsizle gelen kapanmalar, geliş sırasıyla. */
     val kapanmalar: StateFlow<List<TelsizKapanmasi>> = _kapanmalar
 
+    private val _guvenlikler = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    /** Telsizle gelen son güvenlik durumu: nokta → güvenli mi (#109). Aynı noktada en yeni mesaj geçerli. */
+    val guvenlikler: StateFlow<Map<String, Boolean>> = _guvenlikler
+    private val guvenlikZamani = HashMap<String, Long>()
+
     /** Telsiz kanalı var ve bağlı mı (ekranda gösterilebilir). */
     val bagli: StateFlow<Boolean> = kanal?.bagli ?: MutableStateFlow(false)
 
@@ -74,9 +79,14 @@ class TelsizMerkezi(
     }
 
     /** Kapanan yeri telsizle yayınlar (internetten bağımsız). Telsiz yoksa hiçbir şey yapmaz. */
-    fun kapaliYolYayinla(konum: List<Double>) {
+    fun kapaliYolYayinla(konum: List<Double>) = yayinla(Icerik.KapaliYol(konum[0], konum[1]))
+
+    /** Nokta güvenliğini telsizle yayınlar (#109). */
+    fun guvenlikYayinla(noktaId: String, guvenli: Boolean) = yayinla(Icerik.NoktaGuvenligi(noktaId, guvenli))
+
+    private fun yayinla(icerik: Icerik) {
         val k = kanal ?: return
-        val mesaj = TelsizMesaji(senaryoId, cihaz, sonrakiSira(), saat() / 1000, Icerik.KapaliYol(konum[0], konum[1]))
+        val mesaj = TelsizMesaji(senaryoId, cihaz, sonrakiSira(), saat() / 1000, icerik)
         val metin = imzala(mesaj, anahtar)
         kapsam.launch {
             repeat(tekrarSayisi) { i ->
@@ -92,10 +102,19 @@ class TelsizMerkezi(
     internal fun al(metin: String) {
         val mesaj = dogrulayici.dogrula(metin) ?: return
         if (mesaj.senaryoId != senaryoId || mesaj.cihaz == cihaz) return
-        val icerik = mesaj.icerik as? Icerik.KapaliYol ?: return  // ihtiyaç mesajı merkez tarafında işlenecek
+        if (mesaj.icerik is Icerik.Ihtiyac) return  // ihtiyaç mesajı merkez tarafında işlenecek
         synchronized(islenenler) { if (!islenenler.add(mesaj.cihaz to mesaj.sira)) return }
         OlcumKaydi.olay(OlcumKaydi.TELSIZ_ALINDI, "cihaz=${mesaj.cihaz} sira=${mesaj.sira}")
-        _kapanmalar.update { it + TelsizKapanmasi(listOf(icerik.enlem, icerik.boylam), mesaj.cihaz, mesaj.sira) }
+        when (val icerik = mesaj.icerik) {
+            is Icerik.KapaliYol ->
+                _kapanmalar.update { it + TelsizKapanmasi(listOf(icerik.enlem, icerik.boylam), mesaj.cihaz, mesaj.sira) }
+            is Icerik.NoktaGuvenligi -> synchronized(guvenlikZamani) {
+                if ((guvenlikZamani[icerik.noktaId] ?: Long.MIN_VALUE) > mesaj.zaman) return  // daha yenisi geldi
+                guvenlikZamani[icerik.noktaId] = mesaj.zaman
+                _guvenlikler.update { it + (icerik.noktaId to icerik.guvenli) }
+            }
+            is Icerik.Ihtiyac -> Unit
+        }
     }
 
     /** Uygulama yeniden kurulsa da artar: zaman tabanlı başlar, dosyada saklanır. */

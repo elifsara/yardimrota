@@ -139,7 +139,8 @@ fun SoforEkrani(geri: () -> Unit, vm: SoforViewModel = viewModel(factory = Sofor
     }
 
     d.rota?.duraklar?.firstOrNull { it.noktaId == seciliDurak }?.let { durak ->
-        DurakDetayi(durak, d.noktaAdi(durak.noktaId), durak.noktaId in d.teslimEdilenler, kapat = { seciliDurak = null }) { miktar ->
+        DurakDetayi(durak, d.noktaAdi(durak.noktaId), durak.noktaId in d.teslimEdilenler, kapat = { seciliDurak = null },
+            guvensizBildir = { vm.guvenlikBildir(durak.noktaId, guvenli = false); seciliDurak = null }) { miktar ->
             vm.teslimEt(durak.noktaId, miktar).also { if (it == null) seciliDurak = null }
         }
     }
@@ -213,6 +214,7 @@ private fun DurakSatiri(
 @Composable
 private fun DurakDetayi(
     durak: DurakDto, ad: String, teslimEdildi: Boolean, kapat: () -> Unit,
+    guvensizBildir: () -> Unit = {},
     onayla: (com.yardimrota.app.data.remote.Miktarlar) -> String?
 ) {
     val girdi = rememberMiktarGirdisi(durak.noktaId, durak.yuk)
@@ -232,6 +234,8 @@ private fun DurakDetayi(
                 MiktarAlanlari(girdi)
                 hata?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.End) {
+                    com.yardimrota.app.ui.ortak.GuvenlikDugmesi(guvensiz = false, degistir = { guvensizBildir() })
+                    Spacer(Modifier.weight(1f))
                     TextButton(onClick = kapat) { Text(stringResource(R.string.iptal)) }
                     Button(onClick = { hata = girdi.miktarlar?.let(onayla) ?: gecersiz }) {
                         Text(stringResource(R.string.sofor_teslim_onayla))
