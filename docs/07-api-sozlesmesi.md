@@ -10,7 +10,8 @@
 |---|---|---|---|
 | GET | `/saglik` | Hepsi | Sunucu ayakta mı |
 | POST | `/senaryolar` | Rua (test) | Senaryo JSON yükler → `{ "senaryo_id": "s1" }` |
-| GET | `/senaryolar/{senaryo_id}` | Mobil | Depolar, noktalar, araçlar (seçim listeleri için; yanıt senaryo JSON'unun aynısı). Herkese açık ekran için isteğe bağlı `onemli_yerler` ve `sehir_cikislari` de gelir (biçim: `data/README.md`); eski sunucuda yoksa ekran yalnızca toplanma alanlarını ve depoları gösterir |
+| GET | `/senaryolar/{senaryo_id}` | Mobil | Depolar, noktalar, araçlar (seçim listeleri için; yanıt senaryo JSON'unun aynısı). Sokak ağlı senaryoda `kapali_sokaklar` o ana kadar kapanan yerlerdir. Herkese açık ekran için isteğe bağlı `onemli_yerler` ve `sehir_cikislari` de gelir (biçim: `data/README.md`); eski sunucuda yoksa ekran yalnızca toplanma alanlarını ve depoları gösterir |
+| GET | `/sokak-agi` | Mobil | İnternetsiz rota hesabı için sokak ağı; bkz. [sokak ağı](#sokak-ağı-get-sokak-agi) |
 | GET | `/senaryolar/{senaryo_id}/aktif-plan` | Mobil (şoför) | Şoförün kullanacağı güncel plan: `{ "plan_id": "p-001", "surum": 3, "arac_idleri": ["A1", "A2"] }`. Plan yoksa 404 `plan_yok` |
 | POST | `/ihtiyaclar` | Mobil (saha) | Bir noktanın güncel ihtiyacı |
 | POST | `/yol-kapanmalari` | Mobil (saha) | Kapalı yol bildirimi (sokak ağında konumla), ilgili rotalar yeniden planlanır |
@@ -131,6 +132,15 @@ Hata yanıtı: `{ "hata": "nokta_bulunamadi", "mesaj": "N99 senaryoda yok" }` (H
 | `hesap_onaysiz` | 403 | Hesap koordinatör onayı bekliyor |
 | `yetki_yok` | 403 | Rol bu işi yapamaz |
 | `hesap_bulunamadi` | 404 | Onaylanacak hesap yok |
+
+## Sokak ağı (GET /sokak-agi)
+
+Telefon internet varken ağı indirip saklar; bağlantı yokken rotayı kendi hesaplar (öneri #92, iş #95).
+
+- Gövde gzip'li JSON'dur (`Content-Encoding: gzip`, yaklaşık 600 KB; açılmış hâli birkaç MB). OkHttp bunu kendiliğinden açar.
+- Biçim: `{ "kaynak": "© OpenStreetMap katkıcıları, ODbL 1.0", "dugumler": [[enlem, boylam], …], "kenarlar": [[a, b, tek_yon], …] }`. `a` ve `b` düğüm sıra numarasıdır; `tek_yon` 1 ise yalnızca a'dan b'ye gidilir. Kenar uzunluğu iki düğüm arası kuş uçuşu km'dir (sunucudaki hesapla aynı).
+- `ETag` ağın sürümüdür. Telefon sonraki indirmede `If-None-Match` gönderir; ağ değişmediyse yanıt **304**, gövde boştur.
+- Kapalı sokaklar ağda yoktur; `GET /senaryolar/{senaryo_id}` yanıtındaki `kapali_sokaklar` konumlarından bulunur (her konum, 100 m içindeki en yakın sokağın iki kavşak arası parçasını kapatır).
 
 ## Mobil kayıtların yanıt kuralları (POST /ihtiyaclar, /yol-kapanmalari, /teslimatlar)
 

@@ -3,14 +3,17 @@
 Sorumlu: Kübra (API, veritabanı). Planlama fonksiyonları app/planlama/ altında, sorumlu Rümeysa.
 Kayıt katmanı: depo.py
 """
+import hashlib
+from functools import lru_cache
 from threading import Lock
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from . import depo, hesaplar, planlama
 from .planlama.aciliyet import aciliyet_hesapla
+from .planlama.sokak import AG_DOSYASI
 from .models import IhtiyacKaydi, PlanIstegi, SahaKaydi, Senaryo, TeslimatKaydi, YolKapanmasi, YolYogunlugu
 
 app = FastAPI(title="YardımRota", version="0.2.0")
@@ -86,6 +89,25 @@ def _tek_kez(kayit: SahaKaydi, tur: str, isle) -> JSONResponse:
 @app.get("/saglik")
 def saglik() -> dict:
     return {"durum": "ayakta"}
+
+
+@lru_cache(maxsize=1)
+def _sokak_agi_dosyasi() -> tuple[bytes, str]:
+    veri = AG_DOSYASI.read_bytes()
+    return veri, '"' + hashlib.sha256(veri).hexdigest()[:16] + '"'
+
+
+@app.get("/sokak-agi")
+def sokak_agi(istek: Request) -> Response:
+    """Telefonun internetsiz rota hesabı için sokak ağı (gzip'li JSON, yaklaşık 600 KB).
+
+    `ETag` ağın sürümüdür: telefon `If-None-Match` ile sorar, değişmediyse 304 döner ve yeniden indirmez.
+    """
+    veri, etiket = _sokak_agi_dosyasi()
+    basliklar = {"ETag": etiket, "Cache-Control": "no-cache"}
+    if istek.headers.get("if-none-match") == etiket:
+        return Response(status_code=304, headers=basliklar)
+    return Response(veri, media_type="application/json", headers={**basliklar, "Content-Encoding": "gzip"})
 
 
 @app.post("/senaryolar")
