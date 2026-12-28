@@ -98,7 +98,7 @@ Gerçek sunucu testinde sunucunun verdiği yanıtlar:
 | Yol kapanmasından sonra aktif plan | Sürüm arttı | – |
 | Bilinmeyen nokta | 404 | Hatalı işaretlendi, tekrar denenmedi |
 
-Bu test T4'ün telefon tarafının mantığını doğrular. **Telefonda T4 (28.12, Samsung A24, Android 16):** uçak modunda girilen 20 ihtiyaç kaydı bağlantı gelince 4 sn içinde sunucuya ulaştı; 0 eksik, 0 tekrar. Sunucu yeniden başlatılıp aynı kayıtlar tekrar gönderildiğinde hiçbiri ikinci kez işlenmedi. İki telefonla T3, yeniden planlama hızlandırıldıktan sonra ölçülecek.
+Bu test T4'ün telefon tarafının mantığını doğrular. **Telefonda T4 (28.12, Samsung A24, Android 16):** uçak modunda girilen 20 ihtiyaç kaydı bağlantı gelince 4 sn içinde sunucuya ulaştı; 0 eksik, 0 tekrar. Sunucu yeniden başlatılıp aynı kayıtlar tekrar gönderildiğinde hiçbiri ikinci kez işlenmedi. T3, iki telefonla S1 senaryosunda ölçülecek.
 
 ## 9. Sınırlılıklar
 
