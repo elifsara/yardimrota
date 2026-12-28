@@ -124,8 +124,8 @@ fun SahaEkrani(geri: () -> Unit, vm: SahaViewModel = viewModel(factory = SahaVie
     }
 
     durum.noktalar.firstOrNull { it.id == seciliNokta }?.let { n ->
-        IhtiyacFormu(n, n.id in durum.guvensizNoktalar, kapat = { seciliNokta = null }, kaydet = { kisi, oncelik, talep ->
-            vm.ihtiyacKaydet(n.id, kisi, oncelik, talep).also { if (it == null) seciliNokta = null }
+        IhtiyacFormu(n, n.id in durum.guvensizNoktalar, kapat = { seciliNokta = null }, kaydet = { kisi, aciliyet, talep ->
+            vm.ihtiyacKaydet(n.id, kisi, n.oncelik, talep, aciliyet).also { if (it == null) seciliNokta = null }
         }, guvenlikDegistir = { guvenli -> vm.guvenlikBildir(n.id, guvenli); seciliNokta = null })
     }
     if (yolFormu) {
@@ -158,14 +158,15 @@ private fun IhtiyacFormu(
     n: IhtiyacNoktasiDto,
     guvensiz: Boolean,
     kapat: () -> Unit,
-    kaydet: (Int, String, com.yardimrota.app.data.remote.Miktarlar) -> String?,
+    kaydet: (Int, com.yardimrota.app.data.remote.AciliyetCevaplari, com.yardimrota.app.data.remote.Miktarlar) -> String?,
     guvenlikDegistir: (Boolean) -> Unit
 ) {
     val miktar = rememberMiktarGirdisi(n.id, n.talep)
     var kisi by rememberSaveable(n.id) { mutableStateOf(n.kisi.toString()) }
-    var oncelik by rememberSaveable(n.id) { mutableStateOf(n.oncelik) }
+    val aciliyet = rememberAciliyetGirdisi(n.id, n.aciliyet)
     var hata by remember(n.id) { mutableStateOf<String?>(null) }
     val gecersizSayi = stringResource(R.string.sayi_girin)
+    val aciliyetEksik = stringResource(R.string.aciliyet_eksik)
 
     ModalBottomSheet(onDismissRequest = kapat, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
@@ -177,16 +178,8 @@ private fun IhtiyacFormu(
             Text(stringResource(R.string.saha_ihtiyac_aciklama), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             SayiAlani(kisi, { kisi = it }, stringResource(R.string.kisi_sayisi), tamSayi = true)
-            Text(stringResource(R.string.oncelik), style = MaterialTheme.typography.labelLarge)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                ONCELIKLER.forEachIndexed { i, o ->
-                    SegmentedButton(
-                        selected = oncelik == o,
-                        onClick = { oncelik = o },
-                        shape = SegmentedButtonDefaults.itemShape(i, ONCELIKLER.size)
-                    ) { Text(oncelikAdi(o)) }
-                }
-            }
+            AciliyetSorulari(aciliyet, kisi.trim().toIntOrNull())
+            Text(stringResource(R.string.saha_talep), style = MaterialTheme.typography.labelLarge)
             MiktarAlanlari(miktar)
             hata?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.End) {
@@ -194,7 +187,12 @@ private fun IhtiyacFormu(
                 Button(onClick = {
                     val k = kisi.trim().toIntOrNull()
                     val m = miktar.miktarlar
-                    hata = if (k == null || m == null) gecersizSayi else kaydet(k, oncelik, m)
+                    val a = aciliyet.cevaplar
+                    hata = when {
+                        k == null || m == null -> gecersizSayi
+                        a == null -> aciliyetEksik
+                        else -> kaydet(k, a, m)
+                    }
                 }) { Text(stringResource(R.string.kaydet)) }
             }
         }

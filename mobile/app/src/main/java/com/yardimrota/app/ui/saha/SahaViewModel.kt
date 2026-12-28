@@ -84,23 +84,32 @@ class SahaViewModel(
     }
 
     /** Doğrulama hatası varsa mesajını döner, kaydetmez. Başarılıysa null döner. */
-    fun ihtiyacKaydet(noktaId: String, kisi: Int, oncelik: String, talep: Miktarlar): String? {
+    fun ihtiyacKaydet(
+        noktaId: String, kisi: Int, oncelikSecilen: String, talep: Miktarlar,
+        aciliyet: com.yardimrota.app.data.remote.AciliyetCevaplari? = null
+    ): String? {
+        // Cevaplar varsa öncelik onlardan hesaplanır (#110); sunucu da aynısını hesaplar.
+        val oncelik = aciliyet?.let { com.yardimrota.app.aciliyet.AciliyetHesabi.hesapla(kisi, it).oncelik } ?: oncelikSecilen
         val hata = when {
             _durum.value.noktalar.none { it.id == noktaId } -> "Nokta bulunamadı"
             kisi < 0 -> "Kişi sayısı negatif olamaz"
             oncelik !in ONCELIKLER -> "Geçersiz öncelik"
             talep.negatifVarMi() -> "Miktarlar negatif olamaz"
             talep.bosMu() -> "En az bir malzeme miktarı girin"
+            aciliyet != null && (aciliyet.suSaat < 0 || (aciliyet.sonYardimSaat ?: 0.0) < 0) -> "Saatler negatif olamaz"
+            aciliyet != null && (aciliyet.ilacYarali < 0 || aciliyet.hassas < 0) -> "Kişi sayısı negatif olamaz"
+            aciliyet != null && (aciliyet.ilacYarali > kisi || aciliyet.hassas > kisi) ->
+                "Hasta, yaralı ya da bebek-yaşlı-engelli sayısı toplam kişiden fazla olamaz"
             else -> null
         }
         if (hata != null) return hata
         viewModelScope.launch {
-            kayitDeposu.ihtiyacKaydet(senaryoId, noktaId, kisi, oncelik, talep)
+            kayitDeposu.ihtiyacKaydet(senaryoId, noktaId, kisi, oncelik, talep, aciliyet)
             _durum.update { d ->
                 d.copy(
                     noktalar = d.noktalar.map { n ->
                         if (n.id != noktaId) n
-                        else n.copy(kisi = kisi, oncelik = oncelik, talep = talep).also { yerelIhtiyaclar[noktaId] = it }
+                        else n.copy(kisi = kisi, oncelik = oncelik, talep = talep, aciliyet = aciliyet ?: n.aciliyet).also { yerelIhtiyaclar[noktaId] = it }
                     },
                     mesaj = "Kaydedildi. İnternet gelince gönderilecek."
                 )

@@ -52,6 +52,22 @@ class ViewModelTest {
     }
 
     @Test
+    fun saha_cevaplardan_oncelik_hesaplanir() = runTest(dispatcher) {
+        val vm = SahaViewModel(veri, depo, "ornek")
+        advanceUntilIdle()
+        val c = com.yardimrota.app.data.remote.AciliyetCevaplari(3.0, 0, 0, "bina", false, 2.0)
+        assertNull(vm.ihtiyacKaydet("N01", 40, "normal", Miktarlar(suL = 120.0), c))
+        advanceUntilIdle()
+        assertEquals("kritik", vm.durum.value.noktalar.single { it.id == "N01" }.oncelik)
+        val istek = com.google.gson.Gson().fromJson(dao.kayitlar.value.single().govdeJson,
+            com.yardimrota.app.data.remote.IhtiyacIstegi::class.java)
+        assertEquals("kritik", istek.oncelik)
+        assertEquals(c, istek.aciliyet)
+        assertEquals("Hasta, yaralı ya da bebek-yaşlı-engelli sayısı toplam kişiden fazla olamaz",
+            vm.ihtiyacKaydet("N01", 5, "normal", Miktarlar(suL = 1.0), c.copy(hassas = 6)))
+    }
+
+    @Test
     fun saha_kaydedilen_ihtiyac_listede_hemen_ve_yeniden_yuklemede_gorunur() = runTest(dispatcher) {
         val vm = SahaViewModel(veri, depo, "ornek")
         advanceUntilIdle()

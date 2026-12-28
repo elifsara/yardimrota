@@ -34,7 +34,25 @@ data class IhtiyacNoktasiDto(
     val konum: List<Double>,
     val kisi: Int,
     val oncelik: String,              // kritik / yuksek / normal
-    val talep: Miktarlar
+    val talep: Miktarlar,
+    /** Son bildirilen saha cevapları (#110); form bunlarla açılır. */
+    val aciliyet: AciliyetCevaplari? = null
+)
+
+/** Saha görevlisinin gördükleri (#110, docs/07 "Aciliyet"). Öncelik bunlardan hesaplanır. */
+data class AciliyetCevaplari(
+    /** Güvenli içme suyu (şişe, dağıtılan) kaç saat yeter. Şebeke ve kuyu suyu sayılmaz. */
+    @SerializedName("su_saat") val suSaat: Double,
+    /** İlacı biten hasta ya da yaralı kişi sayısı. */
+    @SerializedName("ilac_yarali") val ilacYarali: Int,
+    /** Bebek, yaşlı, engelli sayısı. */
+    val hassas: Int,
+    /** acikta / gecici / bina */
+    val barinak: String,
+    /** Hava soğuk ya da yağışlı. */
+    val soguk: Boolean,
+    /** Son yardım kaç saat önce geldi; null: hiç gelmedi. */
+    @SerializedName("son_yardim_saat") val sonYardimSaat: Double?
 )
 
 data class AracDto(
@@ -79,7 +97,9 @@ data class IhtiyacIstegi(
     val kisi: Int,
     val oncelik: String,
     val talep: Miktarlar,
-    val zaman: String                 // ISO 8601
+    val zaman: String,                // ISO 8601
+    /** Varsa öncelik sunucuda bundan hesaplanır (#110). */
+    val aciliyet: AciliyetCevaplari? = null
 )
 
 /**

@@ -32,9 +32,12 @@ class KayitDeposu(
     val bekleyenSayisi: Flow<Int> = dao.sayiAkisi()
     val hataliKayitlar: Flow<List<BekleyenKayit>> = dao.hataliAkisi()
 
-    suspend fun ihtiyacKaydet(senaryoId: String, noktaId: String, kisi: Int, oncelik: String, talep: Miktarlar): String {
+    suspend fun ihtiyacKaydet(
+        senaryoId: String, noktaId: String, kisi: Int, oncelik: String, talep: Miktarlar,
+        aciliyet: com.yardimrota.app.data.remote.AciliyetCevaplari? = null
+    ): String {
         val id = yeniKimlik()
-        ekle(id, KayitTuru.IHTIYAC, IhtiyacIstegi(id, senaryoId, noktaId, kisi, oncelik, talep, simdi()))
+        ekle(id, KayitTuru.IHTIYAC, IhtiyacIstegi(id, senaryoId, noktaId, kisi, oncelik, talep, simdi(), aciliyet))
         OlcumKaydi.olay(OlcumKaydi.IHTIYAC_KAYDEDILDI, "id=$id nokta=$noktaId")
         return id
     }

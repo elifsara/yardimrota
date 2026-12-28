@@ -60,8 +60,13 @@ fun MiktarAlanlari(girdi: MiktarGirdisi) {
 }
 
 @Composable
-fun SayiAlani(deger: String, degisti: (String) -> Unit, etiket: String, modifier: Modifier = Modifier, tamSayi: Boolean = false) {
-    val gecersiz = sayiAyristir(deger) == null || (tamSayi && deger.contains(Regex("[.,]")))
+fun SayiAlani(
+    deger: String, degisti: (String) -> Unit, etiket: String, modifier: Modifier = Modifier, tamSayi: Boolean = false,
+    /** Boş bırakılabilir (ör. "hiç gelmedi"); boşken hata gösterilmez. */
+    bosOlabilir: Boolean = false
+) {
+    val gecersiz = !(bosOlabilir && deger.isBlank()) &&
+        (sayiAyristir(deger) == null || (tamSayi && deger.contains(Regex("[.,]"))))
     OutlinedTextField(
         value = deger,
         onValueChange = degisti,
