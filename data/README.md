@@ -30,6 +30,7 @@ Koordinatlar **temsilidir**. Bir ilçe merkezi çevresinde rastgele seçilir ve 
 | `araclar[]` | liste | `id`, `depo` (depo id), `kapasite_kg`, `hiz_kmsa` |
 | `yol_agi` | metin | `"sokak"`: mesafeler gerçek sokak ağından (`backend/app/planlama/veri/sokak_agi.json.gz`, © OpenStreetMap katkıcıları, ODbL). `"kus_ucusu"` (varsayılan): kuş uçuşu × `yol_katsayisi`. S1–S3 `"sokak"` kullanır (karar K9) |
 | `kapali_sokaklar[]` | liste | Yalnızca `sokak`: kapanan yerlerin `[enlem, boylam]` konumları; en yakın sokak iki kavşak arasında kapanır |
+| `yogun_sokaklar[]` | liste | İsteğe bağlı, yalnızca `sokak`: yoğun bildirilen yerler (#121). Sokak kapanmaz, 3 kat uzun sayılır (örnek değer) |
 | `kapali_yollar[]` | liste | Yalnızca `kus_ucusu`: `[nokta_a, nokta_b]` çiftleri (depo id de olabilir) |
 | `varsayimlar` | nesne | `yol_katsayisi` ve `bosaltma_dk` |
 | `onemli_yerler[]` | liste | İsteğe bağlı, herkese açık ekran için (#97): `id`, `ad`, `tur` (`hastane` / `karakol`), `konum`, `durum` (`acik` / `bilinmiyor`, varsayılan `bilinmiyor`). **Temsili noktalardır**, gerçek kurum konumu değil. Planlamada kullanılmaz |

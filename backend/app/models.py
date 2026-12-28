@@ -72,6 +72,7 @@ class Senaryo(BaseModel):
     yol_agi: YolAgi = "kus_ucusu"
     kapali_yollar: list[tuple[str, str]] = []  # yalnızca kus_ucusu: [nokta_a, nokta_b] çiftleri
     kapali_sokaklar: list[Konum] = []  # yalnızca sokak: kapanan yerlerin konumları
+    yogun_sokaklar: list[Konum] = []  # yalnızca sokak: yoğun bildirilen yerler (#121); kapanmaz, yavaş sayılır
     varsayimlar: dict[str, float] = {}
     onemli_yerler: list[OnemliYer] = []  # herkese açık ekran (#97); planlamada kullanılmaz
     sehir_cikislari: list[SehirCikisi] = []
@@ -92,6 +93,8 @@ class Senaryo(BaseModel):
                 raise ValueError(f"{a.id} aracının deposu yok: {a.depo}")
         if self.yol_agi == "sokak" and self.kapali_yollar:
             raise ValueError("Sokak ağında kapalı yol nokta çiftiyle değil, kapali_sokaklar ile konumla verilir")
+        if self.yol_agi == "kus_ucusu" and self.yogun_sokaklar:
+            raise ValueError("yogun_sokaklar yalnızca yol_agi \"sokak\" olan senaryoda kullanılır")
         if self.yol_agi == "kus_ucusu" and self.kapali_sokaklar:
             raise ValueError("kapali_sokaklar yalnızca yol_agi \"sokak\" olan senaryoda kullanılır")
         for x, y in self.kapali_yollar:
@@ -145,6 +148,13 @@ class YolKapanmasi(SahaKaydi):
         if (self.konum is None) == (self.a is None or self.b is None):
             raise ValueError("Ya konum ya da a ve b verilmeli")
         return self
+
+
+class YolYogunlugu(SahaKaydi):
+    """Sokak yoğun ([yogun] True) ya da yoğunluk bitti (#121). Konum sokak ağında en yakın sokağı seçer."""
+    senaryo_id: str
+    konum: Konum
+    yogun: bool = True
 
 
 class TeslimatKaydi(SahaKaydi):

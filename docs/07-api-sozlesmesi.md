@@ -18,6 +18,7 @@
 | GET | `/planlar/{plan_id}` | Hepsi | Plan + metrikler |
 | GET | `/planlar/{plan_id}/araclar/{arac_id}/rota` | Mobil (şoför) | Aracın durak listesi |
 | POST | `/teslimatlar` | Mobil (şoför) | Teslim onayı |
+| POST | `/yol-yogunluklari` | Mobil (saha, şoför) | Sokak yoğun ya da yoğunluk bitti; ilgili rotalar yeniden sıralanır (#121) |
 
 ## Örnekler
 
@@ -167,6 +168,16 @@ Yanıt (201) hesaplananı da döner: `{ "cihaz_kayit_id": "…", "durum": "islen
 Her ihtiyaç bildirimi (cevaplı ya da cevapsız) uygulanınca noktanın `son_bildirim` alanı bildirimin `zaman` değeri olur. `null` ise noktadan hiç bildirim gelmemiştir. Böyle bir nokta "sorunsuz" değil, **kontrol edilecek** sayılır; telefon bunu saha listesinde gösterir. Plan bu alana bakmaz.
 
 `POST /teslimatlar` için ek kural: Durak, plan üretildiğinde bu aracın rotasındaysa teslimat kabul edilir. Şoför çevrimdışıyken yol kapanması yüzünden rotadan çıkmış olsa da kayıt kaybolmaz.
+
+## Yol yoğunluğu (POST /yol-yogunluklari)
+
+Yalnızca `yol_agi: "sokak"` olan senaryoda. Konuma en yakın sokak iki kavşak arasında yoğun sayılır. Sokak **kapanmaz**: plan ondan kaçınır, ama başka yol yoksa ya da dolaşmak daha uzunsa yine kullanır. Yoğun sokak `YOGUNLUK_CARPANI` (örnek: 3) kat uzun sayılır. Süre km / hızla hesaplandığı için yoğun sokaktaki km gerçek uzunluk değil, **süre eşdeğeridir**.
+
+```json
+{ "cihaz_kayit_id": "…", "senaryo_id": "s1", "konum": [38.6795, 39.2291], "yogun": true, "zaman": "…" }
+```
+
+`yogun: false` yoğunluğun bittiğini bildirir. Yanıt (201): `{ "cihaz_kayit_id": "…", "durum": "islendi", "etkilenen_araclar": ["A1"], "yogun_sokak": [[…], […]] }`. Durum zaten bildirildiği gibiyse (aynı sokak yeniden yoğun, yoğun olmayan sokağa "bitti") rota değişmez, `etkilenen_araclar` boş döner. Rotası değişen araç varsa `surum` 1 artar. Yoğun yerler senaryonun `yogun_sokaklar` listesinde tutulur. Kuş uçuşu senaryoda 400 `sokak_agi_gerekli`.
 
 ## Rota güncellemesi
 
