@@ -158,4 +158,4 @@ Bellekteki haritalar sunucu kapanınca silinir. Bu yüzden yeniden başlatmadan 
 - Plan üretilirken sunucu diğer isteklere yanıt veremez. Bu bekleme kuş uçuşu ölçümde yaklaşık 4–5 saniyeydi, sokak ağında yaklaşık 7 saniyedir. Gerçek kullanımda planlama ayrı bir süreçte çalıştırılmalıdır.
 - En yeni ihtiyaç bildirimi telefonun saatine göre seçilir. Saati yanlış olan bir telefon yanlış bildirimin geçerli kalmasına yol açabilir.
 - Rotadan çıkmış bir durağın geç gelen teslimatı kaydedilir, ama plan metriklerine yansımaz.
-- Yeni bir ihtiyaç bildirimi mevcut planı değiştirmez, bir sonraki plan üretiminde dikkate alınır. Yeni plan da yapılmış teslimatları hesaba katmaz, bu yüzden teslimatlar başlamadan üretilmelidir.
+- Yeni bir ihtiyaç bildiriminde öncelik değiştiyse yalnızca durak sırası güncellenir; araçların yükü değişmez, artan talep bir sonraki plan üretiminde dikkate alınır. Yeni plan da yapılmış teslimatları hesaba katmaz, bu yüzden teslimatlar başlamadan üretilmelidir.

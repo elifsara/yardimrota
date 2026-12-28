@@ -166,7 +166,8 @@ def rota_getir(plan_id: str, arac_id: str) -> dict:
 
 @app.post("/ihtiyaclar", status_code=201)
 def ihtiyac_bildir(kayit: IhtiyacKaydi) -> JSONResponse:
-    """Noktanın ihtiyacını günceller. Mevcut planı değiştirmez, sonraki plana yansır.
+    """Noktanın ihtiyacını günceller. Öncelik değiştiyse aktif planda bu noktaya yük taşıyan araçların
+    kalan durakları yeniden sıralanır; kişi ve talep değişikliği sonraki plana yansır.
 
     Noktanın daha yeni bir bildirimi varsa kayıt saklanır ama ihtiyacı değiştirmez.
     """
@@ -179,12 +180,23 @@ def ihtiyac_bildir(kayit: IhtiyacKaydi) -> JSONResponse:
         oncelik, gerekce = kayit.oncelik, None
         if kayit.aciliyet is not None:
             oncelik, gerekce = aciliyet_hesapla(kayit.kisi, kayit.aciliyet)
-        if depo.ihtiyac_guncel_mi(db, senaryo.id, nokta.id, kayit.zaman.timestamp()):
-            nokta.kisi, nokta.oncelik, nokta.talep = kayit.kisi, oncelik, kayit.talep
-            nokta.aciliyet = kayit.aciliyet
-            nokta.son_bildirim = kayit.zaman
-            depo.senaryo_yaz(db, senaryo)
-        return {} if gerekce is None else {"oncelik": oncelik, "gerekce": gerekce}
+        ek = {} if gerekce is None else {"oncelik": oncelik, "gerekce": gerekce}
+        if not depo.ihtiyac_guncel_mi(db, senaryo.id, nokta.id, kayit.zaman.timestamp()):
+            return {"etkilenen_araclar": [], **ek}
+        # Öncelik aciliyet cevaplarından hesaplanmış olabilir (#110); değiştiyse rota yeniden sıralanır (#93).
+        oncelik_degisti = nokta.oncelik != oncelik
+        nokta.kisi, nokta.oncelik, nokta.talep = kayit.kisi, oncelik, kayit.talep
+        nokta.aciliyet = kayit.aciliyet
+        nokta.son_bildirim = kayit.zaman
+        depo.senaryo_yaz(db, senaryo)
+        plan = depo.aktif_plan(db, senaryo.id)
+        if plan is None or not oncelik_degisti:
+            return {"etkilenen_araclar": [], **ek}
+        degisen = planlama.yeniden_sirala(senaryo, plan, nokta.id, depo.teslim_edilenler(db, plan["plan_id"]))
+        if degisen:
+            plan["surum"] += 1
+            depo.plan_guncelle(db, plan)
+        return {"etkilenen_araclar": degisen, **ek}
     return _tek_kez(kayit, "ihtiyac", isle)
 
 

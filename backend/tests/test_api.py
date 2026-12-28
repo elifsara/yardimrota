@@ -62,14 +62,45 @@ def test_gec_ulasan_eski_ihtiyac_yeniyi_ezmez(istemci):
     assert gonder(50, "2027-02-01T10:00:00+03:00") == 50
 
 
+def test_oncelik_degisince_duraklar_yeniden_siralanir(istemci):
+    plan = plan_uret(istemci)
+    sira = lambda: [d["nokta_id"] for d in istemci.get(f"/planlar/{plan['plan_id']}/araclar/A1/rota").json()["duraklar"]]
+    assert sira() == ["N01", "N02", "N03"]
+    istemci.post("/ihtiyaclar", json=ihtiyac(nokta_id="N01", oncelik="normal", zaman="2027-02-01T10:00:00+03:00"))
+    y = istemci.post("/ihtiyaclar", json=ihtiyac(nokta_id="N03", oncelik="kritik"))
+    assert (y.status_code, y.json()["etkilenen_araclar"]) == (201, ["A1"])
+    assert sira().index("N03") < sira().index("N01")
+    rota = istemci.get(f"/planlar/{plan['plan_id']}/araclar/A1/rota").json()
+    assert rota["surum"] >= 2
+    assert [d["sira"] for d in rota["duraklar"]] == [1, 2, 3]
+
+
+def test_oncelik_degismeyen_ihtiyac_rotayi_degistirmez(istemci):
+    plan = plan_uret(istemci)
+    y = istemci.post("/ihtiyaclar", json=ihtiyac(nokta_id="N01", oncelik="kritik", kisi=500))
+    assert y.json()["etkilenen_araclar"] == []
+    assert istemci.get(f"/planlar/{plan['plan_id']}/araclar/A1/rota").json()["surum"] == 1
+
+
+def test_teslim_edilen_durak_yeniden_siralamada_yerinde_kalir(istemci):
+    plan = plan_uret(istemci)
+    istemci.post("/teslimatlar", json={"cihaz_kayit_id": str(uuid4()), "plan_id": plan["plan_id"], "arac_id": "A1",
+                                        "nokta_id": "N01", "teslim_edilen": {"su_l": 1}, "zaman": ZAMAN})
+    istemci.post("/ihtiyaclar", json=ihtiyac(nokta_id="N03", oncelik="kritik"))
+    duraklar = istemci.get(f"/planlar/{plan['plan_id']}/araclar/A1/rota").json()["duraklar"]
+    assert duraklar[0]["nokta_id"] == "N01"
+    assert [d["nokta_id"] for d in duraklar[1:]] == ["N03", "N02"]
+
+
 def test_tekrar_gelen_kayit_tek_kez_islenir(istemci):
     ilk = ihtiyac()
     yanit = istemci.post("/ihtiyaclar", json=ilk)
-    assert (yanit.status_code, yanit.json()) == (201, {"cihaz_kayit_id": ilk["cihaz_kayit_id"], "durum": "islendi"})
+    assert (yanit.status_code, yanit.json()) == (
+        201, {"cihaz_kayit_id": ilk["cihaz_kayit_id"], "durum": "islendi", "etkilenen_araclar": []})
     istemci.post("/ihtiyaclar", json=ihtiyac(kisi=99))
     tekrar = istemci.post("/ihtiyaclar", json=ilk)
     assert (tekrar.status_code, tekrar.json()) == (
-        200, {"cihaz_kayit_id": ilk["cihaz_kayit_id"], "durum": "zaten_islendi"})
+        200, {"cihaz_kayit_id": ilk["cihaz_kayit_id"], "durum": "zaten_islendi", "etkilenen_araclar": []})
     assert istemci.get("/senaryolar/ornek").json()["ihtiyac_noktalari"][2]["kisi"] == 99
 
 
