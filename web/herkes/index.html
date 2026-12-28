@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YardımRota · Yakındaki yerler</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  :root { --turuncu: #c2410c; --koyu: #1f2937; --gri: #6b7280; --zemin: #fffaf6; --kart: #fdf0e8; --kirmizi: #b91c1c; --mavi: #1a73e8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--koyu); background: var(--zemin); }
+  body { display: flex; flex-direction: column; }
+  header { background: var(--turuncu); color: #fff; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; }
+  header h1 { margin: 0; font-size: 1.25rem; }
+  header p { margin: 2px 0 0; font-size: .85rem; opacity: .9; }
+  #harita { flex: 1 1 50%; min-height: 260px; }
+  #panel { flex: 1 1 50%; overflow-y: auto; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); }
+  .bilgi { color: var(--gri); font-size: .95rem; margin: 4px 0 10px; }
+  .hata { color: var(--kirmizi); }
+  button.konum { width: 100%; padding: 12px; border: 0; border-radius: 999px; background: var(--turuncu); color: #fff; font-size: 1rem; font-weight: 600; margin-bottom: 10px; }
+  button.konum:disabled { opacity: .5; }
+  .kart { background: var(--kart); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; border: 2px solid transparent; cursor: pointer; }
+  .kart.secili { border-color: var(--turuncu); }
+  .kart .tur { font-size: .8rem; font-weight: 700; color: var(--turuncu); text-transform: uppercase; letter-spacing: .02em; }
+  .kart .ad { font-size: 1.05rem; font-weight: 600; margin: 2px 0; }
+  .kart .km { font-size: .95rem; }
+  .kart .uyari { font-size: .85rem; color: var(--kirmizi); margin-top: 4px; }
+  .not { font-size: .8rem; color: var(--gri); margin-top: 10px; }
+  .isaret { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; color: #fff; font: 700 12px/22px sans-serif; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Yakındaki yerler</h1>
+  <p>En yakın hastane, karakol, toplanma alanı ve şehir çıkışı · açık yollardan</p>
+</header>
+<div id="harita" role="application" aria-label="Harita: yakındaki yerler, kapalı yollar ve seçili rota"></div>
+<section id="panel" aria-live="polite">
+  <button class="konum" id="konumDugmesi" disabled>Konumumu kullan</button>
+  <div id="durum" class="bilgi">Harita ve sokak ağı yükleniyor…</div>
+  <div id="sonuclar"></div>
+  <p class="not">Konumunuz bu cihazda kalır, hiçbir yere gönderilmez; hesap tarayıcıda yapılır. Hastane, karakol ve konumlar <b>temsilidir</b> (eğitim projesi). Harita © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları.</p>
+</section>
+<script src="vendor/leaflet.js"></script>
+<script type="module">
+import { SokakAgi, YakinYerler, hedefler } from "./yakin-yerler.js";
+
+const TUR_ADI = { HASTANE: "Hastane", KARAKOL: "Karakol", TOPLANMA: "Toplanma alanı", DAGITIM: "Yardım dağıtım noktası", CIKIS: "Şehirden çıkış" };
+const TUR_RENK = { HASTANE: "#b91c1c", KARAKOL: "#1e3a8a", TOPLANMA: "#15803d", DAGITIM: "#7c3aed", CIKIS: "#374151" };
+const TUR_HARF = { HASTANE: "H", KARAKOL: "K", TOPLANMA: "T", DAGITIM: "D", CIKIS: "Ç" };
+const senaryoId = new URLSearchParams(location.search).get("senaryo") || "s1";
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const sayi = (x) => x.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+
+const harita = L.map("harita", { zoomControl: true }).setView([38.6748, 39.2225], 13);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap katkıcıları" }).addTo(harita);
+const isaret = (renk, harf) => L.divIcon({ className: "", html: `<div class="isaret" style="background:${renk}">${harf}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+const katman = L.layerGroup().addTo(harita);
+let hesap = null, konumIsareti = null, sonuclar = [], secili = null;
+
+async function json(yol) {
+  const y = await fetch(yol);
+  if (!y.ok) throw new Error(`${yol}: ${y.status}`);
+  return y.json();
+}
+
+/** Yardım araçlarının güzergâhı (koridor): aktif planın rotaları. Plan yoksa boş. */
+async function koridorlar() {
+  try {
+    const plan = await json(`../senaryolar/${senaryoId}/aktif-plan`);
+    const rotalar = await Promise.all(plan.arac_idleri.map((a) => json(`../planlar/${plan.plan_id}/araclar/${a}/rota`).catch(() => null)));
+    return rotalar.filter(Boolean).flatMap((r) => r.duraklar.map((d) => d.yol_cizgisi).filter(Boolean));
+  } catch { return []; }
+}
+
+async function hazirla() {
+  try {
+    const [s, ag, koridor] = await Promise.all([json(`../senaryolar/${senaryoId}`), json("../sokak-agi"), koridorlar()]);
+    if (s.yol_agi !== "sokak") throw new Error("Bu senaryoda sokak haritası yok.");
+    const h = hedefler(s);
+    hesap = new YakinYerler(new SokakAgi(ag), h, s.kapali_sokaklar || [], koridor);
+    // İşaretler dokunmayı haritaya bırakır: dokunulan yer her zaman "buradayım" olur.
+    h.forEach((x) => L.marker(x.konum, { icon: isaret(TUR_RENK[x.tur], TUR_HARF[x.tur]), interactive: false, keyboard: false }).addTo(harita));
+    (s.kapali_sokaklar || []).forEach((k) => L.marker(k, { icon: isaret("#dc2626", "✕"), interactive: false, keyboard: false }).addTo(harita));
+    // Açılışta şehir merkezi (toplanma alanları ve depolar); şehir çıkışları uzakta kalır.
+    harita.fitBounds(L.latLngBounds([...s.ihtiyac_noktalari, ...s.depolar].map((x) => x.konum)).pad(0.02));
+    $("durum").textContent = "Haritada bulunduğunuz yere dokunun ya da konumunuzu kullanın.";
+    $("konumDugmesi").disabled = false;
+  } catch (e) {
+    $("durum").innerHTML = `<span class="hata">Yüklenemedi: ${esc(e.message)}. Sunucuya bağlı olduğunuzdan emin olun.</span>`;
+  }
+}
+
+function hesapla(enlem, boylam) {
+  if (!hesap) return;
+  if (konumIsareti) konumIsareti.remove();
+  konumIsareti = L.circleMarker([enlem, boylam], { radius: 9, color: "#fff", weight: 3, fillColor: "#1a73e8", fillOpacity: 1 })
+    .bindTooltip("Buradayım").addTo(harita);
+  sonuclar = hesap.enYakinlar(enlem, boylam);
+  secili = sonuclar[0]?.hedef.tur ?? null;
+  goster();
+}
+
+function goster() {
+  katman.clearLayers();
+  if (!sonuclar.length) {
+    $("durum").textContent = "Bu noktadan açık yoldan bir yere ulaşılamıyor ya da nokta haritanın dışında.";
+    $("sonuclar").innerHTML = "";
+    return;
+  }
+  $("durum").textContent = "Bir yere dokunun, yol haritada çizilir.";
+  $("sonuclar").innerHTML = sonuclar.map((r) => `
+    <div class="kart${r.hedef.tur === secili ? " secili" : ""}" data-tur="${r.hedef.tur}" role="button" tabindex="0">
+      <div class="tur">${TUR_ADI[r.hedef.tur]}</div>
+      <div class="ad">${esc(r.hedef.ad)}</div>
+      <div class="km">${sayi(r.km)} km, açık yoldan</div>
+      ${r.hedef.durumBilinmiyor ? `<div class="uyari">Durumu bilinmiyor</div>` : ""}
+      ${r.koridorKm > 0 ? `<div class="uyari">Yolun ${sayi(r.koridorKm)} km'si yardım araçlarının güzergâhında. Araçlara yol verin.</div>` : ""}
+    </div>`).join("");
+  document.querySelectorAll(".kart").forEach((k) => {
+    const sec = () => { secili = k.dataset.tur; goster(); };
+    k.onclick = sec;
+    k.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") sec(); };
+  });
+  const r = sonuclar.find((x) => x.hedef.tur === secili);
+  if (r) {
+    L.polyline(r.cizgi, { color: TUR_RENK[r.hedef.tur], weight: 6, opacity: .85 }).addTo(katman);
+    harita.fitBounds(L.latLngBounds(r.cizgi).pad(0.2), { maxZoom: 17 });
+  }
+}
+
+harita.on("click", (e) => hesapla(e.latlng.lat, e.latlng.lng));
+$("konumDugmesi").onclick = () => {
+  // iPhone ve Android tarayıcıları konumu yalnızca güvenli bağlantıda (https) verir.
+  if (!window.isSecureContext || !navigator.geolocation) {
+    $("durum").textContent = "Bu bağlantıda tarayıcı konum vermiyor. Haritada bulunduğunuz yere dokunun.";
+    return;
+  }
+  $("durum").textContent = "Konum alınıyor…";
+  navigator.geolocation.getCurrentPosition(
+    (p) => {
+      const sonuc = hesap.enYakinlar(p.coords.latitude, p.coords.longitude);
+      if (!sonuc.length) { $("durum").textContent = "Konumunuz haritanın dışında (senaryo bölgesi temsili). Haritaya dokunun."; return; }
+      hesapla(p.coords.latitude, p.coords.longitude);
+    },
+    () => { $("durum").textContent = "Konum alınamadı. Haritada bulunduğunuz yere dokunun."; },
+    { enableHighAccuracy: true, timeout: 15000 });
+};
+hazirla();
+</script>
+</body>
+</html>

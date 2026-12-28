@@ -12,6 +12,7 @@
 | POST | `/senaryolar` | Rua (test) | Senaryo JSON yükler → `{ "senaryo_id": "s1" }` |
 | GET | `/senaryolar/{senaryo_id}` | Mobil | Depolar, noktalar, araçlar (seçim listeleri için; yanıt senaryo JSON'unun aynısı). Sokak ağlı senaryoda `kapali_sokaklar` o ana kadar kapanan yerlerdir. Herkese açık ekran için isteğe bağlı `onemli_yerler` ve `sehir_cikislari` de gelir (biçim: `data/README.md`); eski sunucuda yoksa ekran yalnızca toplanma alanlarını ve depoları gösterir |
 | GET | `/sokak-agi` | Mobil | İnternetsiz rota hesabı için sokak ağı; bkz. [sokak ağı](#sokak-ağı-get-sokak-agi) |
+| GET | `/herkes/` | Herkes (tarayıcı) | Herkese açık web sayfası (HTML). Yalnızca yukarıdaki okuma uçlarını kullanır, kayıt göndermez; bkz. `web/README.md` |
 | GET | `/senaryolar/{senaryo_id}/aktif-plan` | Mobil (şoför) | Şoförün kullanacağı güncel plan: `{ "plan_id": "p-001", "surum": 3, "arac_idleri": ["A1", "A2"] }`. Plan yoksa 404 `plan_yok` |
 | POST | `/ihtiyaclar` | Mobil (saha) | Bir noktanın güncel ihtiyacı; öncelik değiştiyse ilgili rotalar yeniden sıralanır |
 | POST | `/yol-kapanmalari` | Mobil (saha) | Kapalı yol bildirimi (sokak ağında konumla), ilgili rotalar yeniden planlanır |

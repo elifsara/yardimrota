@@ -6,11 +6,13 @@ Kayıt katmanı: depo.py
 import base64
 import hashlib
 from functools import lru_cache
+from pathlib import Path
 from threading import Lock
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 from . import depo, hesaplar, planlama
 from .planlama.aciliyet import aciliyet_hesapla
@@ -25,6 +27,12 @@ app.include_router(hesaplar.router)
 async def hesap_kontrolu(request: Request, devam):
     """Belirteçli saha kaydı onaylı ve uygun rolden gelmeli (#98, hesaplar.py)."""
     return hesaplar.kayit_yetkisi(request) or await devam(request)
+
+# Herkese açık web sayfası (/herkes/): iPhone dahil her tarayıcıda en yakın hastane, karakol, toplanma alanı ve
+# çıkış. Hesap tarayıcıda yapılır; sunucu yalnızca sayfayı, senaryoyu ve sokak ağını verir.
+WEB_KLASORU = Path(__file__).resolve().parents[2] / "web" / "herkes"
+if WEB_KLASORU.is_dir():
+    app.mount("/herkes", StaticFiles(directory=WEB_KLASORU, html=True), name="herkes")
 
 # Yazmalar sırayla işlenir: aynı cihaz_kayit_id eşzamanlı gelse de tek kez işlenir.
 YAZMA_KILIDI = Lock()
