@@ -5,17 +5,25 @@ Kayıt katmanı: depo.py
 """
 import hashlib
 from functools import lru_cache
+from pathlib import Path
 from threading import Lock
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 from . import depo, planlama
 from .planlama.sokak import AG_DOSYASI
 from .models import IhtiyacKaydi, PlanIstegi, SahaKaydi, Senaryo, TeslimatKaydi, YolKapanmasi
 
 app = FastAPI(title="YardımRota", version="0.2.0")
+
+# Herkese açık web sayfası (/herkes/): iPhone dahil her tarayıcıda en yakın hastane, karakol, toplanma alanı ve
+# çıkış. Hesap tarayıcıda yapılır; sunucu yalnızca sayfayı, senaryoyu ve sokak ağını verir.
+WEB_KLASORU = Path(__file__).resolve().parents[2] / "web" / "herkes"
+if WEB_KLASORU.is_dir():
+    app.mount("/herkes", StaticFiles(directory=WEB_KLASORU, html=True), name="herkes")
 
 # Yazmalar sırayla işlenir: aynı cihaz_kayit_id eşzamanlı gelse de tek kez işlenir.
 YAZMA_KILIDI = Lock()
