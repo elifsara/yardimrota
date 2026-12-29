@@ -26,7 +26,9 @@ data class SenkronSonucu(val gonderilen: Int, val hatali: Int, val bekleyen: Int
 class Senkronizator(
     private val dao: BekleyenKayitDao,
     private val api: ApiServisi,
-    private val gson: Gson = Gson()
+    private val gson: Gson = Gson(),
+    /** Sunucu oturumu geçersiz ya da gerekli saydı; ekranda "yeniden giriş yapın" uyarısı için. */
+    private val oturumSorunu: () -> Unit = {}
 ) {
     suspend fun calistir(): SenkronSonucu {
         var gonderilen = 0
@@ -60,7 +62,9 @@ class Senkronizator(
                 }
                 in 400..499 -> {
                     val govde = yanit.errorBody()?.string()
-                    if (HataCevirici.kod(govde) in BEKLETILEN_HATALAR) {
+                    val kod = HataCevirici.kod(govde)
+                    if (kod in BEKLETILEN_HATALAR) {
+                        if (kod != "hesap_onaysiz") oturumSorunu()
                         // Hesap onaylanınca ya da yeniden giriş yapılınca gönderilir; kayıt kaybolmaz (#98).
                         dao.denemeArttir(kayit.cihazKayitId); bekleyen++
                         continue

@@ -22,7 +22,7 @@ class SenkronWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
     override suspend fun doWork(): Result {
         val app = applicationContext as YardimRotaApp
-        val sonuc = Senkronizator(app.veritabani.bekleyenKayitDao(), app.api).calistir()
+        val sonuc = Senkronizator(app.veritabani.bekleyenKayitDao(), app.api, oturumSorunu = app.oturum::oturumGecersiz).calistir()
         return if (sonuc.tekrarDenenmeli) Result.retry() else Result.success()
     }
 
@@ -53,13 +53,21 @@ class SenkronWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 object SenkronPlanlayici {
     private const val IS_ADI = "bekleyen-kayit-senkron"
 
-    fun planla(context: Context) {
+    fun planla(context: Context) = kur(context, ExistingWorkPolicy.APPEND_OR_REPLACE)
+
+    /**
+     * Giriş ya da onaydan sonra: bekleyen iş (uzamış tekrar aralığıyla) yenisiyle değiştirilir, gönderim
+     * internet varsa hemen başlar (Kübra'nın #126 incelemesi).
+     */
+    fun hemenGonder(context: Context) = kur(context, ExistingWorkPolicy.REPLACE)
+
+    private fun kur(context: Context, politika: ExistingWorkPolicy) {
         val istek = OneTimeWorkRequestBuilder<SenkronWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             // T3: saha kaydı pil tasarrufunda bile hemen gitsin. Kota biterse normal işe düşer.
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(IS_ADI, ExistingWorkPolicy.APPEND_OR_REPLACE, istek)
+        WorkManager.getInstance(context).enqueueUniqueWork(IS_ADI, politika, istek)
     }
 }

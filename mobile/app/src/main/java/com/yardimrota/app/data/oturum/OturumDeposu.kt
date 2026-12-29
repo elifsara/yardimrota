@@ -15,7 +15,13 @@ import java.io.IOException
  * Oturum (#98): giriş bir kez internetle yapılır, belirteç ve hesap telefonda saklanır.
  * İnternet yokken saklanan oturumla devam edilir; onay durumu internet gelince [onayiYenile] ile güncellenir.
  */
-class OturumDeposu(private val ayarlar: Ayarlar, private val api: () -> ApiServisi, private val gson: Gson = Gson()) {
+class OturumDeposu(
+    private val ayarlar: Ayarlar,
+    private val api: () -> ApiServisi,
+    private val gson: Gson = Gson(),
+    /** Giriş yapıldı ya da hesap onaylandı: bekletilen kayıtlar hemen gönderilsin (Kübra'nın #126 incelemesi). */
+    private val gonderimeHazir: () -> Unit = {}
+) {
     /** Saklama yeri; uygulamada SharedPreferences, testte bellek. */
     interface Ayarlar {
         fun oku(anahtar: String): String?
@@ -34,6 +40,19 @@ class OturumDeposu(private val ayarlar: Ayarlar, private val api: () -> ApiServi
 
     val belirtec: String? get() = ayarlar.oku(BELIRTEC)
 
+    private val _yenidenGiris = MutableStateFlow(false)
+    /** Sunucu oturumu geçersiz saydı: kullanıcı yeniden giriş yapmalı, bekleyen kayıtlar o zaman gider. */
+    val yenidenGirisGerekli: StateFlow<Boolean> = _yenidenGiris
+
+    /** Gönderim sırasında sunucu `oturum_gecersiz` ya da `oturum_gerekli` döndü. */
+    fun oturumGecersiz() {
+        _yenidenGiris.value = true
+    }
+
+    fun uyariKapat() {
+        _yenidenGiris.value = false
+    }
+
     /** Başarılıysa null, değilse kullanıcıya gösterilecek mesaj. */
     suspend fun girisYap(kullaniciAdi: String, parola: String): String? = istek {
         val y = api().girisYap(GirisIstegi(kullaniciAdi.trim(), parola))
@@ -41,6 +60,8 @@ class OturumDeposu(private val ayarlar: Ayarlar, private val api: () -> ApiServi
         if (!y.isSuccessful || g == null) return@istek HataCevirici.kullaniciMesaji(y.code(), y.errorBody()?.string())
         ayarlar.yaz(mapOf(BELIRTEC to g.belirtec, HESAP to gson.toJson(g.hesap)))
         _hesap.value = g.hesap
+        _yenidenGiris.value = false
+        if (g.hesap.onayli) gonderimeHazir()
         null
     }
 
@@ -58,7 +79,10 @@ class OturumDeposu(private val ayarlar: Ayarlar, private val api: () -> ApiServi
         val h = y.body()
         when {
             y.isSuccessful && h != null -> {
-                ayarlar.yaz(mapOf(HESAP to gson.toJson(h))); _hesap.value = h; null
+                val yeniOnay = h.onayli && _hesap.value?.onayli != true
+                ayarlar.yaz(mapOf(HESAP to gson.toJson(h))); _hesap.value = h
+                if (yeniOnay) gonderimeHazir()
+                null
             }
             y.code() == 401 -> { cik(); "Oturum geçersiz, yeniden giriş yapın" }
             else -> null

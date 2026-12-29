@@ -1,9 +1,14 @@
 package com.yardimrota.app.ui
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.yardimrota.app.R
 import com.yardimrota.app.YardimRotaApp
 import com.yardimrota.app.ui.giris.GirisEkrani
 import androidx.navigation.compose.NavHost
@@ -32,6 +37,23 @@ fun Navigasyon() {
     fun ac(rol: String) {
         val h = hesap
         nav.navigate(if (h != null && h.onayli && (h.rol == rol || h.rol == "koordinator")) rol else Rotalar.giris(rol))
+    }
+    // Sunucu oturumu geçersiz saydı (Kübra'nın #126 incelemesi): kişi yeniden giriş yapması gerektiğini görsün.
+    val yenidenGiris by oturum.yenidenGirisGerekli.collectAsState()
+    if (yenidenGiris) {
+        AlertDialog(
+            onDismissRequest = oturum::uyariKapat,
+            title = { Text(stringResource(R.string.oturum_gecersiz_baslik)) },
+            text = { Text(stringResource(R.string.oturum_gecersiz_metin)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val rol = if (hesap?.rol == Rotalar.SOFOR) Rotalar.SOFOR else Rotalar.SAHA
+                    oturum.uyariKapat(); oturum.cik()
+                    nav.navigate(Rotalar.giris(rol)) { popUpTo(Rotalar.ROL) }
+                }) { Text(stringResource(R.string.giris_giris)) }
+            },
+            dismissButton = { TextButton(onClick = oturum::uyariKapat) { Text(stringResource(R.string.oturum_sonra)) } }
+        )
     }
     NavHost(navController = nav, startDestination = Rotalar.ROL) {
         composable(Rotalar.ROL) {

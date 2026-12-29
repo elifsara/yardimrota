@@ -33,7 +33,10 @@ class YardimRotaApp : Application() {
     }
 
     /** Giriş ve hesap (#98). */
-    val oturum by lazy { OturumDeposu(OturumDeposu.Tercihler(getSharedPreferences("oturum", MODE_PRIVATE)), { api }) }
+    val oturum by lazy {
+        OturumDeposu(OturumDeposu.Tercihler(getSharedPreferences("oturum", MODE_PRIVATE)), { api },
+            gonderimeHazir = { SenkronPlanlayici.hemenGonder(this) })
+    }
     val kayitDeposu by lazy {
         KayitDeposu(
             veritabani.bekleyenKayitDao(), senkronuTetikle = { SenkronPlanlayici.planla(this) },

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -30,12 +31,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.flow.flowOf
 import com.yardimrota.app.R
+import com.yardimrota.app.YardimRotaApp
 import com.yardimrota.app.ui.ortak.UstCubuk
 
 /**
@@ -123,7 +128,7 @@ private fun OnayBekleniyor(kullanici: String, calisiyor: Boolean, yenile: () -> 
     Text(stringResource(R.string.giris_onay_bekleniyor, kullanici), style = MaterialTheme.typography.bodyMedium)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = yenile, enabled = !calisiyor) { Text(stringResource(R.string.giris_onay_yenile)) }
-        OutlinedButton(onClick = cik) { Text(stringResource(R.string.giris_cikis)) }
+        CikisDugmesi(cik, cerceveli = true)
     }
 }
 
@@ -158,6 +163,33 @@ fun OturumSatiri(kullanici: String, cik: () -> Unit) {
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         Text(stringResource(R.string.giris_oturum, kullanici), style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        TextButton(onClick = cik) { Text(stringResource(R.string.giris_cikis)) }
+        CikisDugmesi(cik)
+    }
+}
+
+/**
+ * Çıkış. Gönderilmemiş kayıt varsa önce sorar: başka hesapla giriş yapılırsa sunucu o kayıtları reddedebilir
+ * (Kübra'nın #126 incelemesi). Aynı hesapla yeniden girilince kayıtlar gider.
+ */
+@Composable
+private fun CikisDugmesi(cik: () -> Unit, cerceveli: Boolean = false) {
+    val app = LocalContext.current.applicationContext as? YardimRotaApp
+    val bekleyen by (app?.kayitDeposu?.bekleyenSayisi ?: flowOf(0)).collectAsState(initial = 0)
+    var soruluyor by rememberSaveable { mutableStateOf(false) }
+    val tiklandi = { if (bekleyen > 0) soruluyor = true else cik() }
+    if (cerceveli) OutlinedButton(onClick = tiklandi) { Text(stringResource(R.string.giris_cikis)) }
+    else TextButton(onClick = tiklandi) { Text(stringResource(R.string.giris_cikis)) }
+    if (soruluyor) {
+        AlertDialog(
+            onDismissRequest = { soruluyor = false },
+            title = { Text(stringResource(R.string.giris_cikis_onay_baslik)) },
+            text = { Text(pluralStringResource(R.plurals.giris_cikis_onay_metin, bekleyen, bekleyen)) },
+            confirmButton = {
+                TextButton(onClick = { soruluyor = false; cik() }) {
+                    Text(stringResource(R.string.giris_cikis_yine_de), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { soruluyor = false }) { Text(stringResource(R.string.giris_kal)) } }
+        )
     }
 }

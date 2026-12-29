@@ -87,4 +87,53 @@ class OturumDeposuTest {
         assertEquals(1, sonuc.bekleyen)
         assertEquals(KayitTuru.IHTIYAC, dao.kayitlar.value.single().tur)
     }
+
+    @Test
+    fun giris_ve_onaydan_sonra_gonderim_hemen_baslar() = runTest(dispatcher) {
+        // Kübra'nın #126 incelemesi, 2. madde: bekletilen kayıtlar uzayan tekrar aralığını beklemez
+        var tetiklenen = 0
+        var onayli = false
+        val api = object : com.yardimrota.app.data.remote.ApiServisi by SahteApiServisi(gecikmeMs = 0) {
+            override suspend fun ben() = Response.success(
+                com.yardimrota.app.data.remote.HesapDto(2, "saha.ayse", "saha", onayli = onayli, ad = "Ayşe (temsili)",
+                    kurulus = "Kurum A (temsili)"))
+        }
+        val o = OturumDeposu(Bellek(), { api }, gonderimeHazir = { tetiklenen++ })
+        assertNull(o.girisYap("saha.ayse", "gizliparola2"))
+        assertEquals(1, tetiklenen)
+
+        o.cik()
+        o.hesapAc(HesapAcmaIstegi("saha.yeni", "gizli-parola", "saha", "Yeni (temsili)", "Kurum A (temsili)", gorevBolgesi = "B1"))
+        val acilista = tetiklenen
+        o.onayiYenile()  // henüz onaysız
+        assertEquals(acilista, tetiklenen)
+        onayli = true
+        o.onayiYenile()  // koordinatör onayladı
+        assertEquals(acilista + 1, tetiklenen)
+        o.onayiYenile()  // zaten onaylıydı: yeniden tetiklenmez
+        assertEquals(acilista + 1, tetiklenen)
+    }
+
+    @Test
+    fun oturum_gecersizse_uyari_cikar_onaysiz_hesapta_cikmaz() = runTest(dispatcher) {
+        // Kübra'nın #126 incelemesi: oturum geçersizken kişi yeniden giriş yapması gerektiğini görmeli
+        var kod = "hesap_onaysiz"
+        val dao = SahteDao()
+        val api = object : com.yardimrota.app.data.remote.ApiServisi by SahteApiServisi(gecikmeMs = 0) {
+            override suspend fun ihtiyacGonder(istek: com.yardimrota.app.data.remote.IhtiyacIstegi): Response<Unit> =
+                Response.error(if (kod == "hesap_onaysiz") 403 else 401,
+                    """{"hata":"$kod","mesaj":"-"}""".toResponseBody("application/json".toMediaType()))
+        }
+        val o = OturumDeposu(Bellek(), { api })
+        KayitDeposu(dao, {}).ihtiyacKaydet("ornek", "N01", 10, "kritik", Miktarlar(suL = 30.0))
+        Senkronizator(dao, api, oturumSorunu = o::oturumGecersiz).calistir()
+        assertFalse(o.yenidenGirisGerekli.value)
+
+        kod = "oturum_gecersiz"
+        val sonuc = Senkronizator(dao, api, oturumSorunu = o::oturumGecersiz).calistir()
+        assertTrue(o.yenidenGirisGerekli.value)
+        assertEquals(1, sonuc.bekleyen)  // kayıt kaybolmadı
+        o.girisYap("saha.ayse", "gizliparola2")
+        assertFalse(o.yenidenGirisGerekli.value)
+    }
 }

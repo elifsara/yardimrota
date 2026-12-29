@@ -135,6 +135,16 @@
     <string name="giris_onay_yenile">Yeniden dene</string>
     <string name="giris_cikis">Çıkış</string>
     <string name="giris_oturum">Oturum: %1$s</string>
+    <string name="giris_cikis_onay_baslik">Gönderilmemiş kayıt var</string>
+    <plurals name="giris_cikis_onay_metin">
+        <item quantity="one">%1$d kayıt henüz sunucuya ulaşmadı. Başka bir hesapla giriş yapılırsa gönderilemeyebilir. İnternete bağlanıp gönderilmesini bekleyin ya da sonra aynı hesapla yeniden giriş yapın.</item>
+        <item quantity="other">%1$d kayıt henüz sunucuya ulaşmadı. Başka bir hesapla giriş yapılırsa gönderilemeyebilir. İnternete bağlanıp gönderilmesini bekleyin ya da sonra aynı hesapla yeniden giriş yapın.</item>
+    </plurals>
+    <string name="giris_cikis_yine_de">Yine de çık</string>
+    <string name="giris_kal">Vazgeç</string>
+    <string name="oturum_gecersiz_baslik">Yeniden giriş yapın</string>
+    <string name="oturum_gecersiz_metin">Sunucu oturumu geçersiz saydı. Bekleyen kayıtlar telefonda duruyor; aynı hesapla yeniden giriş yapınca gönderilir.</string>
+    <string name="oturum_sonra">Sonra</string>
     <string name="arac_kamyonet">Kamyonet</string>
     <string name="arac_kamyon">Kamyon</string>
     <string name="arac_tir">Tır</string>
