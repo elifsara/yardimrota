@@ -96,7 +96,7 @@
     <string name="herkes_hesaplaniyor">En yakın yerler hesaplanıyor…</string>
     <string name="herkes_konum_sec">Bulunduğunuz yere dokunun: en yakın yerler açık yollardan hesaplanır.</string>
     <string name="herkes_ulasilamadi">Bu noktadan açık yoldan bir yere ulaşılamıyor ya da nokta haritanın dışında.</string>
-    <string name="herkes_konum_notu">Konumunuz telefonda kalır, hiçbir yere gönderilmez. Hastane ve karakollar temsilidir.</string>
+    <string name="herkes_konum_notu">Konumunuz telefonda kalır, hiçbir yere gönderilmez.</string>
     <string name="herkes_hastane">Hastane</string>
     <string name="herkes_karakol">Karakol</string>
     <string name="herkes_toplanma">Toplanma alanı</string>
@@ -144,7 +144,11 @@
     <string name="giris_baslik_saha">Saha görevlisi girişi</string>
     <string name="giris_baslik_sofor">Şoför girişi</string>
     <string name="giris_giris">Giriş yap</string>
-    <string name="giris_hesap_ac">Hesap aç</string>
+    <string name="giris_hesap_ac">Hesap oluştur</string>
+    <string name="giris_hesap_olustur_saha">Saha görevlisi hesabı</string>
+    <string name="giris_hesap_olustur_sofor">Şoför hesabı</string>
+    <string name="giris_hesabim_yok">Hesabınız yok mu? Hesap oluşturun</string>
+    <string name="giris_hesabim_var">Zaten hesabınız var mı? Giriş yapın</string>
     <string name="giris_kullanici_adi">Kullanıcı adı</string>
     <string name="giris_parola">Parola</string>
     <string name="giris_parola_yeni">Parola (en az 8 karakter)</string>
@@ -154,7 +158,7 @@
     <string name="giris_arac_turu">Araç türü</string>
     <string name="giris_kapasite">Taşıma kapasitesi (kg)</string>
     <string name="giris_gorev_bolgesi">Görev bölgesi</string>
-    <string name="giris_aciklama">Giriş bir kez internetle yapılır, sonra telefon oturumu hatırlar. Yeni hesap koordinatör onaylayana kadar bildirim gönderemez. Gösterimde temsili hesaplar kullanılır.</string>
+    <string name="giris_aciklama">Giriş bir kez internetle yapılır, sonra telefon oturumu hatırlar. Yeni hesap koordinatör onaylayana kadar bildirim gönderemez.</string>
     <string name="giris_onay_bekleniyor_baslik">Onay bekleniyor</string>
     <string name="giris_onay_bekleniyor">%1$s hesabı açıldı. Koordinatör onaylayınca ekran açılır; onaysız hesabın bildirimleri plana girmez.</string>
     <string name="giris_onay_yenile">Yeniden dene</string>

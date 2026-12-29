@@ -3,6 +3,8 @@ package com.yardimrota.app.ui.giris
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,9 +53,13 @@ import com.yardimrota.app.ui.ortak.UstCubuk
 fun GirisEkrani(rol: String, girildi: () -> Unit, geri: () -> Unit, vm: GirisViewModel = viewModel(key = "giris-$rol", factory = GirisViewModel.fabrika(rol))) {
     val d by vm.durum.collectAsState()
     LaunchedEffect(d.hesap) { if (vm.hazir(d.hesap)) girildi() }
-    val baslik = stringResource(when (rol) {
-        "sofor" -> R.string.giris_baslik_sofor
-        "koordinator" -> R.string.giris_baslik_koordinator
+    // Giriş ve hesap oluşturma iki ayrı sayfa gibi: alttaki bağlantıyla geçilir (#135). Koordinatör hesabı açılmaz.
+    var hesapAc by rememberSaveable { mutableStateOf(false) }
+    val baslik = stringResource(when {
+        hesapAc && rol == "sofor" -> R.string.giris_hesap_olustur_sofor
+        hesapAc -> R.string.giris_hesap_olustur_saha
+        rol == "sofor" -> R.string.giris_baslik_sofor
+        rol == "koordinator" -> R.string.giris_baslik_koordinator
         else -> R.string.giris_baslik_saha
     })
     Scaffold(topBar = { UstCubuk(baslik, geri) }) { ic ->
@@ -66,21 +72,33 @@ fun GirisEkrani(rol: String, girildi: () -> Unit, geri: () -> Unit, vm: GirisVie
             if (h != null && !h.onayli && (h.rol == rol)) {
                 OnayBekleniyor(h.kullaniciAdi, d.calisiyor, vm::onayiYenile, vm::cik)
             } else {
-                var hesapAc by rememberSaveable { mutableStateOf(false) }
-                // Koordinatör hesabı açılmaz; temsili koordinatör sunucuda hazırdır.
-                if (rol != "koordinator") SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(false, true).forEachIndexed { i, ac ->
-                        SegmentedButton(selected = hesapAc == ac, onClick = { hesapAc = ac }, shape = SegmentedButtonDefaults.itemShape(i, 2)) {
-                            Text(stringResource(if (ac) R.string.giris_hesap_ac else R.string.giris_giris))
-                        }
+                if (hesapAc && rol != "koordinator") HesapAcmaFormu(rol, d.calisiyor, vm) else GirisFormu(d.calisiyor, vm)
+                // Yanlış parola, alınmış kullanıcı adı…: formun hemen altında belirgin uyarı
+                d.hata?.let { Uyari(it) }
+                if (rol != "koordinator") {
+                    TextButton(onClick = { hesapAc = !hesapAc; vm.hataKapat() }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(if (hesapAc) R.string.giris_hesabim_var else R.string.giris_hesabim_yok))
                     }
                 }
-                if (hesapAc) HesapAcmaFormu(rol, d.calisiyor, vm) else GirisFormu(d.calisiyor, vm)
             }
-            d.hata?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (h != null && !h.onayli && h.rol == rol) d.hata?.let { Uyari(it) }
             Text(stringResource(R.string.giris_aciklama), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun Uyari(metin: String) {
+    androidx.compose.material3.Surface(
+        color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Warning, contentDescription = null,
+                tint = MaterialTheme.colorScheme.onErrorContainer)
+            Spacer(Modifier.width(8.dp))
+            Text(metin, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

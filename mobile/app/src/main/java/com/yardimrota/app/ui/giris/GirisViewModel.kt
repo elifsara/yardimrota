@@ -65,6 +65,8 @@ class GirisViewModel(private val oturum: OturumDeposu, val rol: String) : ViewMo
 
     fun onayiYenile() = calistir { oturum.onayiYenile() }
 
+    fun hataKapat() = _durum.update { it.copy(hata = null) }
+
     fun cik() {
         oturum.cik()
         _durum.update { GirisDurumu() }

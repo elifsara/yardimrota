@@ -53,6 +53,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    // Gösterim hesapları tek yerde: data/demo/hesaplar.json (sahte sunucu okur, sunucu araçla yükler)
+    sourceSets["main"].assets.srcDir("../../data/demo")
+
     buildFeatures {
         compose = true
         buildConfig = true

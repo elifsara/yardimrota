@@ -232,12 +232,12 @@ class ViewModelTest {
     fun sofor_plakasi_eslesirse_arac_secilmeden_rota_acilir() = runTest(dispatcher) {
         // #134: hesap açarken plaka girildi; giriş yapınca araç seçtirilmez
         val v = OnbellekliVeri(com.yardimrota.app.data.remote.SahteApiServisi(0), SahteOnbellekDao())
-        val vm = SoforViewModel(v, depo, "ornek", benimPlakam = { "00 tms 02" })
+        val vm = SoforViewModel(v, depo, "ornek", benimPlakam = { "23 bh 6021" })
         try {
             dispatcher.scheduler.runCurrent()
             assertEquals("A2", vm.durum.value.seciliArac)
             assertTrue(vm.durum.value.aracPlakadan)
-            assertEquals("00 TMS 02", vm.durum.value.seciliPlaka)
+            assertEquals("23 BH 6021", vm.durum.value.seciliPlaka)
             assertEquals("A2", vm.durum.value.rota?.aracId)
         } finally { vm.viewModelScope.cancel() }
 

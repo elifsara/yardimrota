@@ -6,6 +6,7 @@ import com.yardimrota.app.data.oturum.OturumDeposu
 import com.yardimrota.app.data.remote.AgIstemcisi
 import com.yardimrota.app.data.remote.ApiServisi
 import com.yardimrota.app.data.remote.SahteApiServisi
+import com.yardimrota.app.data.remote.SahteHesaplar
 import com.yardimrota.app.data.repo.KayitDeposu
 import com.yardimrota.app.data.repo.OnbellekliVeri
 import com.yardimrota.app.rota.SokakAgiDeposu
@@ -29,7 +30,11 @@ class YardimRotaApp : Application() {
 
     val veritabani by lazy { YardimRotaVeritabani.olustur(this) }
     val api: ApiServisi by lazy {
-        if (BuildConfig.SAHTE_API) SahteApiServisi() else AgIstemcisi.olustur(BuildConfig.API_TABAN_URL) { oturum.belirtec }
+        if (BuildConfig.SAHTE_API) {
+            // Gösterim hesapları (data/demo/hesaplar.json) ve telefonda açılanlar; açılanlar dosyada kalır
+            val demo = SahteHesaplar.oku(assets.open("hesaplar.json").bufferedReader().readText())
+            SahteApiServisi(hesapDeposu = SahteHesaplar(demo, java.io.File(filesDir, "sahte_hesaplar.json")))
+        } else AgIstemcisi.olustur(BuildConfig.API_TABAN_URL) { oturum.belirtec }
     }
 
     /** Giriş ve hesap (#98). */

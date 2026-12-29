@@ -104,10 +104,22 @@ fun Navigasyon() {
     var yolFormu by rememberSaveable { mutableStateOf(false) }
 
     /** Menüden geçiş: yığın büyümez, geri tuşu haritaya döner. */
-    fun git(rota: String) = nav.navigate(rota) {
-        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
+    fun git(rota: String) {
+        // Harita başlangıç sayfası: ona restoreState ile gidilirse altında saklanan sekme yığını (ör. saha) geri gelir.
+        if (rota == Rotalar.HERKES) { nav.navigate(rota) { popUpTo(nav.graph.findStartDestination().id) { inclusive = true } }; return }
+        nav.navigate(rota) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    /** Çıkış: haritaya dön, önceki hesabın saklanan sekmeleri de silinsin. */
+    fun cikistanSonra() {
+        katman = HerkesKatmani.HEPSI
+        yolFormu = false
+        git(Rotalar.HERKES)
+        nav.clearBackStack(Rotalar.HERKES)
     }
 
     /** Giriş seçiminde rol seçildi: oturum bu rol için uygunsa doğrudan ekranına, değilse giriş ekranına. */
@@ -188,7 +200,7 @@ fun Navigasyon() {
             composable(Rotalar.SAHA) { SahaEkrani(yolFormu = yolFormu, yolFormuDegisti = { yolFormu = it }) }
             composable(Rotalar.SOFOR) { SoforEkrani() }
             composable(Rotalar.KOORDINATOR) { KoordinatorEkrani() }
-            composable(Rotalar.HESAP) { HesapEkrani(cikildi = { katman = HerkesKatmani.HEPSI; git(Rotalar.HERKES) }) }
+            composable(Rotalar.HESAP) { HesapEkrani(cikildi = ::cikistanSonra) }
             // İhtiyaç formu, kapalı yol ve durak detayı ayrı rota değil, ekranların alt sayfası (mobile/README "Ekranlar").
         }
     }

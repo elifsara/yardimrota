@@ -1,0 +1,30 @@
+{
+  "aciklama": "Gösterim hesapları. İsimler ve plakalar uydurmadır; gerçek kişi ya da araçla ilgisi yoktur. Telefondaki sahte sunucu bu dosyayı okur (mobile/app/build.gradle.kts assets).",
+  "hesaplar": [
+    {"kullanici_adi": "koordinator", "parola": "koord2026", "rol": "koordinator", "onayli": true,
+     "ad": "Selin Aydın", "kurulus": "Afet Koordinasyon Merkezi"},
+
+    {"kullanici_adi": "ayse.kaya", "parola": "saha2026", "rol": "saha", "onayli": true,
+     "ad": "Ayşe Kaya", "kurulus": "Mahalle Afet Gönüllüleri", "gorev_bolgesi": "Bölge 1"},
+    {"kullanici_adi": "mehmet.demir", "parola": "saha2026", "rol": "saha", "onayli": true,
+     "ad": "Mehmet Demir", "kurulus": "Arama Kurtarma Gönüllüleri", "gorev_bolgesi": "Bölge 2"},
+    {"kullanici_adi": "zeynep.sahin", "parola": "saha2026", "rol": "saha", "onayli": true,
+     "ad": "Zeynep Şahin", "kurulus": "Mahalle Afet Gönüllüleri", "gorev_bolgesi": "Bölge 3"},
+
+    {"kullanici_adi": "ali.yilmaz", "parola": "sofor2026", "rol": "sofor", "onayli": true,
+     "ad": "Ali Yılmaz", "kurulus": "Lojistik Destek Birimi", "plaka": "23 AEK 147", "arac_turu": "kamyon", "kapasite_kg": 3000},
+    {"kullanici_adi": "hasan.celik", "parola": "sofor2026", "rol": "sofor", "onayli": true,
+     "ad": "Hasan Çelik", "kurulus": "Lojistik Destek Birimi", "plaka": "23 BH 6021", "arac_turu": "kamyon", "kapasite_kg": 3000},
+    {"kullanici_adi": "murat.ozturk", "parola": "sofor2026", "rol": "sofor", "onayli": true,
+     "ad": "Murat Öztürk", "kurulus": "Belediye Araç Filosu", "plaka": "23 DR 385", "arac_turu": "kamyon", "kapasite_kg": 3000},
+    {"kullanici_adi": "emre.arslan", "parola": "sofor2026", "rol": "sofor", "onayli": true,
+     "ad": "Emre Arslan", "kurulus": "Belediye Araç Filosu", "plaka": "23 FK 2290", "arac_turu": "kamyon", "kapasite_kg": 3000},
+    {"kullanici_adi": "burak.koc", "parola": "sofor2026", "rol": "sofor", "onayli": true,
+     "ad": "Burak Koç", "kurulus": "Gönüllü Nakliyeciler", "plaka": "23 MT 514", "arac_turu": "kamyon", "kapasite_kg": 3000},
+
+    {"kullanici_adi": "fatma.yildiz", "parola": "saha2026", "rol": "saha", "onayli": false,
+     "ad": "Fatma Yıldız", "kurulus": "Arama Kurtarma Gönüllüleri", "gorev_bolgesi": "Bölge 2"},
+    {"kullanici_adi": "okan.aksoy", "parola": "sofor2026", "rol": "sofor", "onayli": false,
+     "ad": "Okan Aksoy", "kurulus": "Gönüllü Nakliyeciler", "plaka": "23 HN 773", "arac_turu": "kamyonet", "kapasite_kg": 1500}
+  ]
+}
