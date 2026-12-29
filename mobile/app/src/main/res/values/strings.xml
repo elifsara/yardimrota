@@ -82,6 +82,9 @@
     <string name="herkes_buradayim">Buradayım</string>
     <string name="herkes_harita_aciklama">Harita: yakındaki yerler, kapalı yollar ve seçili rota</string>
     <string name="guvenli_degil">Güvenli değil</string>
-    <string name="burasi_guvenli_degil">Güvenli değil</string>
+    <string name="burasi_guvenli_degil">Güvensiz bildir</string>
+    <string name="guvensiz_onay_baslik">Nokta güvensiz bildirilsin mi?</string>
+    <string name="guvensiz_onay_metin">Araçlar bu noktaya gönderilmez, durak rotadan çıkar. Yük araçta kalır; nokta yeniden güvenli bildirilince geri eklenir.</string>
+    <string name="vazgec">Vazgeç</string>
     <string name="yeniden_guvenli">Yeniden güvenli</string>
 </resources>

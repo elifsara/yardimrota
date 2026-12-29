@@ -234,13 +234,14 @@ private fun DurakDetayi(
                 MiktarAlanlari(girdi)
                 hata?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.End) {
-                    com.yardimrota.app.ui.ortak.GuvenlikDugmesi(guvensiz = false, degistir = { guvensizBildir() })
-                    Spacer(Modifier.weight(1f))
                     TextButton(onClick = kapat) { Text(stringResource(R.string.iptal)) }
                     Button(onClick = { hata = girdi.miktarlar?.let(onayla) ?: gecersiz }) {
                         Text(stringResource(R.string.sofor_teslim_onayla))
                     }
                 }
+                // Teslim onayından ayrı satırda, yanlışlıkla basılmasın (Meryem, #114)
+                com.yardimrota.app.ui.ortak.GuvenlikDugmesi(guvensiz = false, degistir = { guvensizBildir() },
+                    modifier = Modifier.padding(bottom = 24.dp))
             }
         }
     }
