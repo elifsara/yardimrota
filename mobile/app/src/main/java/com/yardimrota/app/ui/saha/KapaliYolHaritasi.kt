@@ -176,8 +176,12 @@ fun KapaliYolHaritasi(
                     // Bulunduğu yolu bildirmek için: konumu seçili yer yapar, haritayı sokak düzeyinde oraya götürür.
                     TextButton(onClick = {
                         gps.konum?.let { k -> secili = k; hata = null; harita.controller.animateTo(k.geo(), 17.0, 600L) }
-                    }, enabled = gps.konum != null, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(if (gps.izinVar) R.string.konum_bulundugum_yer else R.string.konum_izin_yok), maxLines = 1)
+                    }, enabled = gps.bildirimeUygun, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(when {
+                            !gps.izinVar -> R.string.konum_izin_yok
+                            gps.konum != null && !gps.bildirimeUygun -> R.string.konum_kesin_degil
+                            else -> R.string.konum_bulundugum_yer
+                        }), maxLines = 1)
                     }
                     TextButton(onClick = kapat) { Text(stringResource(R.string.iptal)) }
                     Button(onClick = { secili?.let { hata = bildir(it, tur) } }, enabled = secili != null) {
