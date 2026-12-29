@@ -114,6 +114,6 @@
     <string name="yogun_yol">Yoğun yol</string>
     <string name="yol_kapali">Kapalı</string>
     <string name="yol_yogun">Yoğun</string>
-    <string name="yol_yogunluk_bitti">Açıldı</string>
-    <string name="yol_yogun_aciklama">Yoğun yol kapanmaz: araçlar oradan kaçınır ama gerekirse yine geçer. Yoğunluk bitince \"Açıldı\" seçip aynı yere dokunun.</string>
+    <string name="yol_yogunluk_bitti">Yoğunluk bitti</string>
+    <string name="yol_yogun_aciklama">Yoğun yol kapanmaz: araçlar oradan kaçınır ama gerekirse yine geçer. Yoğunluk bitince \"Yoğunluk bitti\" seçip aynı yere dokunun.</string>
 </resources>

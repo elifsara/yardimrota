@@ -134,7 +134,7 @@ Deprem sonrası şebeke ya da kuyu suyu toprak ve çamur karıştığı için i�
 
 **Nokta güvenliği (#109).** Görevli bir noktayı "güvenli değil" bildirince araç oraya gönderilmez: durak rotadan çıkar, yük araçta bekler, talep karşılanmamış sayılır. Nokta yeniden güvenli bildirilince durak aynı araca geri eklenir. Haber telsizle de gider.
 
-**Yol yoğun (#121).** Kapalı ile açık arasında bir durum: sokak kapanmaz ama 3 kat uzun sayılır. Rota başka bir yol daha kısaysa oradan gider. "Açıldı" bildirimi yoğunluğu kaldırır.
+**Yol yoğun (#121).** Kapalı ile açık arasında bir durum: sokak kapanmaz ama 3 kat uzun sayılır. Rota başka bir yol daha kısaysa oradan gider. "Yoğunluk bitti" bildirimi yoğunluğu kaldırır; kapalı yolu açmaz.
 
 **Çadır (#111).** Barınma ihtiyacı için çadır malzemesi eklendi; senaryoda yoksa alan görünmez. S4 "Barınma kıtlığı" senaryosu bunu kullanır.
 
