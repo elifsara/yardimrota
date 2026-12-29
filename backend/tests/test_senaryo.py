@@ -51,3 +51,16 @@ def test_s4_cadir_talebi_ve_plani():
         rota_modulu.COZUCU_SURESI_SN = eski
     assert plan["metrikler"]["kritik_karsilanan_yuzde"] == 100.0
     assert any("cadir" in k["eksik"] for k in plan["karsilanmayan"])
+
+
+def test_arac_plakasi_senaryoyla_gelir_ve_istege_bagli():
+    # #134: şoför hesabındaki plakayla eşleşirse telefon araç seçtirmez
+    istemci = TestClient(app)
+    istemci.post("/senaryolar", json=ornek_veri())
+    assert istemci.get("/senaryolar/ornek").json()["araclar"][0]["plaka"] == "00 TMS 01"
+    veri = ornek_veri()
+    del veri["araclar"][0]["plaka"]
+    assert Senaryo(**veri).araclar[0].plaka is None
+    for dosya in sorted(ORNEK.parent.glob("s*.json")):
+        plakalar = [a["plaka"] for a in json.loads(dosya.read_text(encoding="utf-8"))["araclar"]]
+        assert len(set(plakalar)) == len(plakalar), dosya.name

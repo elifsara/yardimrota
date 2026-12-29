@@ -308,30 +308,35 @@
   "araclar": [
     {
       "id": "A1",
+      "plaka": "00 TMS 01",
       "depo": "D1",
       "kapasite_kg": 3000,
       "hiz_kmsa": 30
     },
     {
       "id": "A2",
+      "plaka": "00 TMS 02",
       "depo": "D1",
       "kapasite_kg": 3000,
       "hiz_kmsa": 30
     },
     {
       "id": "A3",
+      "plaka": "00 TMS 03",
       "depo": "D2",
       "kapasite_kg": 3000,
       "hiz_kmsa": 30
     },
     {
       "id": "A4",
+      "plaka": "00 TMS 04",
       "depo": "D2",
       "kapasite_kg": 3000,
       "hiz_kmsa": 30
     },
     {
       "id": "A5",
+      "plaka": "00 TMS 05",
       "depo": "D3",
       "kapasite_kg": 3000,
       "hiz_kmsa": 30
