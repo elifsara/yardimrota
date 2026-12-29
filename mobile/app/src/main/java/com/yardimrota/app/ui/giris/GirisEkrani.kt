@@ -157,22 +157,12 @@ fun aracTuruAdi(t: String) = stringResource(when (t) {
     else -> R.string.arac_kamyon
 })
 
-/** Rol ekranında altta: kim giriş yaptı, çıkış. */
-@Composable
-fun OturumSatiri(kullanici: String, cik: () -> Unit) {
-    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        Text(stringResource(R.string.giris_oturum, kullanici), style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        CikisDugmesi(cik)
-    }
-}
-
 /**
  * Çıkış. Gönderilmemiş kayıt varsa önce sorar: başka hesapla giriş yapılırsa sunucu o kayıtları reddedebilir
  * (Kübra'nın #126 incelemesi). Aynı hesapla yeniden girilince kayıtlar gider.
  */
 @Composable
-private fun CikisDugmesi(cik: () -> Unit, cerceveli: Boolean = false) {
+internal fun CikisDugmesi(cik: () -> Unit, cerceveli: Boolean = false) {
     val app = LocalContext.current.applicationContext as? YardimRotaApp
     val bekleyen by (app?.kayitDeposu?.bekleyenSayisi ?: flowOf(0)).collectAsState(initial = 0)
     var soruluyor by rememberSaveable { mutableStateOf(false) }

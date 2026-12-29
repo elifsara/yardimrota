@@ -71,7 +71,7 @@ import androidx.compose.ui.graphics.Color
  * "Kapalı yol bildir" → haritada kapalı yola dokunulur (K9). Kayıtlar önce telefona yazılır (internet şart değil).
  */
 @Composable
-fun SahaEkrani(geri: () -> Unit, vm: SahaViewModel = viewModel(factory = SahaViewModel.Fabrika)) {
+fun SahaEkrani(geri: (() -> Unit)? = null, vm: SahaViewModel = viewModel(factory = SahaViewModel.Fabrika)) {
     val durum by vm.durum.collectAsState()
     val app = LocalContext.current.applicationContext as YardimRotaApp
     val reddedilenler by app.kayitDeposu.hataliKayitlar.collectAsState(initial = emptyList())

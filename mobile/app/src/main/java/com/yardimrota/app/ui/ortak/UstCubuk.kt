@@ -27,7 +27,7 @@ import com.yardimrota.app.YardimRotaApp
 /** Başlık + senkronizasyon durumu ("3 kayıt gönderilmeyi bekliyor" / "Bekleyen kayıt yok"). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UstCubuk(baslik: String, geri: () -> Unit) {
+fun UstCubuk(baslik: String, geri: (() -> Unit)? = null, kayitDurumu: Boolean = true) {
     val app = LocalContext.current.applicationContext as YardimRotaApp
     val bekleyen by app.kayitDeposu.bekleyenSayisi.collectAsState(initial = 0)
     val koyu = isSystemInDarkTheme()
@@ -45,15 +45,21 @@ fun UstCubuk(baslik: String, geri: () -> Unit) {
         title = {
             Column {
                 Text(baslik)
-                Text(
-                    if (bekleyen == 0) stringResource(R.string.guncel) else stringResource(R.string.kayit_bekliyor, bekleyen),
-                    style = MaterialTheme.typography.labelMedium
-                )
+                // Girişsiz harita kayıt göndermez; orada "bekleyen kayıt" satırı yok (#135).
+                if (kayitDurumu) {
+                    Text(
+                        if (bekleyen == 0) stringResource(R.string.guncel) else stringResource(R.string.kayit_bekliyor, bekleyen),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
             }
         },
+        // Alt menüdeki sekmelerde geri oku yok (#135); geri tuşu haritaya döner.
         navigationIcon = {
-            IconButton(onClick = geri) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.geri))
+            if (geri != null) {
+                IconButton(onClick = geri) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.geri))
+                }
             }
         },
         // Başlık ve durum iki satır; yazı büyütülünce sabit 64 dp'ye sığmıyordu (#79).

@@ -61,9 +61,9 @@ import org.osmdroid.views.overlay.Polyline
 
 /** Girişsiz herkese açık ekran (#97): en yakın hastane, karakol, toplanma alanı, dağıtım noktası ve şehir çıkışı. */
 @Composable
-fun HerkesEkrani(geri: () -> Unit, vm: HerkesViewModel = viewModel(factory = HerkesViewModel.Fabrika)) {
+fun HerkesEkrani(geri: (() -> Unit)? = null, vm: HerkesViewModel = viewModel(factory = HerkesViewModel.Fabrika)) {
     val d by vm.durum.collectAsState()
-    Scaffold(topBar = { UstCubuk(stringResource(R.string.herkes_baslik), geri) }) { ic ->
+    Scaffold(topBar = { UstCubuk(stringResource(R.string.herkes_baslik), geri, kayitDurumu = false) }) { ic ->
         Column(Modifier.fillMaxSize().padding(ic)) {
             CevrimdisiSeridi(d.onbellekZamani)
             when {

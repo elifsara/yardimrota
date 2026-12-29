@@ -72,7 +72,7 @@ import kotlin.math.roundToInt
  * durak detayı (alt sayfa) → teslim onayı. Plan sürümü değişince rota kendiliğinden yenilenir.
  */
 @Composable
-fun SoforEkrani(geri: () -> Unit, vm: SoforViewModel = viewModel(factory = SoforViewModel.Fabrika)) {
+fun SoforEkrani(geri: (() -> Unit)? = null, vm: SoforViewModel = viewModel(factory = SoforViewModel.Fabrika)) {
     val d by vm.durum.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     var seciliDurak by rememberSaveable { mutableStateOf<String?>(null) }
