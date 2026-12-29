@@ -170,16 +170,19 @@ Uygulama yol kapanması kaydında, kaydın sunucuya ulaşmasında ve yeni rotan�
 1. İki telefon USB ile bağlanır, `python araclar/t3_olc.py` seri numaralarını listeler.
 2. `python araclar/t3_olc.py SAHA_SERI SOFOR_SERI --temizle`
 3. Şoför telefonunda araç seçilir, ekran açık kalır. Saha telefonunda "Kapalı yol bildir" haritası açılır, şoförün rotasındaki bir sokağa dokunulup bildirilir. Gerekirse tekrarlanır. Şehir içinde tek sokak kapanması yolu çoğu zaman yalnızca birkaç yüz metre uzatır; rota yine yeni sürümle gelir.
-4. `python araclar/t3_olc.py SAHA_SERI SOFOR_SERI` her deneme için süreyi, ortancayı ve en kötüyü verir.
+4. S1 senaryosunda A1 için `python araclar/t3_olc.py SAHA_SERI SOFOR_SERI --arac A1 --csv t3-s1-01.csv` çalıştırın. Araç her denemeyi kaydeder, geçerli sürelerin ortalamasını, ortancasını ve en uzun süreyi gösterir. Yeni bir çıktı adı kullanın. Mevcut CSV dosyasının üzerine yazılmaz.
+
+Her bildirimden sonra sonucu bekleyin. Aynı anda başka bir bildirim göndermeyin veya yeni plan üretmeyin. Uygulama günlüklerinde rota ile kapanmayı bağlayan ortak kimlik yoktur. Araç iki bildirim arasındaki ilk uygun ekran olayını eşleştirir. Saha iletimi doğrulanmayan, telsizden gelen veya seçilen araca ait olmayan olaylar ölçüme girmez. A1 rotasının gerçekten değiştiğini ekrandan kontrol edin. Eşleşmeyen denemeleri inceleyin ve en az 10 geçerli ölçüm toplayın. 10 saniyeyi aşan ölçümleri de rapora dahil edin.
 
 Örnek çıktı (emülatör ve yerel sunucu, saha kaydı benzetildi):
 
 ```text
  #   gönderim       T3  sonuç
- 1     0.1 sn    4.2 sn  geçti  (plan=p-001 surum=2 arac=A1)
- 2     0.1 sn    2.7 sn  geçti  (plan=p-001 surum=3 arac=A1)
- 3     0.1 sn    1.6 sn  geçti  (plan=p-001 surum=4 arac=A1)
-3 ölçüm · ortanca 2.7 sn · en kötü 4.2 sn · hedef ≤ 10 sn
+ 1   0.100 sn  4.200 sn  geçti  plan=p-001 surum=2 arac=A1
+ 2   0.100 sn  2.700 sn  geçti  plan=p-001 surum=3 arac=A1
+ 3   0.100 sn  1.600 sn  geçti  plan=p-001 surum=4 arac=A1
+3 ölçüm · ortalama 2.833 sn · ortanca 2.700 sn · en kötü 4.200 sn · hedef ≤ 10 sn
+10 ölçüm için en az 7 ek deneme gerekiyor.
 ```
 
 Rota değişmeyen bir kapanmada sürüm artmaz, o deneme "yeni rota gelmedi" görünür ve sayılmaz.
