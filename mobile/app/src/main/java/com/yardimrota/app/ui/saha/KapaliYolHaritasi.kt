@@ -44,6 +44,7 @@ import com.yardimrota.app.data.remote.DepoDto
 import com.yardimrota.app.data.remote.IhtiyacNoktasiDto
 import com.yardimrota.app.ui.ortak.LACIVERT
 import com.yardimrota.app.ui.ortak.atifKatmani
+import com.yardimrota.app.ui.ortak.donmeKatmani
 import com.yardimrota.app.ui.ortak.rememberSokakKatmani
 import com.yardimrota.app.ui.ortak.geo
 import com.yardimrota.app.ui.ortak.haritaKur
@@ -83,6 +84,7 @@ fun KapaliYolHaritasi(
     val seciliAdi = stringResource(R.string.saha_secilen_yer)
     val harita = remember { haritaKur(context, depolar.firstOrNull()?.konum?.geo()) }
     val atif = remember { atifKatmani(context) }
+    val donme = remember { donmeKatmani(harita) }
     val altlik = rememberSokakKatmani()
     val dokunma = remember {
         MapEventsOverlay(object : MapEventsReceiver {
@@ -112,6 +114,7 @@ fun KapaliYolHaritasi(
                 m.overlays.clear()
                 altlik?.let { m.overlays += it }  // internet yokken sokaklar (#108)
                 m.overlays += atif
+                m.overlays += donme
                 m.overlays += dokunma  // en altta: işaretlere dokunma önce onlara gider
                 depolar.forEach { d ->
                     m.overlays += Marker(m).apply {

@@ -5,10 +5,25 @@
     <!-- Rol seçimi -->
     <string name="rol_saha">Saha görevlisi</string>
     <string name="rol_sofor">Şoför</string>
-    <string name="sekme_harita">Harita</string>
-    <string name="sekme_saha">Saha</string>
-    <string name="sekme_sofor">Şoför</string>
-    <string name="sekme_hesap">Hesap</string>
+    <string name="menu_harita">Harita</string>
+    <string name="menu_toplanma">Toplanma</string>
+    <string name="menu_hastane">Hastane</string>
+    <string name="menu_kapali_yol">Kapalı yol</string>
+    <string name="menu_giris">Giriş yap</string>
+    <string name="menu_noktalar">Noktalar</string>
+    <string name="menu_yol_bildir">Yol bildir</string>
+    <string name="menu_rota">Rota</string>
+    <string name="menu_onaylar">Onaylar</string>
+    <string name="menu_hesap">Hesap</string>
+    <string name="giris_secim_baslik">Nasıl devam etmek istersiniz?</string>
+    <string name="giris_secim_saha">Saha görevlisi</string>
+    <string name="giris_secim_saha_aciklama">İhtiyaç, kapalı ve yoğun yol bildirir</string>
+    <string name="giris_secim_sofor">Şoför</string>
+    <string name="giris_secim_sofor_aciklama">Aracının rotasını görür, teslimatı onaylar</string>
+    <string name="giris_secim_koordinator">Koordinatör</string>
+    <string name="giris_secim_koordinator_aciklama">Hesapları onaylar, noktaları ve rotaları izler</string>
+    <string name="giris_secim_ziyaretci">Ziyaretçi olarak devam et</string>
+    <string name="giris_secim_ziyaretci_aciklama">Hesap gerekmez: harita, en yakın toplanma alanı ve hastane, kapalı yollar.</string>
     <string name="hesap_koordinator">Koordinatör</string>
     <string name="hesap_plaka">Plaka: %1$s</string>
     <string name="rol_sahte_veri">Örnek veriyle çalışıyor (sunucu bağlı değil)</string>
@@ -70,7 +85,16 @@
     <string name="saha_harita_erisim">Kapalı yol seçme haritası. Kapalı yolun üzerine dokunun.</string>
     <string name="sofor_telsizle_yenilendi">Rota telsizle gelen bilgiye göre telefonda yenilendi. Merkez onayı bekleniyor.</string>
     <string name="herkes_baslik">Yakındaki yerler</string>
-    <string name="herkes_konum_sec">Haritada bulunduğunuz yere dokunun. En yakın hastane, karakol, toplanma alanı ve şehir çıkışı açık yollardan hesaplanır.</string>
+    <string name="herkes_toplanma_alanlari">Toplanma alanları</string>
+    <string name="herkes_hastaneler">Hastaneler</string>
+    <string name="herkes_kapali_yollar">Kapalı yollar</string>
+    <string name="herkes_kapali_yok">Bilinen kapalı yol yok.</string>
+    <plurals name="herkes_kapali_sayisi">
+        <item quantity="one">%1$d kapalı yol (✕). Yol tarifleri bunların çevresinden hesaplanır.</item>
+        <item quantity="other">%1$d kapalı yol (✕). Yol tarifleri bunların çevresinden hesaplanır.</item>
+    </plurals>
+    <string name="herkes_hesaplaniyor">En yakın yerler hesaplanıyor…</string>
+    <string name="herkes_konum_sec">Bulunduğunuz yere dokunun: en yakın yerler açık yollardan hesaplanır.</string>
     <string name="herkes_ulasilamadi">Bu noktadan açık yoldan bir yere ulaşılamıyor ya da nokta haritanın dışında.</string>
     <string name="herkes_konum_notu">Konumunuz telefonda kalır, hiçbir yere gönderilmez. Hastane ve karakollar temsilidir.</string>
     <string name="herkes_hastane">Hastane</string>
@@ -150,4 +174,10 @@
     <string name="arac_kamyon">Kamyon</string>
     <string name="arac_tir">Tır</string>
     <string name="arac_otomobil">Otomobil</string>
+    <string name="koordinator_baslik">Hesap onayı</string>
+    <string name="giris_baslik_koordinator">Koordinatör girişi</string>
+    <string name="koordinator_aciklama">Onaylanmayan hesabın bildirimleri plana girmez. Kuruluşunu ve araç bilgisini kontrol edip onaylayın.</string>
+    <string name="koordinator_bos">Onay bekleyen hesap yok</string>
+    <string name="koordinator_onayla">Onayla</string>
+    <string name="koordinator_yenile">Yenile</string>
 </resources>

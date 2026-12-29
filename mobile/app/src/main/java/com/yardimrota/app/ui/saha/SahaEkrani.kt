@@ -71,13 +71,17 @@ import androidx.compose.ui.graphics.Color
  * "Kapalı yol bildir" → haritada kapalı yola dokunulur (K9). Kayıtlar önce telefona yazılır (internet şart değil).
  */
 @Composable
-fun SahaEkrani(geri: (() -> Unit)? = null, vm: SahaViewModel = viewModel(factory = SahaViewModel.Fabrika)) {
+fun SahaEkrani(
+    geri: (() -> Unit)? = null,
+    /** Yol bildir sayfası açık mı; alt menüdeki "Yol bildir" sekmesi de açar (#135). */
+    yolFormu: Boolean = false, yolFormuDegisti: (Boolean) -> Unit = {},
+    vm: SahaViewModel = viewModel(factory = SahaViewModel.Fabrika)
+) {
     val durum by vm.durum.collectAsState()
     val app = LocalContext.current.applicationContext as YardimRotaApp
     val reddedilenler by app.kayitDeposu.hataliKayitlar.collectAsState(initial = emptyList())
     val snackbar = remember { SnackbarHostState() }
     var seciliNokta by rememberSaveable { mutableStateOf<String?>(null) }
-    var yolFormu by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(durum.mesaj) {
         durum.mesaj?.let { snackbar.showSnackbar(it); vm.mesajGosterildi() }
@@ -89,7 +93,7 @@ fun SahaEkrani(geri: (() -> Unit)? = null, vm: SahaViewModel = viewModel(factory
         floatingActionButton = {
             if (durum.noktalar.isNotEmpty()) {
                 ExtendedFloatingActionButton(
-                    onClick = { yolFormu = true },
+                    onClick = { yolFormuDegisti(true) },
                     icon = { Icon(Icons.Filled.Warning, contentDescription = null) },
                     text = { Text(stringResource(R.string.saha_kapali_yol)) }
                 )
@@ -136,13 +140,13 @@ fun SahaEkrani(geri: (() -> Unit)? = null, vm: SahaViewModel = viewModel(factory
         }, guvenlikDegistir = { guvenli -> vm.guvenlikBildir(n.id, guvenli); seciliNokta = null })
     }
     if (yolFormu) {
-        KapaliYolHaritasi(durum.noktalar, durum.depolar, durum.kapaliYerler, durum.yogunYerler, kapat = { yolFormu = false },
+        KapaliYolHaritasi(durum.noktalar, durum.depolar, durum.kapaliYerler, durum.yogunYerler, kapat = { yolFormuDegisti(false) },
             bildir = { konum, tur ->
                 when (tur) {
                     YolBildirimi.KAPALI -> vm.yolKapanmasiBildir(konum)
                     YolBildirimi.YOGUN -> vm.yolYogunluguBildir(konum, yogun = true)
                     YolBildirimi.YOGUNLUK_BITTI -> vm.yolYogunluguBildir(konum, yogun = false)
-                }.also { if (it == null) yolFormu = false }
+                }.also { if (it == null) yolFormuDegisti(false) }
             })
     }
 }

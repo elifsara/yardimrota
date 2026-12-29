@@ -13,6 +13,7 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
+import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import org.osmdroid.views.overlay.Marker
 
 /** Saha ve şoför haritalarının ortak parçaları (osmdroid). */
@@ -35,6 +36,9 @@ fun haritaKur(context: Context, orta: GeoPoint? = null, yakinlik: Double = 14.0)
 
 /** OSM karo kullanım kuralı: "© OpenStreetMap contributors" haritada görünmeli. Her çizimde ilk katman. */
 fun atifKatmani(context: Context) = CopyrightOverlay(context)
+
+/** İki parmakla döndürme. Çizimde katmanlar silinip yeniden eklendiği için her çizimde atıftan sonra eklenir. */
+fun donmeKatmani(harita: MapView) = RotationGestureOverlay(harita).apply { isEnabled = true }
 
 /** Ortasında yazı olan daire (osmdroid işaret simgesi). */
 fun numaraliIsaret(context: Context, metin: String, renk: Int, boyutDp: Int = 32): BitmapDrawable {

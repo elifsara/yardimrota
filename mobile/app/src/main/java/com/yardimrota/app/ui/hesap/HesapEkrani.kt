@@ -27,7 +27,7 @@ fun HesapEkrani(cikildi: () -> Unit) {
     val oturum = (LocalContext.current.applicationContext as YardimRotaApp).oturum
     val hesap by oturum.hesap.collectAsState()
     LaunchedEffect(hesap) { if (hesap == null) cikildi() }
-    Scaffold(topBar = { UstCubuk(stringResource(R.string.sekme_hesap)) }) { ic ->
+    Scaffold(topBar = { UstCubuk(stringResource(R.string.menu_hesap)) }) { ic ->
         val h = hesap ?: return@Scaffold
         Column(Modifier.fillMaxSize().padding(ic).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(h.ad ?: h.kullaniciAdi, style = MaterialTheme.typography.headlineSmall)

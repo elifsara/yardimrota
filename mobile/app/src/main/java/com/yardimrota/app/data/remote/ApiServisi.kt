@@ -5,6 +5,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Query
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Streaming
@@ -52,6 +53,13 @@ interface ApiServisi {
 
     @GET("hesaplar/ben")
     suspend fun ben(): Response<HesapDto>
+
+    /** Koordinatör: onay bekleyen hesaplar (durum = bekleyen / hepsi). */
+    @GET("hesaplar")
+    suspend fun hesaplar(@Query("durum") durum: String = "bekleyen"): Response<List<HesapDto>>
+
+    @POST("hesaplar/{hesap_id}/onay")
+    suspend fun hesapOnayla(@Path("hesap_id") hesapId: Int): Response<HesapDto>
 
     @POST("yol-yogunluklari")
     suspend fun yolYogunluguGonder(@Body istek: YolYogunluguIstegi): Response<Unit>

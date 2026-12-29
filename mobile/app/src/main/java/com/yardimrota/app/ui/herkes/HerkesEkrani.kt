@@ -4,6 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,7 +46,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yardimrota.app.R
 import com.yardimrota.app.rota.YerRotasi
 import com.yardimrota.app.rota.YerTuru
-import com.yardimrota.app.ui.ortak.BosDurum
 import com.yardimrota.app.ui.ortak.CevrimdisiSeridi
 import com.yardimrota.app.ui.ortak.HataKutusu
 import com.yardimrota.app.ui.ortak.LACIVERT
@@ -46,6 +53,7 @@ import com.yardimrota.app.ui.ortak.TURUNCU
 import com.yardimrota.app.ui.ortak.UstCubuk
 import com.yardimrota.app.ui.ortak.Yukleniyor
 import com.yardimrota.app.ui.ortak.atifKatmani
+import com.yardimrota.app.ui.ortak.donmeKatmani
 import com.yardimrota.app.ui.ortak.geo
 import com.yardimrota.app.ui.ortak.haritaKur
 import com.yardimrota.app.ui.ortak.kapaliYolIsareti
@@ -59,26 +67,60 @@ import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 
-/** Girişsiz herkese açık ekran (#97): en yakın hastane, karakol, toplanma alanı, dağıtım noktası ve şehir çıkışı. */
+/**
+ * Haritada ne gösterilir (#135): girişsiz alt menüden seçilir. [tur] null ise o katmanda yer işareti yok
+ * (kapalı yollar) ya da hepsi var (HEPSI).
+ */
+enum class HerkesKatmani(val tur: YerTuru?) {
+    HEPSI(null), TOPLANMA(YerTuru.TOPLANMA), HASTANE(YerTuru.HASTANE), KAPALI_YOL(null)
+}
+
+/** Görünen yer işaretleri ve sonuçlar: katmanın türü varsa yalnızca o tür; kapalı yol katmanında yer yok. */
+internal fun HerkesDurumu.katmanda(k: HerkesKatmani): HerkesDurumu = when (k) {
+    HerkesKatmani.HEPSI -> this
+    HerkesKatmani.KAPALI_YOL -> copy(hedefler = emptyList(), sonuclar = emptyList())
+    else -> copy(hedefler = hedefler.filter { it.tur == k.tur }, sonuclar = sonuclar.filter { it.hedef.tur == k.tur })
+}
+
+/**
+ * Uygulamanın açılış ekranı (#97, #135): en yakın hastane, karakol, toplanma alanı, dağıtım noktası ve şehir çıkışı.
+ * Harita ekranın çoğunu kaplar; alttaki bilgi alanı içeriği kadar, en çok ekranın üçte biri.
+ */
 @Composable
-fun HerkesEkrani(geri: (() -> Unit)? = null, vm: HerkesViewModel = viewModel(factory = HerkesViewModel.Fabrika)) {
-    val d by vm.durum.collectAsState()
-    Scaffold(topBar = { UstCubuk(stringResource(R.string.herkes_baslik), geri, kayitDurumu = false) }) { ic ->
-        Column(Modifier.fillMaxSize().padding(ic)) {
+fun HerkesEkrani(
+    geri: (() -> Unit)? = null, katman: HerkesKatmani = HerkesKatmani.HEPSI,
+    vm: HerkesViewModel = viewModel(factory = HerkesViewModel.Fabrika)
+) {
+    val tum by vm.durum.collectAsState()
+    val d = tum.katmanda(katman)
+    LaunchedEffect(katman) { katman.tur?.let(vm::sec) }
+    val baslik = stringResource(when (katman) {
+        HerkesKatmani.HEPSI -> R.string.herkes_baslik
+        HerkesKatmani.TOPLANMA -> R.string.herkes_toplanma_alanlari
+        HerkesKatmani.HASTANE -> R.string.herkes_hastaneler
+        HerkesKatmani.KAPALI_YOL -> R.string.herkes_kapali_yollar
+    })
+    Scaffold(topBar = { UstCubuk(baslik, geri, kayitDurumu = false) }) { ic ->
+        BoxWithConstraints(Modifier.fillMaxSize().padding(ic)) {
+          val enCokBilgi = maxHeight / 3
+          Column(Modifier.fillMaxSize()) {
             CevrimdisiSeridi(d.onbellekZamani)
             when {
                 d.yukleniyor -> Yukleniyor()
                 d.hata != null -> HataKutusu(d.hata!!, vm::yenile)
                 else -> {
                     YerHaritasi(d, vm::konumSec, Modifier.fillMaxWidth().weight(1f))
-                    Column(Modifier.fillMaxWidth().weight(1f)) {
+                    Column(Modifier.fillMaxWidth().heightIn(max = enCokBilgi)) {
                         when {
-                            d.konum == null -> BosDurum(stringResource(R.string.herkes_konum_sec))
-                            d.hesaplaniyor -> Yukleniyor()
-                            d.ulasilamadi -> BosDurum(stringResource(R.string.herkes_ulasilamadi))
+                            katman == HerkesKatmani.KAPALI_YOL -> KisaBilgi(
+                                if (d.kapaliYerler.isEmpty()) stringResource(R.string.herkes_kapali_yok)
+                                else pluralStringResource(R.plurals.herkes_kapali_sayisi, d.kapaliYerler.size, d.kapaliYerler.size))
+                            d.konum == null -> KisaBilgi(stringResource(R.string.herkes_konum_sec))
+                            d.hesaplaniyor -> KisaBilgi(stringResource(R.string.herkes_hesaplaniyor))
+                            d.ulasilamadi -> KisaBilgi(stringResource(R.string.herkes_ulasilamadi))
                             else -> LazyColumn(
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 items(d.sonuclar, key = { it.hedef.tur }) { r ->
                                     YerKarti(r, secili = d.seciliRota == r) { vm.sec(r.hedef.tur) }
@@ -92,7 +134,19 @@ fun HerkesEkrani(geri: (() -> Unit)? = null, vm: HerkesViewModel = viewModel(fac
                     }
                 }
             }
+          }
         }
+    }
+}
+
+/** Haritanın altında tek satırlık bilgi; eski ortalanmış büyük yazı haritayı yarıya indiriyordu (#135). */
+@Composable
+private fun KisaBilgi(metin: String) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Filled.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(metin, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -152,6 +206,7 @@ private fun YerHaritasi(d: HerkesDurumu, dokunuldu: (Double, Double) -> Unit, mo
     val context = LocalContext.current
     val harita = remember { haritaKur(context, yakinlik = 13.0) }
     val atif = remember { atifKatmani(context) }
+    val donme = remember { donmeKatmani(harita) }
     val altlik = rememberSokakKatmani()
     val olaylar = remember {
         MapEventsOverlay(object : MapEventsReceiver {
@@ -171,6 +226,7 @@ private fun YerHaritasi(d: HerkesDurumu, dokunuldu: (Double, Double) -> Unit, mo
         m.overlays.clear()
         altlik?.let { m.overlays += it }  // internet yokken sokaklar (#108)
         m.overlays += atif
+        m.overlays += donme
         m.overlays += olaylar  // önce eklenir: işaretlere dokunmak yine işaretin bilgisini açar
         d.koridorlar.forEach { c ->
             m.overlays += Polyline(m).apply {

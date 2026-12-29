@@ -51,7 +51,11 @@ import com.yardimrota.app.ui.ortak.UstCubuk
 fun GirisEkrani(rol: String, girildi: () -> Unit, geri: () -> Unit, vm: GirisViewModel = viewModel(key = "giris-$rol", factory = GirisViewModel.fabrika(rol))) {
     val d by vm.durum.collectAsState()
     LaunchedEffect(d.hesap) { if (vm.hazir(d.hesap)) girildi() }
-    val baslik = stringResource(if (rol == "sofor") R.string.giris_baslik_sofor else R.string.giris_baslik_saha)
+    val baslik = stringResource(when (rol) {
+        "sofor" -> R.string.giris_baslik_sofor
+        "koordinator" -> R.string.giris_baslik_koordinator
+        else -> R.string.giris_baslik_saha
+    })
     Scaffold(topBar = { UstCubuk(baslik, geri) }) { ic ->
         Column(
             Modifier.fillMaxSize().padding(ic).padding(horizontal = 20.dp).verticalScroll(rememberScrollState()),
@@ -63,7 +67,8 @@ fun GirisEkrani(rol: String, girildi: () -> Unit, geri: () -> Unit, vm: GirisVie
                 OnayBekleniyor(h.kullaniciAdi, d.calisiyor, vm::onayiYenile, vm::cik)
             } else {
                 var hesapAc by rememberSaveable { mutableStateOf(false) }
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                // Koordinatör hesabı açılmaz; temsili koordinatör sunucuda hazırdır.
+                if (rol != "koordinator") SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(false, true).forEachIndexed { i, ac ->
                         SegmentedButton(selected = hesapAc == ac, onClick = { hesapAc = ac }, shape = SegmentedButtonDefaults.itemShape(i, 2)) {
                             Text(stringResource(if (ac) R.string.giris_hesap_ac else R.string.giris_giris))

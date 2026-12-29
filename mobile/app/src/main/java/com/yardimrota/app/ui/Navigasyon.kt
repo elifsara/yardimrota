@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -18,6 +22,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -31,44 +38,60 @@ import com.yardimrota.app.R
 import com.yardimrota.app.YardimRotaApp
 import com.yardimrota.app.data.remote.HesapDto
 import com.yardimrota.app.ui.giris.GirisEkrani
+import com.yardimrota.app.ui.giris.GirisSecimEkrani
 import com.yardimrota.app.ui.herkes.HerkesEkrani
+import com.yardimrota.app.ui.herkes.HerkesKatmani
 import com.yardimrota.app.ui.hesap.HesapEkrani
+import com.yardimrota.app.ui.koordinator.KoordinatorEkrani
 import com.yardimrota.app.ui.saha.SahaEkrani
 import com.yardimrota.app.ui.sofor.SoforEkrani
 
 object Rotalar {
     const val SAHA = "saha"
     const val SOFOR = "sofor"
+    const val KOORDINATOR = "koordinator"
     const val HERKES = "herkes"
     const val HESAP = "hesap"
+    const val GIRIS_SECIM = "giris"
     const val GIRIS = "giris/{rol}"
     fun giris(rol: String) = "giris/$rol"
+
+    /** Rolün ana ekranı: girişten sonra buraya gidilir. */
+    fun anaEkran(rol: String) = when (rol) { "sofor" -> SOFOR; "koordinator" -> KOORDINATOR; else -> SAHA }
 }
 
-/** Alt menüdeki bir sekme. [rota]: sekmenin ana ekranı; giriş gerekiyorsa önce giriş ekranı açılır. */
-internal enum class Sekme(val rota: String, val ad: Int, val ikon: ImageVector) {
-    HARITA(Rotalar.HERKES, R.string.sekme_harita, Icons.Filled.Home),
-    SAHA(Rotalar.SAHA, R.string.sekme_saha, Icons.Filled.Person),
-    SOFOR(Rotalar.SOFOR, R.string.sekme_sofor, Icons.Filled.LocationOn),
-    HESAP(Rotalar.HESAP, R.string.sekme_hesap, Icons.Filled.AccountCircle);
+/** Alt menüdeki bir öğe (#135). [katman] doluysa haritayı o katmanla açar. */
+internal enum class MenuOgesi(val ad: Int, val ikon: ImageVector, val katman: HerkesKatmani? = null) {
+    HARITA(R.string.menu_harita, Icons.Filled.Home, HerkesKatmani.HEPSI),
+    TOPLANMA(R.string.menu_toplanma, Icons.Filled.Place, HerkesKatmani.TOPLANMA),
+    HASTANE(R.string.menu_hastane, Icons.Filled.Add, HerkesKatmani.HASTANE),
+    KAPALI_YOL(R.string.menu_kapali_yol, Icons.Filled.Warning, HerkesKatmani.KAPALI_YOL),
+    GIRIS(R.string.menu_giris, Icons.Filled.AccountCircle),
+    NOKTALAR(R.string.menu_noktalar, Icons.AutoMirrored.Filled.List),
+    YOL_BILDIR(R.string.menu_yol_bildir, Icons.Filled.Warning),
+    ROTA(R.string.menu_rota, Icons.Filled.LocationOn),
+    ONAYLAR(R.string.menu_onaylar, Icons.Filled.CheckCircle),
+    HESAP(R.string.menu_hesap, Icons.Filled.AccountCircle);
 
     companion object {
         /**
-         * Girişsiz: Harita, Saha, Şoför (görevli oradan girer). Giriş yapılmışsa: Harita, kişinin kendi ekranı
-         * (koordinatörde ikisi) ve Hesap (#135).
+         * Menü giriş yapan kişiye göre değişir. Ziyaretçi (girişsiz ya da hesabı henüz onaylanmamış): haritanın
+         * katmanları ve giriş. Saha görevlisi: harita, noktalar, yol bildir. Şoför: harita, rota. Koordinatör: hepsi
+         * ve hesap onayları.
          */
-        fun gorunenler(hesap: HesapDto?): List<Sekme> = when (hesap?.rol) {
-            null -> listOf(HARITA, SAHA, SOFOR)
-            "sofor" -> listOf(HARITA, SOFOR, HESAP)
-            "saha" -> listOf(HARITA, SAHA, HESAP)
-            else -> listOf(HARITA, SAHA, SOFOR, HESAP)
+        fun menu(hesap: HesapDto?): List<MenuOgesi> = when {
+            hesap == null || !hesap.onayli -> listOf(HARITA, TOPLANMA, HASTANE, KAPALI_YOL, GIRIS)
+            hesap.rol == "saha" -> listOf(HARITA, NOKTALAR, YOL_BILDIR, HESAP)
+            hesap.rol == "sofor" -> listOf(HARITA, ROTA, HESAP)
+            else -> listOf(HARITA, NOKTALAR, ROTA, ONAYLAR, HESAP)
         }
     }
 }
 
 /**
- * Uygulama haritayla açılır (#135): en yakın hastane, karakol, toplanma alanı ve çıkış girişsiz görünür.
- * Görevliler alttaki menüden kendi ekranlarına geçer; saha ve şoför ekranı girişle açılır (#98).
+ * Uygulama haritayla açılır (#135). Alttaki menüden haritanın katmanları (toplanma alanı, hastane, kapalı yol)
+ * seçilir ya da giriş yapılır; giriş yapan kişinin menüsü rolüne göre değişir. Saha, şoför ve koordinatör ekranları
+ * girişle açılır (#98).
  */
 @Composable
 fun Navigasyon() {
@@ -77,17 +100,46 @@ fun Navigasyon() {
     val hesap by oturum.hesap.collectAsState()
     val yigin by nav.currentBackStackEntryAsState()
     val suanki = yigin?.destination?.route
+    var katman by rememberSaveable { mutableStateOf(HerkesKatmani.HEPSI) }
+    var yolFormu by rememberSaveable { mutableStateOf(false) }
 
-    /** Sekmeye geçer; sekmeler arasında yığın büyümez, geri tuşu haritaya döner. */
+    /** Menüden geçiş: yığın büyümez, geri tuşu haritaya döner. */
     fun git(rota: String) = nav.navigate(rota) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
     }
 
-    fun ac(rol: String) {
+    /** Giriş seçiminde rol seçildi: oturum bu rol için uygunsa doğrudan ekranına, değilse giriş ekranına. */
+    fun rolSecildi(rol: String) {
         val h = hesap
-        git(if (h != null && h.onayli && (h.rol == rol || h.rol == "koordinator")) rol else Rotalar.giris(rol))
+        val uygun = h != null && h.onayli && (h.rol == rol || h.rol == "koordinator")
+        if (uygun) git(Rotalar.anaEkran(rol)) else nav.navigate(Rotalar.giris(rol))
+    }
+
+    fun secili(o: MenuOgesi): Boolean = when (o) {
+        MenuOgesi.GIRIS -> suanki == Rotalar.GIRIS_SECIM || suanki == Rotalar.GIRIS
+        MenuOgesi.NOKTALAR -> suanki == Rotalar.SAHA && !yolFormu
+        MenuOgesi.YOL_BILDIR -> suanki == Rotalar.SAHA && yolFormu
+        MenuOgesi.ROTA -> suanki == Rotalar.SOFOR
+        MenuOgesi.ONAYLAR -> suanki == Rotalar.KOORDINATOR
+        MenuOgesi.HESAP -> suanki == Rotalar.HESAP
+        else -> suanki == Rotalar.HERKES && katman == o.katman
+    }
+
+    fun tiklandi(o: MenuOgesi) {
+        o.katman?.let { katman = it; git(Rotalar.HERKES); return }
+        when (o) {
+            MenuOgesi.GIRIS -> {
+                val h = hesap  // onay bekleyen hesap: doğrudan onay bekleme ekranı
+                if (h != null && !h.onayli) git(Rotalar.giris(if (h.rol == "sofor") "sofor" else "saha")) else git(Rotalar.GIRIS_SECIM)
+            }
+            MenuOgesi.NOKTALAR -> { yolFormu = false; git(Rotalar.SAHA) }
+            MenuOgesi.YOL_BILDIR -> { yolFormu = true; git(Rotalar.SAHA) }
+            MenuOgesi.ROTA -> git(Rotalar.SOFOR)
+            MenuOgesi.ONAYLAR -> git(Rotalar.KOORDINATOR)
+            else -> git(Rotalar.HESAP)
+        }
     }
 
     // Sunucu oturumu geçersiz saydı (Kübra'nın #126 incelemesi): kişi yeniden giriş yapması gerektiğini görsün.
@@ -99,7 +151,7 @@ fun Navigasyon() {
             text = { Text(stringResource(R.string.oturum_gecersiz_metin)) },
             confirmButton = {
                 TextButton(onClick = {
-                    val rol = if (hesap?.rol == Rotalar.SOFOR) Rotalar.SOFOR else Rotalar.SAHA
+                    val rol = hesap?.rol ?: Rotalar.SAHA
                     oturum.uyariKapat(); oturum.cik()
                     git(Rotalar.giris(rol))
                 }) { Text(stringResource(R.string.giris_giris)) }
@@ -109,17 +161,15 @@ fun Navigasyon() {
     }
 
     Scaffold(
-        // Üst boşluğu (durum çubuğu) iç ekranların üst çubuğu kendisi bırakır; turuncu zemin durum çubuğunun altına uzanır.
+        // Üst boşluğu (durum çubuğu) iç ekranların üst çubuğu bırakır; turuncu zemin durum çubuğunun altına uzanır.
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             NavigationBar {
-                Sekme.gorunenler(hesap).forEach { s ->
-                    val secili = suanki == s.rota || (suanki == Rotalar.GIRIS && yigin?.arguments?.getString("rol") == s.rota)
+                MenuOgesi.menu(hesap).forEach { o ->
                     NavigationBarItem(
-                        selected = secili,
-                        onClick = { if (s == Sekme.SAHA || s == Sekme.SOFOR) ac(s.rota) else git(s.rota) },
-                        icon = { Icon(s.ikon, contentDescription = null) },
-                        label = { Text(stringResource(s.ad)) }
+                        selected = secili(o), onClick = { tiklandi(o) },
+                        icon = { Icon(o.ikon, contentDescription = null) },
+                        label = { Text(stringResource(o.ad), maxLines = 1) }
                     )
                 }
             }
@@ -127,15 +177,18 @@ fun Navigasyon() {
     ) { ic ->
         // İç ekranların kendi üst çubuğu var; alt boşluk burada, iç Scaffold'lar ikinci kez eklemesin.
         NavHost(nav, startDestination = Rotalar.HERKES, modifier = Modifier.padding(ic).consumeWindowInsets(ic)) {
-            composable(Rotalar.HERKES) { HerkesEkrani() }
+            composable(Rotalar.HERKES) { HerkesEkrani(katman = katman) }
+            composable(Rotalar.GIRIS_SECIM) {
+                GirisSecimEkrani(rolSecildi = ::rolSecildi, ziyaretci = { katman = HerkesKatmani.HEPSI; git(Rotalar.HERKES) })
+            }
             composable(Rotalar.GIRIS) { giris ->
                 val rol = giris.arguments?.getString("rol") ?: Rotalar.SAHA
-                GirisEkrani(rol, girildi = { nav.navigate(rol) { popUpTo(Rotalar.GIRIS) { inclusive = true } } },
-                    geri = { nav.popBackStack() })
+                GirisEkrani(rol, girildi = { git(Rotalar.anaEkran(rol)) }, geri = { nav.popBackStack() })
             }
-            composable(Rotalar.SAHA) { SahaEkrani() }
+            composable(Rotalar.SAHA) { SahaEkrani(yolFormu = yolFormu, yolFormuDegisti = { yolFormu = it }) }
             composable(Rotalar.SOFOR) { SoforEkrani() }
-            composable(Rotalar.HESAP) { HesapEkrani(cikildi = { git(Rotalar.HERKES) }) }
+            composable(Rotalar.KOORDINATOR) { KoordinatorEkrani() }
+            composable(Rotalar.HESAP) { HesapEkrani(cikildi = { katman = HerkesKatmani.HEPSI; git(Rotalar.HERKES) }) }
             // İhtiyaç formu, kapalı yol ve durak detayı ayrı rota değil, ekranların alt sayfası (mobile/README "Ekranlar").
         }
     }
