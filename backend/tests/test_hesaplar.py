@@ -80,3 +80,26 @@ def test_koordinator_olmayan_onaylayamaz(istemci):
     oturum = giris(istemci, "sofor.ali", SOFOR["parola"])
     assert istemci.post(f"/hesaplar/{hesap['hesap_id']}/onay", headers=oturum).status_code == 403
     assert istemci.get("/hesaplar").status_code == 401
+
+
+def test_bos_veritabanina_ayni_anda_gelen_hesap_istekleri_hata_vermez(istemci):
+    """Kübra'nın #125 incelemesi: her istek koordinatörü eklemeye çalışıyordu, 6 istekten 5'i 500 veriyordu."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def ac(i):
+        return istemci.post("/hesaplar", json={**SAHA, "kullanici_adi": f"saha.{i}"}).status_code
+
+    with ThreadPoolExecutor(max_workers=6) as havuz:
+        durumlar = list(havuz.map(ac, range(6)))
+    assert durumlar == [201] * 6
+    koordinator = giris(istemci, "koordinator", "temsili")
+    assert len(istemci.get("/hesaplar", headers=koordinator).json()) == 6
+
+
+def test_koordinator_parolasi_verilmezse_uyari_var(monkeypatch):
+    from app import hesaplar
+    monkeypatch.delenv("YARDIMROTA_KOORDINATOR_PAROLA", raising=False)
+    assert "YARDIMROTA_KOORDINATOR_PAROLA" in hesaplar.parola_uyarisi()
+    monkeypatch.setenv("YARDIMROTA_KOORDINATOR_PAROLA", "baska-parola")
+    assert hesaplar.parola_uyarisi() is None
+    assert hesaplar.koordinator_parolasi() == "baska-parola"

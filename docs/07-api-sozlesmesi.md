@@ -282,7 +282,9 @@ Yanıt parolasız hesaptır: `{ "hesap_id": 2, "kullanici_adi": "sofor.ali", "ro
 | Hesap onaysız: bildirim plana girmez | 403 | `hesap_onaysiz` |
 | Rol uygun değil: ihtiyacı saha görevlisi, teslimatı şoför gönderir | 403 | `yetki_yok` |
 
-Telefon 401 ve 403 alınca tekrar denemez, kaydı **hatalı** işaretler (genel kural). Parolalar PBKDF2-SHA256 ile tuzlu özet olarak saklanır; belirteçlerin yalnızca özeti tutulur. Bağlantı henüz HTTP; gerçek kullanımda HTTPS gerekir.
+Telefon `oturum_gerekli`, `oturum_gecersiz` ve `hesap_onaysiz` alınca kaydı **silmez ve hatalı da işaretlemez, bekletir**: kişi giriş yapınca ya da hesap onaylanınca kayıt gönderilir ve bir kez işlenir. Bu hatalar kaydın değil kişinin durumudur; kayıt kaybolmamalı. `giris_hatali` ve `yetki_yok` genel kurala uyar: tekrar denenmez, kayıt hatalı işaretlenir.
+
+Bilinen sınır: `YARDIMROTA_ZORUNLU_GIRIS=1` iken de `POST /senaryolar` ve `POST /planlar` girişsiz çalışır (test ve koordinatör araçları). Koordinatör parolası `YARDIMROTA_KOORDINATOR_PAROLA` ile verilir; verilmezse sunucu açılışta uyarı yazar. Parolalar PBKDF2-SHA256 ile tuzlu özet olarak saklanır; belirteçlerin yalnızca özeti tutulur. Bağlantı henüz HTTP; gerçek kullanımda HTTPS gerekir.
 
 ## Rota güncellemesi
 

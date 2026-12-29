@@ -4,11 +4,13 @@
 - Giriş bir kez internetle yapılır; telefon belirteci saklar ve kayıtlarla gönderir.
 - Belirteçli kayıt onaysız hesaptan gelirse 403 `hesap_onaysiz`: bildirim plana girmez.
 - Geçiş dönemi: belirteçsiz kayıtlar eskisi gibi kabul edilir (ZORUNLU_GIRIS ile kapatılır).
-- Koordinatör hesabı temsilidir: kullanıcı adı `koordinator`, parola YARDIMROTA_KOORDINATOR_PAROLA (yoksa `temsili`).
+- Koordinatör hesabı temsilidir: kullanıcı adı `koordinator`, parola YARDIMROTA_KOORDINATOR_PAROLA (yoksa `temsili`;
+  sunucu açılışta uyarır, çünkü bu parola depoda açıkça yazıyor).
 """
 import hashlib
 import hmac
 import json
+import logging
 import os
 import secrets
 import sqlite3
@@ -22,6 +24,7 @@ from pydantic import BaseModel, Field, model_validator
 from . import depo
 
 router = APIRouter()
+gunluk = logging.getLogger(__name__)
 
 Rol = Literal["sofor", "saha"]
 YINELEME = 200_000  # PBKDF2 tur sayısı
@@ -104,12 +107,34 @@ def _belirtec_ozeti(belirtec: str) -> str:
     return hashlib.sha256(belirtec.encode()).hexdigest()
 
 
+VARSAYILAN_KOORDINATOR_PAROLASI = "temsili"
+
+
+def koordinator_parolasi() -> str:
+    return os.environ.get("YARDIMROTA_KOORDINATOR_PAROLA") or VARSAYILAN_KOORDINATOR_PAROLASI
+
+
+def parola_uyarisi() -> str | None:
+    """Parola verilmediyse uyarı metni; sunucu açılırken (modül yüklenince) günlüğe bir kez yazılır."""
+    if os.environ.get("YARDIMROTA_KOORDINATOR_PAROLA"):
+        return None
+    return (f"YARDIMROTA_KOORDINATOR_PAROLA verilmedi: koordinatör parolası depoda yazan "
+            f"'{VARSAYILAN_KOORDINATOR_PAROLASI}'. Yalnızca gösterim içindir, gerçek kullanımda parola verin.")
+
+
+if (_uyari := parola_uyarisi()) is not None:
+    gunluk.warning(_uyari)
+
+
 def _hazirla(db) -> None:
     db.executescript(SEMA)
     if db.execute("SELECT 1 FROM hesaplar WHERE rol = 'koordinator'").fetchone() is None:
-        parola = os.environ.get("YARDIMROTA_KOORDINATOR_PAROLA", "temsili")
-        db.execute("INSERT INTO hesaplar (kullanici_adi, rol, parola, onayli, bilgi, olusturma) VALUES (?, ?, ?, 1, ?, ?)",
-                   ("koordinator", "koordinator", _parola_sakla(parola), '{"ad": "Koordinatör (temsili)"}', _simdi()))
+        # Boş veritabanına aynı anda gelen istekler de buraya girebilir: kullanici_adi UNIQUE olduğu için
+        # OR IGNORE ile yalnızca biri ekler, diğerleri hata vermez (Kübra'nın #125 incelemesi).
+        db.execute("INSERT OR IGNORE INTO hesaplar (kullanici_adi, rol, parola, onayli, bilgi, olusturma) "
+                   "VALUES (?, ?, ?, 1, ?, ?)",
+                   ("koordinator", "koordinator", _parola_sakla(koordinator_parolasi()),
+                    '{"ad": "Koordinatör (temsili)"}', _simdi()))
 
 
 def _simdi() -> str:
