@@ -85,6 +85,14 @@ class OlcumKaydiTest {
     }
 
     @Test
+    fun teslimat_kaydedilince_ve_iletilince_ayni_kimlikle_yazilir() = runTest(dispatcher) {
+        depo.teslimatKaydet("p-sahte", "A1", "N01", Miktarlar(suL = 100.0))
+        assertEquals("teslimat_kaydedildi t=5000 id=k1", satirlar.single())
+        Senkronizator(dao, SahteApiServisi(gecikmeMs = 0)).calistir()
+        assertEquals("teslimat_iletildi t=5000 id=k1 http=201", satirlar.single { it.startsWith("teslimat_iletildi ") })
+    }
+
+    @Test
     fun reddedilen_kayit_yazilir() = runTest(dispatcher) {
         depo.ihtiyacKaydet("ornek", "N99", 40, "kritik", Miktarlar(suL = 100.0))
         val api = SahteApiServisi(gecikmeMs = 0)

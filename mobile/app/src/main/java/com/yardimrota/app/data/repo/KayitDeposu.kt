@@ -55,6 +55,7 @@ class KayitDeposu(
     suspend fun teslimatKaydet(planId: String, aracId: String, noktaId: String, teslimEdilen: Miktarlar): String {
         val id = yeniKimlik()
         ekle(id, KayitTuru.TESLIMAT, TeslimatIstegi(id, planId, aracId, noktaId, teslimEdilen, simdi()))
+        OlcumKaydi.olay(OlcumKaydi.TESLIMAT_KAYDEDILDI, "id=$id")
         return id
     }
 

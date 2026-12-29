@@ -186,23 +186,29 @@ Rota değişmeyen bir kapanmada sürüm artmaz, o deneme "yeni rota gelmedi" gö
 
 ## T4 ölçümü (çevrimdışı kayıt)
 
-Uygulama her ihtiyaç kaydında ve kaydın sunucuya ulaşmasında `YardimRotaT3` etiketiyle bir satır yazar (`ihtiyac_kaydedildi`, `ihtiyac_iletildi`, reddedilirse `kayit_reddedildi`). `araclar/t4_say.py` telefondaki kayıt kimliklerini sunucunun veritabanıyla (`backend/yardimrota.db`) eşleştirir. Sunucu aynı bilgisayarda çalışmalıdır.
+Uygulama ihtiyaç, yol kapanması ve teslimat için `YardimRotaT3` etiketiyle kaydetme, iletim ve ret olaylarını yazar. Teslimat ölçümünden önce şoför telefonuna bu olayları içeren sürümü kurun. Bekleyen kayıtları önce eşitleyin. `araclar/t4_say.py` her kimliği ve kayıt türünü sunucunun SQLite dosyasındaki `saha_kayitlari` tablosuyla, teslimatları ayrıca `teslimatlar` tablosuyla karşılaştırır. Dosyayı salt okunur açar.
 
 1. Saha telefonu USB ile bağlanır, uygulama sunucuya bağlı açılır ve noktalar görünür.
-2. `python araclar/t4_say.py SAHA_SERI --temizle`
+2. Ayrı bir deneme başlatın. `--temizle` seçili cihazların **tüm logcat geçmişini** siler. Önce varsa T3 ve diğer ölçüm kanıtlarını saklayın. Alternatif olarak yalnızca deneme aralığına ait günlük dosyalarıyla çalışın.
 3. Uçak modu açılır, 20 ihtiyaç kaydı girilir ("20 kayıt gönderilmeyi bekliyor" görünür). Uçak modu kapatılır, "Güncel" yazısı beklenir.
 4. `python araclar/t4_say.py SAHA_SERI` telefonda oluşan, sunucuya ulaşan ve eksik kayıtları sayar. Veritabanı başka yerdeyse `--db YOL`.
 
-Örnek çıktı (emülatör ve yerel sunucu, S1, 20 kayıt; bağlantı gelince 6 sn içinde hepsi iletildi):
+### Karma deneme
+
+S1'de şoförün rotasını ve saha listesini bağlantı varken yükleyin. İki telefonda uçak modunda kayıt girin. Bağlantı geri geldiğinde her iki cihazdaki kuyrukların boşalmasını bekleyin. Komutları `mobile/` dizininde çalıştırın.
 
 ```text
-Telefonda oluşan ihtiyaç kaydı : 20 (20 benzersiz kimlik, beklenen 20)
-Sunucuda bulunan             : 20
-Eksik                        : 0
-Tekrar (sunucuda)            : 0 (cihaz_kayit_id birincil anahtar)
-Aynı kimliğin yineli iletimi : 0 (sunucu ikinci kez işlemedi)
-
-T4: geçti · ölçüt 20 benzersiz kayıt, 0 eksik, 0 tekrar
+python araclar/t4_say.py SAHA_SERI SOFOR_SERI --beklenen 20 --yol 1 --teslimat 1 --csv t4-karma.csv
+python araclar/t4_say.py SAHA_SERI SOFOR_SERI --beklenen 4 --yol 2 --teslimat 2 --csv t4-ek.csv
 ```
 
-Eksik bir kayıt varsa kimliği ve nedeni (hiç iletilmedi, sunucu reddetti, iletildi ama sunucuda yok) ayrıca yazılır.
+`--beklenen` toplam hedeftir. İlk örnek 18 ihtiyaç, 1 kapanma ve 1 teslimat, ikinci örnek yalnızca 2 kapanma ve 2 teslimat bekler. Hedefleri denemeden önce belirleyin. T3 bildirimlerini aynı sayım aralığına dahil etmeyin.
+
+Telefon bağlamadan, aynı denemenin UTF-8 logcat dosyaları ve sunucu veritabanıyla da sayım yapılabilir.
+
+```text
+python araclar/t4_say.py --gunluk saha.log --gunluk sofor.log --db test.db --beklenen 4 --yol 2 --teslimat 2 --csv t4-dosya.csv
+python -m unittest discover -s araclar -p test_t4_say.py
+```
+
+Çıktıdaki Markdown tablosunu rapora kopyalayabilirsiniz. CSV'de yalnızca tür bazında sayılar ve toplam bulunur. Araç eski CSV'nin üzerine yazmaz. Eksik sütunu, cihazda görülen ama sunucuda doğru türle bulunamayan kimlikleri sayar. Cihazda hiç oluşmayan kayıtlar hedef ve benzersiz sayılarının farkından anlaşılır. Yineli iletim, aynı kimlik için fazladan başarılı gönderim olayıdır ve tek başına testi başarısız kılmaz. Tekrar kontrolü kimliğe dayanır. Farklı kimliklerle aynı içeriği göndermek ayrı kayıt sayılır. Çıkış kodları başarı için 0, ölçüt karşılanmadığında 1, kullanım veya dosya hatasında 2'dir.
