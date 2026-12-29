@@ -52,9 +52,12 @@ class TelsizMerkezi(
     /** Bu oturumda telsizle gelen kapanmalar, geliş sırasıyla. */
     val kapanmalar: StateFlow<List<TelsizKapanmasi>> = _kapanmalar
 
-    private val _guvenlikler = MutableStateFlow<Map<String, Boolean>>(emptyMap())
-    /** Telsizle gelen son güvenlik durumu: nokta → güvenli mi (#109). Aynı noktada en yeni mesaj geçerli. */
-    val guvenlikler: StateFlow<Map<String, Boolean>> = _guvenlikler
+    private val _guvenlikler = MutableStateFlow<Map<String, TelsizGuvenligi>>(emptyMap())
+    /**
+     * Telsizle gelen son güvenlik durumu, mesaj zamanıyla (#109). Aynı noktada en yeni mesaj geçerli. Zaman,
+     * alan tarafın kendi bildirimiyle karşılaştırabilmesi için verilir (Kübra'nın #114 incelemesi).
+     */
+    val guvenlikler: StateFlow<Map<String, TelsizGuvenligi>> = _guvenlikler
     private val guvenlikZamani = HashMap<String, Long>()
 
     /** Telsiz kanalı var ve bağlı mı (ekranda gösterilebilir). */
@@ -111,7 +114,7 @@ class TelsizMerkezi(
             is Icerik.NoktaGuvenligi -> synchronized(guvenlikZamani) {
                 if ((guvenlikZamani[icerik.noktaId] ?: Long.MIN_VALUE) > mesaj.zaman) return  // daha yenisi geldi
                 guvenlikZamani[icerik.noktaId] = mesaj.zaman
-                _guvenlikler.update { it + (icerik.noktaId to icerik.guvenli) }
+                _guvenlikler.update { it + (icerik.noktaId to TelsizGuvenligi(icerik.guvenli, mesaj.zaman)) }
             }
             is Icerik.Ihtiyac -> Unit
         }
@@ -133,3 +136,6 @@ class TelsizMerkezi(
     private fun cozulmus(liste: CihazAnahtarlariDto): List<ByteArray> =
         liste.anahtarlar.mapNotNull { runCatching { Base64.getDecoder().decode(it.acikAnahtar) }.getOrNull() }
 }
+
+/** Telsizle gelen güvenlik bildirimi: [zamanSn] mesajın gönderildiği an (Unix saniyesi). */
+data class TelsizGuvenligi(val guvenli: Boolean, val zamanSn: Long)

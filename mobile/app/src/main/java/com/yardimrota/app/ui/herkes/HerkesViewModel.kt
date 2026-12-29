@@ -147,7 +147,10 @@ class HerkesViewModel(
             s.onemliYerler.orEmpty().mapNotNull { y ->
                 val tur = when (y.tur) { "hastane" -> YerTuru.HASTANE; "karakol" -> YerTuru.KARAKOL; else -> null }
                 tur?.let { Hedef(y.id, y.ad, it, y.konum, durumBilinmiyor = y.durum != "acik") }
-            } + s.ihtiyacNoktalari.map { Hedef(it.id, it.ad, YerTuru.TOPLANMA, it.konum) } +
+            } + s.ihtiyacNoktalari
+                // Güvensiz bildirilen toplanma alanı önerilmez (Kübra'nın #114 incelemesi)
+                .filter { it.id !in s.guvensizNoktalar.orEmpty() }
+                .map { Hedef(it.id, it.ad, YerTuru.TOPLANMA, it.konum) } +
                 s.depolar.map { Hedef(it.id, it.ad, YerTuru.DAGITIM, it.konum) } +
                 s.sehirCikislari.orEmpty().map { Hedef(it.id, it.ad, YerTuru.CIKIS, it.konum) }
 

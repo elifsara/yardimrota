@@ -22,6 +22,10 @@ interface BekleyenKayitDao {
     @Query("SELECT * FROM bekleyen_kayitlar WHERE kaliciHata IS NOT NULL ORDER BY olusturmaZamani")
     fun hataliAkisi(): Flow<List<BekleyenKayit>>
 
+    /** Kayıt hâlâ gönderilmeyi bekliyor mu (silinmedi ve hatalı değil). */
+    @Query("SELECT COUNT(*) FROM bekleyen_kayitlar WHERE cihazKayitId = :id AND kaliciHata IS NULL")
+    suspend fun bekleyenMi(id: String): Int
+
     @Query("DELETE FROM bekleyen_kayitlar WHERE cihazKayitId = :id")
     suspend fun sil(id: String)
 

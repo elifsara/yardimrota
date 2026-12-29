@@ -89,18 +89,25 @@ class SoforViewModel(
     /** Telsizle gelen kapanmalar (TelsizMerkezi.kapanmalar). */
     private val telsizKapanmalari: Flow<List<TelsizKapanmasi>> = emptyFlow(),
     /** Telsizle gelen nokta güvenliği (TelsizMerkezi.guvenlikler). */
-    private val telsizGuvenlikleri: Flow<Map<String, Boolean>> = emptyFlow(),
+    private val telsizGuvenlikleri: Flow<Map<String, com.yardimrota.app.telsiz.TelsizGuvenligi>> = emptyFlow(),
     /** Telefondaki sokak ağı; indirilmediyse null ve rota telefonda yenilenmez. */
     private val sokakAgi: suspend () -> SokakAgi? = { null },
-    private val hesapDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default
+    private val hesapDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
+    private val saat: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
     private val _durum = MutableStateFlow(SoforDurumu())
     val durum: StateFlow<SoforDurumu> = _durum.asStateFlow()
     private var izleme: Job? = null
     private var telsizdenGelen: List<List<Double>> = emptyList()
-    /** Bu telefonun ve telsizin son güvenlik bildirimi: nokta → güvenli mi. */
-    private var yerelGuvenlik: Map<String, Boolean> = emptyMap()
+    /**
+     * Bu telefonun ve telsizin son güvenlik bildirimi, nokta başına en yenisi (Kübra'nın #114 incelemesi):
+     * - zamanlar karşılaştırılır: telsizle gelen eski mesaj şoförün daha yeni bildirimini ezmez;
+     * - bu telefonun bildirimi ([GuvenlikBildirimi.kayitId] dolu) yalnızca sunucuya ulaşana kadar geçerlidir;
+     *   ulaşınca [GuvenlikBildirimi.sunucuda] işaretlenir ve sunucunun listesi (`guvensiz_noktalar`) geçerli olur.
+     *   Silinmez: zamanı, ondan eski telsiz mesajlarının yeniden uygulanmasını engeller.
+     */
+    private var yerelGuvenlik: Map<String, GuvenlikBildirimi> = emptyMap()
     /** Güvensiz olduğu için rotadan çıkarılan duraklar (yükleriyle); güvenli olunca geri eklenir. */
     private val bekleyenDuraklar = LinkedHashMap<String, com.yardimrota.app.data.remote.DurakDto>()
     private val telsizKilidi = Mutex()
@@ -110,7 +117,13 @@ class SoforViewModel(
         viewModelScope.launch { senaryoyuYukle() }
         viewModelScope.launch {
             telsizGuvenlikleri.collect { harita ->
-                yerelGuvenlik = yerelGuvenlik + harita
+                telsizKilidi.withLock {
+                    yerelGuvenlik = yerelGuvenlik + harita.mapNotNull { (nokta, t) ->
+                        val zamanMs = t.zamanSn * 1000
+                        if ((yerelGuvenlik[nokta]?.zamanMs ?: Long.MIN_VALUE) >= zamanMs) null
+                        else nokta to GuvenlikBildirimi(t.guvenli, zamanMs)
+                    }
+                }
                 telsizUygula()
             }
         }
@@ -158,10 +171,18 @@ class SoforViewModel(
      * Rotadaki güvensiz durak telefonda çıkarılır; yeniden güvenli olunca bekleyen durak geri eklenir.
      */
     private suspend fun guvenligiUygula() {
+        val ulasan = yerelGuvenlik.filterValues { b ->
+            !b.sunucuda && b.kayitId != null && !kayitDeposu.bekliyorMu(b.kayitId)
+        }
+        if (ulasan.isNotEmpty()) {
+            yerelGuvenlik = yerelGuvenlik + ulasan.mapValues { it.value.copy(sunucuda = true) }
+            senaryoyuYukle()  // sunucu bildirimi işledi: güncel listesi geçerli
+        }
         val d = _durum.value
         val s = d.senaryo ?: return
-        val guvenli = yerelGuvenlik.filterValues { it }.keys
-        val guvensiz = (s.guvensizNoktalar.orEmpty().toSet() + yerelGuvenlik.filterValues { !it }.keys) - guvenli
+        val gecerli = yerelGuvenlik.filterValues { !it.sunucuda }
+        val guvenli = gecerli.filterValues { it.guvenli }.keys
+        val guvensiz = (s.guvensizNoktalar.orEmpty().toSet() + gecerli.filterValues { !it.guvenli }.keys) - guvenli
         if (guvensiz != d.guvensizNoktalar) _durum.update { it.copy(guvensizNoktalar = guvensiz) }
         val rota = d.rota ?: return
         if (s.yolAgi != "sokak") return
@@ -188,9 +209,10 @@ class SoforViewModel(
 
     /** Şoför durağı güvensiz ([guvenli] false) ya da yeniden güvenli bildirir. Kuyruğa yazılır, telsizle yayınlanır. */
     fun guvenlikBildir(noktaId: String, guvenli: Boolean) {
-        yerelGuvenlik = yerelGuvenlik + (noktaId to guvenli)
+        val zaman = saat()
         viewModelScope.launch {
-            kayitDeposu.noktaGuvenligiKaydet(senaryoId, noktaId, guvenli)
+            val id = kayitDeposu.noktaGuvenligiKaydet(senaryoId, noktaId, guvenli)
+            telsizKilidi.withLock { yerelGuvenlik = yerelGuvenlik + (noktaId to GuvenlikBildirimi(guvenli, zaman, id)) }
             telsizUygula()
         }
     }
@@ -305,3 +327,11 @@ class SoforViewModel(
         }
     }
 }
+
+/**
+ * Bir noktanın güvenlik bildirimi. [kayitId]: bu telefonun kuyruktaki kaydı; telsizle gelende null.
+ * [sunucuda]: kayıt sunucuya ulaştı; artık sunucunun listesi geçerli.
+ */
+internal data class GuvenlikBildirimi(
+    val guvenli: Boolean, val zamanMs: Long, val kayitId: String? = null, val sunucuda: Boolean = false
+)

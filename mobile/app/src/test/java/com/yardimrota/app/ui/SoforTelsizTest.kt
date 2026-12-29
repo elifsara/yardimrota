@@ -13,6 +13,7 @@ import com.yardimrota.app.data.remote.SenaryoDto
 import com.yardimrota.app.data.repo.KayitDeposu
 import com.yardimrota.app.data.repo.OnbellekliVeri
 import com.yardimrota.app.rota.SokakAgi
+import com.yardimrota.app.telsiz.TelsizGuvenligi
 import com.yardimrota.app.telsiz.TelsizKapanmasi
 import com.yardimrota.app.ui.sofor.SoforViewModel
 import kotlinx.coroutines.Dispatchers
@@ -52,10 +53,13 @@ class SoforTelsizTest {
     private val kapanma = ornek.getAsJsonArray("yeni_kapali")[0].asJsonArray.map { it.asDouble }
 
     private var sunucuKapali = emptyList<List<Double>>()
+    private var sunucuGuvensiz = emptyList<String>()
+    private var simdi = 1_000_000L
     private var sunucuRotasi = rota("once")
     private var surum = 1
     private val api = object : ApiServisi by SahteApiServisi(0) {
-        override suspend fun senaryo(senaryoId: String) = senaryo.copy(kapaliSokaklar = sunucuKapali)
+        override suspend fun senaryo(senaryoId: String) =
+            senaryo.copy(kapaliSokaklar = sunucuKapali, guvensizNoktalar = sunucuGuvensiz)
         override suspend fun aktifPlan(senaryoId: String) = AktifPlanDto("p1", surum, listOf("A1"))
         override suspend fun rota(planId: String, aracId: String) = sunucuRotasi
     }
@@ -64,13 +68,20 @@ class SoforTelsizTest {
     @Before fun kur() = Dispatchers.setMain(dispatcher)
     @After fun temizle() = Dispatchers.resetMain()
 
-    private val guvenlik = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    private val guvenlik = MutableStateFlow<Map<String, TelsizGuvenligi>>(emptyMap())
     private val dao = SahteDao()
 
     private fun vm() = SoforViewModel(
         OnbellekliVeri(api, SahteOnbellekDao()), KayitDeposu(dao, {}), senaryo.id, kontrolAraligiMs = 1_000,
-        telsizKapanmalari = telsiz, telsizGuvenlikleri = guvenlik, sokakAgi = { ag }, hesapDispatcher = dispatcher
+        telsizKapanmalari = telsiz, telsizGuvenlikleri = guvenlik, sokakAgi = { ag }, hesapDispatcher = dispatcher,
+        saat = { simdi }
     )
+
+    /** Test başarısız olsa da ekranın yoklama döngüsü kapanır; yoksa runTest bitmez. */
+    private inline fun vmIle(blok: (SoforViewModel) -> Unit) {
+        val vm = vm()
+        try { blok(vm) } finally { vm.viewModelScope.cancel() }
+    }
 
     private fun sira(r: RotaDto?) = r!!.duraklar.map { it.noktaId }
 
@@ -140,10 +151,60 @@ class SoforTelsizTest {
         assertTrue(vm.durum.value.telsizleYenilendi)
         assertEquals(com.yardimrota.app.data.local.KayitTuru.NOKTA_GUVENLIGI, dao.kayitlar.value.single().tur)
 
-        guvenlik.value = mapOf(nokta to true)  // saha görevlisi telsizle "yeniden güvenli" dedi
+        guvenlik.value = mapOf(nokta to TelsizGuvenligi(true, simdi / 1000 + 60))  // saha görevlisi telsizle "yeniden güvenli" dedi
         dispatcher.scheduler.runCurrent()
         assertEquals(once.sorted(), sira(vm.durum.value.rota).sorted())
         assertTrue(nokta !in vm.durum.value.guvensizNoktalar)
         vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun bildirim_sunucuya_ulasinca_sunucunun_yeniden_guvenli_bilgisi_gecerli() = runTest(dispatcher) {
+        // Kübra'nın #114 incelemesi, 1. madde
+        vmIle { vm ->
+            vm.aracSec("A1")
+            dispatcher.scheduler.runCurrent()
+            val nokta = sira(vm.durum.value.rota)[1]
+            vm.guvenlikBildir(nokta, guvenli = false)
+            dispatcher.scheduler.runCurrent()
+            assertTrue(nokta !in sira(vm.durum.value.rota))
+
+            // Kayıt sunucuya ulaştı; sonra sunucuda nokta yeniden güvenli oldu ve rota durakla geldi
+            dao.sil(dao.kayitlar.value.single().cihazKayitId)
+            sunucuGuvensiz = emptyList(); sunucuRotasi = rota("once"); surum = 2
+            dispatcher.scheduler.advanceTimeBy(1_001); dispatcher.scheduler.runCurrent()
+            assertTrue(nokta in sira(vm.durum.value.rota))
+            assertTrue(nokta !in vm.durum.value.guvensizNoktalar)
+        }
+    }
+
+    @Test
+    fun baska_noktanin_telsiz_mesaji_soforun_daha_yeni_bildirimini_silmez() = runTest(dispatcher) {
+        // Kübra'nın #114 incelemesi, 2. madde
+        vmIle { vm ->
+            vm.aracSec("A1")
+            dispatcher.scheduler.runCurrent()
+            val duraklar = sira(vm.durum.value.rota)
+            val nokta = duraklar[1]
+            guvenlik.value = mapOf(nokta to TelsizGuvenligi(true, simdi / 1000 - 600))  // 10 dk önce: güvenli
+            dispatcher.scheduler.runCurrent()
+            vm.guvenlikBildir(nokta, guvenli = false)  // şoför şimdi: güvensiz
+            dispatcher.scheduler.runCurrent()
+            assertTrue(nokta !in sira(vm.durum.value.rota))
+
+            val baska = duraklar.last()
+            guvenlik.value = guvenlik.value + (baska to TelsizGuvenligi(true, simdi / 1000 + 60))
+            dispatcher.scheduler.runCurrent()
+            assertTrue(nokta !in sira(vm.durum.value.rota))
+            assertTrue(nokta in vm.durum.value.guvensizNoktalar)
+
+            // Bildirim sunucuya ulaştıktan sonra da eski telsiz mesajı yeniden uygulanmaz
+            dao.sil(dao.kayitlar.value.single().cihazKayitId)
+            sunucuGuvensiz = listOf(nokta); surum = 2
+            dispatcher.scheduler.advanceTimeBy(1_001); dispatcher.scheduler.runCurrent()
+            guvenlik.value = guvenlik.value + ("N99" to TelsizGuvenligi(true, simdi / 1000 + 120))
+            dispatcher.scheduler.runCurrent()
+            assertTrue(nokta in vm.durum.value.guvensizNoktalar)
+        }
     }
 }

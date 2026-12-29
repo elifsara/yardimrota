@@ -66,4 +66,14 @@ class HerkesViewModelTest {
         assertNotNull(vm.durum.value.seciliRota)
         assertTrue(vm.durum.value.seciliRota!!.cizgi != rota.cizgi)
     }
+
+    @Test
+    fun guvensiz_toplanma_alani_onerilmez() {
+        // Kübra'nın #114 incelemesi, 3. madde
+        val hepsi = HerkesViewModel.hedefler(s1).filter { it.tur == YerTuru.TOPLANMA }.map { it.id }
+        assertTrue("N01" in hepsi)
+        val guvensizli = HerkesViewModel.hedefler(s1.copy(guvensizNoktalar = listOf("N01")))
+            .filter { it.tur == YerTuru.TOPLANMA }.map { it.id }
+        assertEquals(hepsi - "N01", guvensizli)
+    }
 }

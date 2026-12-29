@@ -63,6 +63,9 @@ class KayitDeposu(
         return id
     }
 
+    /** [id]'li kayıt sunucuya henüz ulaşmadı mı. Ulaştıysa (ya da reddedildiyse) false. */
+    suspend fun bekliyorMu(id: String): Boolean = dao.bekleyenMi(id) > 0
+
     suspend fun teslimatKaydet(planId: String, aracId: String, noktaId: String, teslimEdilen: Miktarlar): String {
         val id = yeniKimlik()
         ekle(id, KayitTuru.TESLIMAT, TeslimatIstegi(id, planId, aracId, noktaId, teslimEdilen, simdi()))
