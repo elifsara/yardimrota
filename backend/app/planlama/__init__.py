@@ -136,10 +136,11 @@ def nokta_guvenligi(senaryo: Senaryo, plan: dict, nokta_id: str, guvenli: bool,
                     teslim_edilen: set[tuple[str, str]]) -> list[str]:
     """Nokta güvensiz bildirildi (`guvenli` False) ya da yeniden güvenli (#109).
 
-    Güvensiz: noktaya yük taşıyan aracın kalan rotasından durak çıkar, kalan duraklar yeniden sıralanır. Yük
-    araçta kalır ve `plan["guvensiz_duraklar"]` altında tutulur; talep karşılanmayan sayılır.
-    Yeniden güvenli: bekleyen yük aynı araca geri eklenir ve kalan duraklar yeniden sıralanır. Teslim edilen
-    duraklar değişmez. `plan` yerinde değişir, rotası değişen araçlar döner.
+    Güvensiz: noktaya yük taşıyan **her** aracın kalan rotasından durak çıkar, kalan duraklar yeniden sıralanır.
+    Yük araçta kalır ve `plan["guvensiz_duraklar"][nokta][arac]` altında tutulur; talep karşılanmayan sayılır.
+    Yeniden güvenli: her aracın bekleyen yükü aynı araca geri eklenir ve kalan duraklar yeniden sıralanır. Durak
+    rotadan çıktıktan sonra teslim edildiyse (çevrimdışı şoför) geri eklenmez. Teslim edilen duraklar değişmez.
+    `plan` yerinde değişir, rotası değişen araçlar döner.
     """
     basla = time.perf_counter()
     harita = harita_olustur(senaryo)
@@ -152,9 +153,13 @@ def nokta_guvenligi(senaryo: Senaryo, plan: dict, nokta_id: str, guvenli: bool,
         gecmis = [d for d in rota["duraklar"] if (arac.id, d["nokta_id"]) in teslim_edilen]
         yukler = {d["nokta_id"]: d["yuk"] for d in rota["duraklar"] if (arac.id, d["nokta_id"]) not in teslim_edilen}
         if not guvenli and nokta_id in yukler:
-            bekleyen[nokta_id] = {"arac_id": arac.id, "yuk": yukler.pop(nokta_id)}
-        elif guvenli and bekleyen.get(nokta_id, {}).get("arac_id") == arac.id:
-            yukler[nokta_id] = bekleyen.pop(nokta_id)["yuk"]
+            bekleyen.setdefault(nokta_id, {})[arac.id] = yukler.pop(nokta_id)
+        elif guvenli and arac.id in bekleyen.get(nokta_id, {}):
+            yuk = bekleyen[nokta_id].pop(arac.id)
+            if (arac.id, nokta_id) in teslim_edilen:  # rotadan çıktıktan sonra teslim edilmiş: geri gelmez
+                rotalar.append(rota)
+                continue
+            yukler[nokta_id] = yuk
         else:
             rotalar.append(rota)
             continue
@@ -162,6 +167,8 @@ def nokta_guvenligi(senaryo: Senaryo, plan: dict, nokta_id: str, guvenli: bool,
         sira = sirala(harita, yer, arac.hiz_kmsa, {n: oncelik[n] for n in yukler})
         rotalar.append(rota_ciktisi(harita, arac, [(n, yukler[n]) for n in sira], gecmis))
         degisen.append(arac.id)
+    if guvenli and not bekleyen.get(nokta_id, True):
+        del bekleyen[nokta_id]
     if degisen:
         plan.update(araclar=rotalar, **ozet(senaryo, rotalar, time.perf_counter() - basla))
     return degisen

@@ -187,8 +187,8 @@ YR1;I;s1;k3dfXuFQ;8;1798470100;N04,k,120,400,24,120,6;<86 harf>
 { "cihaz_kayit_id": "…", "senaryo_id": "s1", "nokta_id": "N04", "guvenli": false, "zaman": "2027-02-01T10:15:00+03:00" }
 ```
 
-- `guvenli: false`: Nokta güvensiz, oraya araç gönderilmez. Aktif planda noktaya yük taşıyan aracın kalan rotasından durak çıkar, kalan duraklar yeniden sıralanır, `surum` artar. Yük araçta kalır ve plandaki `guvensiz_duraklar` altında tutulur: `{ "N04": { "arac_id": "A1", "yuk": {…} } }`. Talep `karsilanmayan` listesinde görünür.
-- `guvenli: true`: Bekleyen yük aynı araca geri eklenir, kalan duraklar yeniden sıralanır.
+- `guvenli: false`: Nokta güvensiz, oraya araç gönderilmez. Aktif planda noktaya yük taşıyan **her** aracın kalan rotasından durak çıkar, kalan duraklar yeniden sıralanır, `surum` artar. Yük araçta kalır ve plandaki `guvensiz_duraklar` altında nokta ve araç başına tutulur: `{ "N04": { "A1": {…yük…}, "A3": {…yük…} } }`. Talep `karsilanmayan` listesinde görünür.
+- `guvenli: true`: Her aracın bekleyen yükü aynı araca geri eklenir, kalan duraklar yeniden sıralanır. Durak rotadan çıktıktan sonra o araç için teslimat işlendiyse (çevrimdışı şoför) durak geri eklenmez.
 - Teslim edilmiş durak değişmez. Yeni üretilen plan güvensiz noktaya araç göndermez.
 - Güvensiz noktalar senaryonun `guvensiz_noktalar` listesinde durur (`GET /senaryolar/{id}`).
 - Noktanın daha yeni bir güvenlik bildirimi varsa eski kayıt saklanır ama durumu değiştirmez. Durum zaten bildirilen gibiyse de bir şey değişmez.

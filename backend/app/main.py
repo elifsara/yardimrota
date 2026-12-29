@@ -7,6 +7,9 @@ import base64
 import hashlib
 from functools import lru_cache
 from pathlib import Path
+
+
+import json
 from threading import Lock
 
 from fastapi import FastAPI, Request
@@ -359,11 +362,13 @@ def nokta_guvenligi_bildir(kayit: NoktaGuvenligi) -> JSONResponse:
         plan = depo.aktif_plan(db, senaryo.id)
         if plan is None:
             return {"etkilenen_araclar": []}
+        bekleyen_once = json.dumps(plan.get("guvensiz_duraklar", {}), sort_keys=True)
         degisen = planlama.nokta_guvenligi(senaryo, plan, kayit.nokta_id, kayit.guvenli,
                                            depo.teslim_edilenler(db, plan["plan_id"]))
         if degisen:
             plan["surum"] += 1
-            depo.plan_guncelle(db, plan)
+        if degisen or json.dumps(plan.get("guvensiz_duraklar", {}), sort_keys=True) != bekleyen_once:
+            depo.plan_guncelle(db, plan)  # rota değişmese de bekleyen yük listesi değişmiş olabilir
         return {"etkilenen_araclar": degisen}
     return _tek_kez(kayit, "nokta_guvenligi", isle)
 
