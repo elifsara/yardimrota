@@ -55,6 +55,8 @@ android {
     }
     // Gösterim hesapları tek yerde: data/demo/hesaplar.json (sahte sunucu okur, sunucu araçla yükler)
     sourceSets["main"].assets.srcDir("../../data/demo")
+    // Sahte sunucunun vereceği sokak ağı: sunucunun kullandığı dosyanın aynısı
+    sourceSets["main"].assets.srcDir("../../backend/app/planlama/veri")
 
     buildFeatures {
         compose = true

@@ -67,4 +67,15 @@ class SahteHesaplarTest {
         assertTrue(SahteHesaplar(demo, dosya).giris("deniz.acar", "parola2026")!!.onayli)
         assertNull(SahteHesaplar(demo, dosya).giris("deniz.acar", "yanlis"))
     }
+
+    @Test
+    fun gosterimde_sokak_agi_gomulu_dosyadan_gelir_ikinci_kez_inmez() = runTest {
+        val gz = File(File("../..").canonicalFile, "backend/app/planlama/veri/sokak_agi.json.gz")
+        val api = SahteApiServisi(0, sokakAgiAc = { java.util.zip.GZIPInputStream(gz.inputStream()) })
+        val depo = com.yardimrota.app.rota.SokakAgiDeposu(api, klasor.newFolder("ag"))
+        assertTrue(depo.guncelle())
+        assertNotNull(depo.ag())
+        assertFalse(depo.guncelle())  // ETag aynı: yeniden indirilmez
+        assertEquals(404, SahteApiServisi(0).sokakAgi(null).code())  // testlerdeki sahte sunucuda ağ yok
+    }
 }

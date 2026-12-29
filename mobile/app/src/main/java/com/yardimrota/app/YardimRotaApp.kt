@@ -33,7 +33,10 @@ class YardimRotaApp : Application() {
         if (BuildConfig.SAHTE_API) {
             // Gösterim hesapları (data/demo/hesaplar.json) ve telefonda açılanlar; açılanlar dosyada kalır
             val demo = SahteHesaplar.oku(assets.open("hesaplar.json").bufferedReader().readText())
-            SahteApiServisi(hesapDeposu = SahteHesaplar(demo, java.io.File(filesDir, "sahte_hesaplar.json")))
+            SahteApiServisi(
+                hesapDeposu = SahteHesaplar(demo, java.io.File(filesDir, "sahte_hesaplar.json")),
+                sokakAgiAc = { assets.open("sokak_agi.json") }
+            )
         } else AgIstemcisi.olustur(BuildConfig.API_TABAN_URL) { oturum.belirtec }
     }
 

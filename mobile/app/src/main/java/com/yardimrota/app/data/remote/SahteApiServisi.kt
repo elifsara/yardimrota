@@ -19,7 +19,9 @@ class SahteApiServisi(
      * bilinmeyen ad ya da yanlış parola `giris_hatali`, yeni hesap onaysız başlar. Verilmezse (birim testleri)
      * her ad kabul edilir ve hesaplar bellekte kalır.
      */
-    private val hesapDeposu: SahteHesaplar? = null
+    private val hesapDeposu: SahteHesaplar? = null,
+    /** Gömülü sokak ağı (açık JSON; Android paketleyicisi .gz varlığı açıp `sokak_agi.json` adıyla koyar). Verilirse gösterimde harita açık yoldan hesaplar; dosyayı elle kopyalamak gerekmez. */
+    private val sokakAgiAc: (() -> java.io.InputStream)? = null
 ) : ApiServisi {
 
     /** Gelen kayıtlar (test ve hata ayıklama için). */
@@ -73,9 +75,14 @@ class SahteApiServisi(
         return rotalar[aracId] ?: error("Sahte API: $aracId için rota yok")
     }
 
-    /** Sahte sunucuda sokak ağı yok: telefon internetsiz rota hesaplamaz, sunucunun rotasını kullanır. */
-    override suspend fun sokakAgi(etiket: String?): Response<ResponseBody> =
-        Response.error(404, "{\"hata\":\"sokak_agi_yok\"}".toResponseBody("application/json".toMediaType()))
+    /** Sokak ağı verilmediyse (birim testleri) yok: telefon internetsiz rota hesaplamaz, sunucunun rotasını kullanır. */
+    override suspend fun sokakAgi(etiket: String?): Response<ResponseBody> {
+        val ac = sokakAgiAc
+            ?: return Response.error(404, "{\"hata\":\"sokak_agi_yok\"}".toResponseBody("application/json".toMediaType()))
+        if (etiket == SOKAK_AGI_ETIKETI) return Response.error(304, "".toResponseBody(null))
+        val json = ac().use { it.readBytes() }
+        return Response.success(json.toResponseBody("application/json".toMediaType()), okhttp3.Headers.headersOf("ETag", SOKAK_AGI_ETIKETI))
+    }
 
     private val anahtarlar = ConcurrentHashMap<String, CihazAnahtariDto>()
 
@@ -183,5 +190,9 @@ class SahteApiServisi(
         delay(gecikmeMs)
         val yeni = alinanKayitlar.putIfAbsent(id, govde) == null
         return if (yeni) Response.success(201, Unit) else Response.success(200, Unit)
+    }
+
+    private companion object {
+        const val SOKAK_AGI_ETIKETI = "\"sahte-1\""
     }
 }
