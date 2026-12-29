@@ -23,6 +23,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -104,8 +106,29 @@ fun GuvensizEtiketi() {
 /** Noktayı güvensiz ya da yeniden güvenli bildirme düğmesi (#109). [degistir] yeni durumla (güvenli mi) çağrılır. */
 @Composable
 fun GuvenlikDugmesi(guvensiz: Boolean, degistir: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    // Güvensiz bildirmek durağı rotadan çıkarır: yanlış basılmasın diye önce sorulur (Meryem, #114).
+    // Yeniden güvenli bildirmek geri alınabilir, sorulmaz.
+    var soruluyor by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (soruluyor) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { soruluyor = false },
+            title = { Text(androidx.compose.ui.res.stringResource(com.yardimrota.app.R.string.guvensiz_onay_baslik)) },
+            text = { Text(androidx.compose.ui.res.stringResource(com.yardimrota.app.R.string.guvensiz_onay_metin)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { soruluyor = false; degistir(false) }) {
+                    Text(androidx.compose.ui.res.stringResource(com.yardimrota.app.R.string.burasi_guvenli_degil),
+                        color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { soruluyor = false }) {
+                    Text(androidx.compose.ui.res.stringResource(com.yardimrota.app.R.string.vazgec))
+                }
+            }
+        )
+    }
     androidx.compose.material3.OutlinedButton(
-        onClick = { degistir(guvensiz) }, modifier = modifier,
+        onClick = { if (guvensiz) degistir(true) else soruluyor = true }, modifier = modifier,
         colors = if (guvensiz) androidx.compose.material3.ButtonDefaults.outlinedButtonColors()
         else androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
     ) {
