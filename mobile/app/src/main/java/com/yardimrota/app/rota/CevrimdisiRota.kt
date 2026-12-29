@@ -57,6 +57,7 @@ object CevrimdisiRota {
     /**
      * Sunucudaki `nokta_guvenligi` (#109): [cikar] noktaları kalan rotadan çıkar, [ekle] durakları (yeniden güvenli
      * olanlar) eklenir, kalan duraklar öncelik ağırlığıyla yeniden sıralanır. Teslim edilenler yerinde kalır.
+     * Rotadan çıktıktan sonra teslim edilmiş durak (çevrimdışı şoför) [ekle]'de olsa da geri gelmez (#113 inceleme).
      * [kapali]: bilinen bütün kapanmalar.
      */
     fun duraklariDegistir(
@@ -76,7 +77,7 @@ object CevrimdisiRota {
         val duraklar = rota.duraklar.sortedBy { it.sira }
         val gecmis = duraklar.filter { it.noktaId in teslimEdilen }
         val kalan = duraklar.filter { it.noktaId !in teslimEdilen && it.noktaId !in cikar } +
-            ekle.filter { e -> duraklar.none { it.noktaId == e.noktaId } }
+            ekle.filter { e -> e.noktaId !in teslimEdilen && duraklar.none { it.noktaId == e.noktaId } }
         val yer = gecmis.lastOrNull()?.noktaId ?: arac.depo
         val oncelik = senaryo.ihtiyacNoktalari.associate { it.id to oncelikAgirligi(it.oncelik) }
         val sira = sirala(harita, yer, hiz, kalan.associate { it.noktaId to oncelik.getValue(it.noktaId) })
