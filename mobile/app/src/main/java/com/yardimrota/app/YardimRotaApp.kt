@@ -65,8 +65,9 @@ class YardimRotaApp : Application() {
     /**
      * Ekran açılınca çağrılır: anahtar kaydı ve güvenilen listesi internet varken 30 sn'de bir güncellenir.
      * Tek seferlik indirme yetmez: sonradan kaydolan telefonun mesajı yoksa reddedilir.
+     * "Herkes" ekranı [rol] null verir: liste indirilir, anahtar kaydedilmez (Kübra'nın #106 incelemesi).
      */
-    fun telsiziHazirla(rol: String) {
+    fun telsiziHazirla(rol: String?) {
         anahtarIsi?.cancel()
         anahtarIsi = kapsam.launch {
             while (true) {

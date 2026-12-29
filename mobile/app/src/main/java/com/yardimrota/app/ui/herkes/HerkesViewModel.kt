@@ -154,6 +154,8 @@ class HerkesViewModel(
         val Fabrika = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as YardimRotaApp
+                // Telsizle gelen kapanmaları doğrulamak için güvenilen anahtar listesi gerekir; bu telefon yayın yapmaz.
+                app.telsiziHazirla(null)
                 HerkesViewModel(app.veri, app.senaryoId, { app.sokakAgi.ag() }, app.telsiz.kapanmalar)
             }
         }

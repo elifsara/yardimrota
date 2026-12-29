@@ -64,10 +64,16 @@ class TelsizMerkezi(
         kanal?.let { k -> kapsam.launch { k.gelenler.collect { al(it) } } }
     }
 
-    /** Bu telefonun anahtarını kaydeder, güvenilenleri indirir. İnternet yoksa false; eldeki liste kullanılır. */
-    suspend fun anahtarlariEsitle(rol: String): Boolean = try {
-        val acik = Base64.getEncoder().encodeToString(anahtar.acikAnahtar)
-        api.cihazAnahtariKaydet(CihazAnahtarIstegi(acik, rol))
+    /**
+     * Bu telefonun anahtarını kaydeder ([rol] null ise kaydetmez), güvenilenleri indirir.
+     * İnternet yoksa false; eldeki liste kullanılır.
+     */
+    suspend fun anahtarlariEsitle(rol: String?): Boolean = try {
+        // rol null: yalnızca "Herkes" ekranı; telefon mesaj yayınlamaz, anahtarını kaydetmez, yalnızca listeyi indirir
+        if (rol != null) {
+            val acik = Base64.getEncoder().encodeToString(anahtar.acikAnahtar)
+            api.cihazAnahtariKaydet(CihazAnahtarIstegi(acik, rol))
+        }
         val liste = api.cihazAnahtarlari()
         klasor.mkdirs()
         anahtarDosyasi.writeText(gson.toJson(liste))

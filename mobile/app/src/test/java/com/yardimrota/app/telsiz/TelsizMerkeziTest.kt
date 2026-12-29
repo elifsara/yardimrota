@@ -84,4 +84,22 @@ class TelsizMerkeziTest {
         sofor.al(imzala(TelsizMesaji("s1", kayitli.kimlik, 1, 1, Icerik.KapaliYol(38.6, 39.2)), kayitli))
         assertEquals(1, sofor.kapanmalar.value.size)
     }
+
+    @Test
+    fun herkes_ekrani_listeyi_indirir_anahtarini_kaydetmez() = runTest {
+        // Kübra'nın #106 incelemesi: yalnızca "Herkes" kullanan telefon telsiz kapanmalarını reddetmesin
+        val api = SahteApiServisi(0)
+        val yayin = Yayin()
+        val sahaAnahtari = YazilimAnahtari()
+        val saha = merkez(yayin.Kanal(), sahaAnahtari, api, "saha")
+        saha.anahtarlariEsitle("saha")
+        val herkesAnahtari = YazilimAnahtari()
+        val herkes = merkez(yayin.Kanal(), herkesAnahtari, api, "herkes")
+        assertTrue(herkes.anahtarlariEsitle(null))
+        assertEquals(listOf(saha.cihaz), api.cihazAnahtarlari().anahtarlar.map { it.cihaz })  // yalnızca saha kayıtlı
+        runCurrent()
+        saha.kapaliYolYayinla(listOf(38.6, 39.2))
+        advanceTimeBy(20_000); runCurrent()
+        assertEquals(1, herkes.kapanmalar.value.size)
+    }
 }

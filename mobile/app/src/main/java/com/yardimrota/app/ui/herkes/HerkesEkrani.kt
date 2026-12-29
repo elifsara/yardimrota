@@ -1,5 +1,6 @@
 package com.yardimrota.app.ui.herkes
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -20,8 +22,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -42,11 +46,11 @@ import com.yardimrota.app.ui.ortak.TURUNCU
 import com.yardimrota.app.ui.ortak.UstCubuk
 import com.yardimrota.app.ui.ortak.Yukleniyor
 import com.yardimrota.app.ui.ortak.atifKatmani
-import com.yardimrota.app.ui.ortak.rememberSokakKatmani
 import com.yardimrota.app.ui.ortak.geo
 import com.yardimrota.app.ui.ortak.haritaKur
 import com.yardimrota.app.ui.ortak.kapaliYolIsareti
 import com.yardimrota.app.ui.ortak.numaraliIsaret
+import com.yardimrota.app.ui.ortak.rememberSokakKatmani
 import com.yardimrota.app.ui.ortak.sayiYaz
 import com.yardimrota.app.ui.tema.Renk
 import org.osmdroid.events.MapEventsReceiver
@@ -120,8 +124,13 @@ private fun YerKarti(r: YerRotasi, secili: Boolean, tiklandi: () -> Unit) {
         else CardDefaults.cardColors()
     ) {
         Column(Modifier.padding(12.dp)) {
-            Row {
-                Text(turAdi(r.hedef.tur), style = MaterialTheme.typography.labelLarge, color = turRengi(r.hedef.tur))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // Beyaz yazılı renkli etiket: renkler beyazla en az 4,5:1, açık ve koyu temada okunur (Meryem, #106)
+                Text(
+                    turAdi(r.hedef.tur), style = MaterialTheme.typography.labelLarge, color = Color.White,
+                    modifier = Modifier.background(turRengi(r.hedef.tur), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                )
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.herkes_km, sayiYaz(r.km)), style = MaterialTheme.typography.labelLarge)
             }
