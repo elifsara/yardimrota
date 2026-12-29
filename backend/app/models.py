@@ -29,6 +29,8 @@ class IhtiyacNoktasi(BaseModel):
 
 class Arac(BaseModel):
     id: str
+    # Temsili plaka (#134): şoför hesabındaki plakayla eşleşirse telefon araç seçtirmez
+    plaka: Annotated[str, Field(max_length=16)] | None = None
     depo: str
     kapasite_kg: float = Field(gt=0)
     hiz_kmsa: float = Field(gt=0)

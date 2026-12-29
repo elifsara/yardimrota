@@ -37,7 +37,7 @@
     }
   ],
   "araclar": [
-    { "id": "A1", "depo": "D1", "kapasite_kg": 1500, "hiz_kmsa": 30 }
+    { "id": "A1", "plaka": "00 TMS 01", "depo": "D1", "kapasite_kg": 1500, "hiz_kmsa": 30 }
   ],
   "kapali_yollar": [["N02", "N03"]],
   "varsayimlar": { "yol_katsayisi": 1.3, "bosaltma_dk": 10 }
