@@ -30,7 +30,7 @@ class SahteApiServisi(private val gecikmeMs: Long = 400) : ApiServisi {
             IhtiyacNoktasiDto("N03", "Toplanma alanı 3", listOf(38.6600, 39.2100), 60, "normal",
                 Miktarlar(180.0, 12.0, 60.0, 3.0))
         ),
-        araclar = listOf(AracDto("A1", "D1", 1500.0), AracDto("A2", "D1", 1000.0))
+        araclar = listOf(AracDto("A1", "D1", 1500.0, plaka = "00 TMS 01"), AracDto("A2", "D1", 1000.0, plaka = "00 TMS 02"))
     )
 
     private val rotalar = mapOf(
@@ -110,7 +110,8 @@ class SahteApiServisi(private val gecikmeMs: Long = 400) : ApiServisi {
         delay(gecikmeMs)
         val (parola, hesap) = hesaplar[istek.kullaniciAdi]
             ?: (istek.parola to HesapDto(1, istek.kullaniciAdi, if ("sofor" in istek.kullaniciAdi) "sofor" else "saha", true,
-                ad = "Örnek hesap (temsili)"))  // önceden açılmamış ad: örnek hesap
+                ad = "Örnek hesap (temsili)",
+                plaka = "00 TMS 01".takeIf { "sofor" in istek.kullaniciAdi }))  // önceden açılmamış ad: örnek hesap
         if (parola != istek.parola) {
             return Response.error(401, """{"hata":"giris_hatali","mesaj":"Kullanıcı adı ya da parola yanlış"}"""
                 .toResponseBody("application/json".toMediaType()))

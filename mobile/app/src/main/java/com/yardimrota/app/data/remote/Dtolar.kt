@@ -62,7 +62,9 @@ data class AracDto(
     val depo: String,
     @SerializedName("kapasite_kg") val kapasiteKg: Double,
     /** Ortalama hız; telefonda rota hesaplanırken kullanılır (#95). */
-    @SerializedName("hiz_kmsa") val hizKmsa: Double? = null
+    @SerializedName("hiz_kmsa") val hizKmsa: Double? = null,
+    /** Temsili plaka; şoför hesabındaki plakayla eşleşirse araç seçtirilmez (#134). */
+    val plaka: String? = null
 )
 
 data class SenaryoDto(
