@@ -52,4 +52,18 @@ class GuvenlikRotaTest {
             ayniMi("$ad geri", rota(o, "geri"), geri)
         }
     }
+
+    @Test
+    fun rotadan_cikinca_teslim_edilen_durak_geri_gelmez() {
+        val o = ornekler.first()
+        val s = senaryo(o["senaryo"].asString)
+        val kapali = o.getAsJsonArray("kapali").map { k -> k.asJsonArray.map { it.asDouble } }
+        val nokta = o["guvensiz"].asString
+        val once = rota(o, "once")
+        val sonra = CevrimdisiRota.duraklariDegistir(ag, s, once, kapali, emptySet(), setOf(nokta))
+        // Şoför çevrimdışıyken durağı teslim etti, sonra nokta yeniden güvenli oldu
+        val geri = CevrimdisiRota.duraklariDegistir(ag, s, sonra, kapali, setOf(nokta), emptySet(),
+            once.duraklar.filter { it.noktaId == nokta })
+        ayniMi("teslim edilmiş", sonra, geri)
+    }
 }
