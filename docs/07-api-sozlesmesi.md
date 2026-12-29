@@ -250,7 +250,7 @@ Yalnızca `yol_agi: "sokak"` olan senaryoda. Konuma en yakın sokak iki kavşak 
 { "cihaz_kayit_id": "…", "senaryo_id": "s1", "konum": [38.6795, 39.2291], "yogun": true, "zaman": "…" }
 ```
 
-`yogun: false` yoğunluğun bittiğini bildirir. Yanıt (201): `{ "cihaz_kayit_id": "…", "durum": "islendi", "etkilenen_araclar": ["A1"], "yogun_sokak": [[…], […]] }`. Durum zaten bildirildiği gibiyse (aynı sokak yeniden yoğun, yoğun olmayan sokağa "bitti") rota değişmez, `etkilenen_araclar` boş döner. Rotası değişen araç varsa `surum` 1 artar. Yoğun yerler senaryonun `yogun_sokaklar` listesinde tutulur. Kuş uçuşu senaryoda 400 `sokak_agi_gerekli`.
+`yogun: false` yoğunluğun bittiğini bildirir. Yanıt (201): `{ "cihaz_kayit_id": "…", "durum": "islendi", "etkilenen_araclar": ["A1"], "yogun_sokak": [[…], […]] }`. Durum zaten bildirildiği gibiyse (aynı sokak yeniden yoğun, yoğun olmayan sokağa "bitti") rota değişmez, `etkilenen_araclar` boş döner. Aynı sokak parçası için daha yeni `zaman`lı bir bildirim işlendiyse geç ulaşan eski bildirim saklanır ama durumu değiştirmez (`/ihtiyaclar`'daki gibi); sokak farklı konumlarla bildirilse de karşılaştırma parçaya göre yapılır. Rotası değişen araç varsa `surum` 1 artar. Yoğun yerler senaryonun `yogun_sokaklar` listesinde tutulur. Kuş uçuşu senaryoda 400 `sokak_agi_gerekli`.
 
 ## Hesaplar ve giriş
 

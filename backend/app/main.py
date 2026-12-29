@@ -313,6 +313,9 @@ def yol_yogunlugu_bildir(kayit: YolYogunlugu) -> JSONResponse:
         except ValueError as h:
             raise ApiHatasi(400, "sokak_bulunamadi", str(h))
         yanit = {"yogun_sokak": [list(k) for k in planlama.sokak_parcasi(kayit.konum)]}
+        # Çevrimdışı telefondan geç ulaşan eski bildirim, parçanın daha yeni durumunu ezmez (#122 inceleme).
+        if not depo.yogunluk_guncel_mi(db, senaryo.id, parca, kayit.zaman.timestamp()):
+            return {"etkilenen_araclar": [], **yanit}
         ayni = [k for k in senaryo.yogun_sokaklar if set(planlama.sokak_parcasi(k)) == parca]
         if bool(ayni) == kayit.yogun:
             return {"etkilenen_araclar": [], **yanit}  # durum zaten böyle

@@ -7,9 +7,9 @@ from test_planlama_sokak import orta
 from app.planlama import sokak
 
 
-def yogun(istemci, konum, deger=True, senaryo="k"):
+def yogun(istemci, konum, deger=True, senaryo="k", zaman=ZAMAN):
     return istemci.post("/yol-yogunluklari", json={"cihaz_kayit_id": str(uuid4()), "senaryo_id": senaryo,
-                                                   "konum": konum, "yogun": deger, "zaman": ZAMAN})
+                                                   "konum": konum, "yogun": deger, "zaman": zaman})
 
 
 def rota(istemci, plan):
@@ -52,3 +52,18 @@ def test_kus_ucusu_senaryoda_reddedilir(istemci):
     from test_senaryo import ornek_veri
     istemci.post("/senaryolar", json=ornek_veri())
     assert yogun(istemci, [38.68, 39.22], senaryo="ornek").status_code == 400
+
+
+def test_gec_ulasan_eski_bildirim_yenisini_ezmez(istemci, ag, plan):
+    """Kübra'nın #122 incelemesi: 10.00 yoğun, 12.00 bitti, sonra 11.00 tarihli yoğun ulaşıyor."""
+    once = rota(istemci, plan)
+    assert yogun(istemci, orta(ag, 1, 2), zaman="2027-02-01T10:00:00+03:00").json()["etkilenen_araclar"] == ["A1"]
+    assert yogun(istemci, orta(ag, 1, 2), deger=False,
+                 zaman="2027-02-01T12:00:00+03:00").json()["etkilenen_araclar"] == ["A1"]
+    # Aynı sokak, ters yönden (farklı konum) ve daha eski zamanla: durum değişmez
+    y = yogun(istemci, orta(ag, 2, 1), zaman="2027-02-01T11:00:00+03:00")
+    assert (y.status_code, y.json()["etkilenen_araclar"]) == (201, [])
+    assert istemci.get("/senaryolar/k").json()["yogun_sokaklar"] == []
+    assert rota(istemci, plan)["surum"] == once["surum"] + 2
+    # Daha yeni bildirim yine işlenir
+    assert yogun(istemci, orta(ag, 1, 2), zaman="2027-02-01T13:00:00+03:00").json()["etkilenen_araclar"] == ["A1"]
