@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -225,5 +226,36 @@ class ViewModelTest {
         dispatcher.scheduler.advanceTimeBy(1_000); dispatcher.scheduler.runCurrent()
         assertNull(vm.durum.value.onbellekZamani)
         vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun sofor_plakasi_eslesirse_arac_secilmeden_rota_acilir() = runTest(dispatcher) {
+        // #134: hesap açarken plaka girildi; giriş yapınca araç seçtirilmez
+        val v = OnbellekliVeri(com.yardimrota.app.data.remote.SahteApiServisi(0), SahteOnbellekDao())
+        val vm = SoforViewModel(v, depo, "ornek", benimPlakam = { "00 tms 02" })
+        try {
+            dispatcher.scheduler.runCurrent()
+            assertEquals("A2", vm.durum.value.seciliArac)
+            assertTrue(vm.durum.value.aracPlakadan)
+            assertEquals("00 TMS 02", vm.durum.value.seciliPlaka)
+            assertEquals("A2", vm.durum.value.rota?.aracId)
+        } finally { vm.viewModelScope.cancel() }
+
+        val bilinmeyen = SoforViewModel(v, depo, "ornek", benimPlakam = { "00 TMS 99" })
+        try {
+            dispatcher.scheduler.runCurrent()
+            assertNull(bilinmeyen.durum.value.seciliArac)  // eşleşmedi: eskisi gibi seçilir
+            assertFalse(bilinmeyen.durum.value.aracPlakadan)
+        } finally { bilinmeyen.viewModelScope.cancel() }
+    }
+
+    @Test
+    fun plaka_karsilastirmasi_bosluk_ve_harf_buyuklugunu_saymaz() {
+        val araclar = listOf(com.yardimrota.app.data.remote.AracDto("A1", "D1", 1.0, plaka = "00 TMS 01"),
+            com.yardimrota.app.data.remote.AracDto("A2", "D1", 1.0, plaka = null))
+        assertEquals("A1", SoforViewModel.plakadanArac(araclar, listOf("A1", "A2"), "00tms01"))
+        assertEquals("A1", SoforViewModel.plakadanArac(araclar, listOf("A1"), "00-TMS-01"))
+        assertNull(SoforViewModel.plakadanArac(araclar, listOf("A2"), "00 TMS 01"))  // araç planda yok
+        assertNull(SoforViewModel.plakadanArac(araclar, listOf("A1", "A2"), null))
     }
 }

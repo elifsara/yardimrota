@@ -99,7 +99,14 @@ fun SoforEkrani(geri: () -> Unit, vm: SoforViewModel = viewModel(factory = Sofor
                 d.yukleniyor && d.planId == null -> Yukleniyor()
                 d.planId == null -> HataKutusu(d.hata ?: "", vm::planiYukle)
                 else -> {
-                    AracSecici(d.araclar, d.seciliArac, vm::aracSec)
+                    // Plaka hesaptan eşleştiyse seçtirilmez (#134); eşleşmezse eskisi gibi seçilir.
+                    if (d.aracPlakadan && d.seciliArac != null) {
+                        Text(stringResource(R.string.sofor_araciniz, d.seciliArac!!, d.seciliPlaka ?: ""),
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                    } else {
+                        AracSecici(d.araclar, d.seciliArac, vm::aracSec)
+                    }
                     val rota = d.rota
                     when {
                         d.seciliArac == null -> BosDurum(stringResource(R.string.sofor_arac_sec))

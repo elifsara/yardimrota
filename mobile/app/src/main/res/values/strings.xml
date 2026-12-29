@@ -52,6 +52,7 @@
     <string name="sofor_baslik">Şoför</string>
     <string name="sofor_arac_sec">Aracınızı seçin</string>
     <string name="sofor_arac">Araç %1$s</string>
+    <string name="sofor_araciniz">Aracınız: %1$s · %2$s</string>
     <string name="sofor_ozet">%1$d durak · %2$s km · plan sürümü %3$d</string>
     <string name="sofor_varis">Varış ≈ %1$d dk</string>
     <string name="sofor_teslim_edildi">Teslim edildi</string>

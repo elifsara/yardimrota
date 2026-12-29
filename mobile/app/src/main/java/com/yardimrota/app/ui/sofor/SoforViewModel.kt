@@ -37,6 +37,8 @@ data class SoforDurumu(
     val planSurumu: Int = 0,
     val araclar: List<String> = emptyList(),
     val seciliArac: String? = null,
+    /** Araç, şoför hesabındaki plakadan bulundu (#134): ekran araç seçtirmez, plakayı gösterir. */
+    val aracPlakadan: Boolean = false,
     val rota: RotaDto? = null,
     /** Bu cihazda "teslim edildi" denen duraklar (sunucuya gitmemiş olsa da). Önbellekte kalıcı (#60). */
     val teslimEdilenler: Set<String> = emptySet(),
@@ -55,6 +57,9 @@ data class SoforDurumu(
     /** Güvensiz bildirilen noktalar (sunucu, bu telefon, telsiz); ekranda işaretlenir. */
     val guvensizNoktalar: Set<String> = emptySet()
 ) {
+    /** Seçili aracın plakası; ekranda "Aracınız" satırı için. */
+    val seciliPlaka: String? get() = senaryo?.araclar?.firstOrNull { it.id == seciliArac }?.plaka
+
     fun noktaAdi(id: String): String =
         senaryo?.ihtiyacNoktalari?.firstOrNull { it.id == id }?.ad
             ?: senaryo?.depolar?.firstOrNull { it.id == id }?.ad ?: id
@@ -92,7 +97,9 @@ class SoforViewModel(
     private val telsizGuvenlikleri: Flow<Map<String, Boolean>> = emptyFlow(),
     /** Telefondaki sokak ağı; indirilmediyse null ve rota telefonda yenilenmez. */
     private val sokakAgi: suspend () -> SokakAgi? = { null },
-    private val hesapDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default
+    private val hesapDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
+    /** Giriş yapan şoförün hesabındaki plaka; yoksa (giriş zorunlu değil) null ve araç seçilir. */
+    private val benimPlakam: () -> String? = { null }
 ) : ViewModel() {
 
     private val _durum = MutableStateFlow(SoforDurumu())
@@ -200,6 +207,7 @@ class SoforViewModel(
         try {
             val s = veri.senaryo(senaryoId).veri
             _durum.update { it.copy(senaryo = s) }
+            plakadanSec()
         } catch (_: Exception) {
             // Adlar olmadan da rota gösterilir.
         }
@@ -218,10 +226,21 @@ class SoforViewModel(
                     )
                 }
                 _durum.value.seciliArac?.let { rotayiYukle(it) }
+                plakadanSec()
             } catch (e: Exception) {
                 _durum.update { it.copy(yukleniyor = false, hata = "Plan yüklenemedi: ${e.message}") }
             }
         }
+    }
+
+    /** Plan ve senaryo geldiyse, araç seçilmemişse ve plaka bir araçla eşleşiyorsa o araç seçilir (#134). */
+    private fun plakadanSec() {
+        val d = _durum.value
+        if (d.seciliArac != null) return
+        val s = d.senaryo ?: return
+        val id = plakadanArac(s.araclar, d.araclar, benimPlakam()) ?: return
+        _durum.update { it.copy(aracPlakadan = true) }
+        aracSec(id)
     }
 
     fun aracSec(aracId: String) {
@@ -294,13 +313,25 @@ class SoforViewModel(
     }
 
     companion object {
+        /** Plakada boşluk ve harf büyüklüğü sayılmaz: "00 tms 01" = "00TMS01". */
+        internal fun plakaAnahtari(p: String) = p.filterNot { it.isWhitespace() || it == '-' }.uppercase(java.util.Locale.ROOT)
+
+        /** [planAraclari] içinde, plakası [plaka] ile eşleşen tek araç; yoksa ya da birden çoksa null. */
+        fun plakadanArac(araclar: List<com.yardimrota.app.data.remote.AracDto>, planAraclari: List<String>, plaka: String?): String? {
+            if (plaka.isNullOrBlank()) return null
+            val anahtar = plakaAnahtari(plaka)
+            return araclar.filter { it.id in planAraclari && it.plaka?.let(::plakaAnahtari) == anahtar }
+                .singleOrNull()?.id
+        }
+
         val Fabrika = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as YardimRotaApp
                 app.telsiziHazirla("sofor")
                 SoforViewModel(app.veri, app.kayitDeposu, app.senaryoId,
                     telsizKapanmalari = app.telsiz.kapanmalar, telsizGuvenlikleri = app.telsiz.guvenlikler,
-                    sokakAgi = { app.sokakAgi.ag() })
+                    sokakAgi = { app.sokakAgi.ag() },
+                    benimPlakam = { app.oturum.hesap.value?.takeIf { it.rol == "sofor" }?.plaka })
             }
         }
     }
