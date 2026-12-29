@@ -95,8 +95,9 @@
     <string name="barinak_gecici">Çadır, araç</string>
     <string name="barinak_bina">Sağlam bina</string>
     <string name="aciliyet_soguk">Hava soğuk ya da yağışlı</string>
-    <string name="aciliyet_son_yardim">Son yardım kaç saat önce geldi (hiç gelmediyse boş)</string>
-    <string name="aciliyet_eksik">Öncelik için soruları yanıtlayın (su süresi gerekli).</string>
+    <string name="aciliyet_son_yardim">Son yardım kaç saat önce geldi</string>
+    <string name="aciliyet_hic_gelmedi">Hiç yardım gelmedi</string>
+    <string name="aciliyet_eksik">Öncelik için soruları yanıtlayın (su süresi ve son yardım gerekli).</string>
     <string name="aciliyet_hesaplanan">Hesaplanan öncelik:</string>
     <string name="aciliyet_ornek_esik">Eşikler örnektir; uzmanla belirlenecek.</string>
     <string name="gerekce_su_6">Güvenli su 6 saatten az</string>

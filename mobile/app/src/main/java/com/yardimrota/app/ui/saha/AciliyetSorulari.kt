@@ -39,15 +39,23 @@ class AciliyetGirdisi(b: AciliyetCevaplari?) {
     var hassas by mutableStateOf((b?.hassas ?: 0).toString())
     var barinak by mutableStateOf(b?.barinak ?: "bina")
     var soguk by mutableStateOf(b?.soguk ?: false)
-    /** Boş: hiç yardım gelmedi. */
     var sonYardim by mutableStateOf(b?.sonYardimSaat?.let(::sayiYaz) ?: "")
+    /**
+     * "Hiç yardım gelmedi" ayrı bir cevaptır (Meryem, #118): boş bırakılan alan "hiç gelmedi" sayılırsa soruyu
+     * atlayan herkes noktayı en az Yüksek yapar. Kayıtlı cevapta saat yoksa hiç gelmemiştir.
+     */
+    var hicGelmedi by mutableStateOf(b != null && b.sonYardimSaat == null)
 
     val cevaplar: AciliyetCevaplari?
         get() {
             val s = su.trim().takeIf { it.isNotEmpty() }?.let(::sayiAyristir) ?: return null
             val i = ilacYarali.trim().toIntOrNull() ?: return null
             val h = hassas.trim().toIntOrNull() ?: return null
-            val y = if (sonYardim.isBlank()) null else sayiAyristir(sonYardim) ?: return null
+            val y = when {
+                hicGelmedi -> null
+                sonYardim.isBlank() -> return null  // cevaplanmadı
+                else -> sayiAyristir(sonYardim) ?: return null
+            }
             return AciliyetCevaplari(s, i, h, barinak, soguk, y)
         }
 }
@@ -98,8 +106,14 @@ fun AciliyetSorulari(g: AciliyetGirdisi, kisi: Int?) {
             Text(stringResource(R.string.aciliyet_soguk), Modifier.weight(1f))
             Switch(checked = g.soguk, onCheckedChange = { g.soguk = it })
         }
-        SayiAlani(g.sonYardim, { g.sonYardim = it }, stringResource(R.string.aciliyet_son_yardim),
-            Modifier.fillMaxWidth(), bosOlabilir = true)
+        if (!g.hicGelmedi) {
+            SayiAlani(g.sonYardim, { g.sonYardim = it }, stringResource(R.string.aciliyet_son_yardim),
+                Modifier.fillMaxWidth(), bosOlabilir = true)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.aciliyet_hic_gelmedi), Modifier.weight(1f))
+            Switch(checked = g.hicGelmedi, onCheckedChange = { g.hicGelmedi = it })
+        }
         val c = g.cevaplar
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

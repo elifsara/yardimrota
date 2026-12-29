@@ -37,14 +37,25 @@ class AciliyetHesabiTest {
     }
 
     @Test
-    fun girdi_bos_su_ile_eksik_bos_son_yardim_hic_gelmedi() {
+    fun girdi_su_ve_son_yardim_gerekli_hic_gelmedi_ayri_cevap() {
         val g = AciliyetGirdisi(null)
         assertNull(g.cevaplar)
         g.su = "5,5"
+        assertNull("son yardım boş: cevaplanmamış, 'hiç gelmedi' sayılmaz (#118 inceleme)", g.cevaplar)
+        g.hicGelmedi = true
         assertEquals(AciliyetCevaplari(5.5, 0, 0, "bina", false, null), g.cevaplar)
+        g.hicGelmedi = false
         g.sonYardim = "12"
         assertEquals(12.0, g.cevaplar!!.sonYardimSaat!!, 0.0)
         g.hassas = "iki"
         assertNull(g.cevaplar)
+    }
+
+    @Test
+    fun kayitli_cevapta_saat_yoksa_hic_gelmedi_secili_gelir() {
+        assertTrue(AciliyetGirdisi(AciliyetCevaplari(4.0, 0, 0, "bina", false, null)).hicGelmedi)
+        val g = AciliyetGirdisi(AciliyetCevaplari(4.0, 0, 0, "bina", false, 8.0))
+        assertEquals(false, g.hicGelmedi)
+        assertEquals("8", g.sonYardim)
     }
 }
