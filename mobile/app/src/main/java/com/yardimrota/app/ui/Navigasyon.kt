@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -103,23 +104,21 @@ fun Navigasyon() {
     var katman by rememberSaveable { mutableStateOf(HerkesKatmani.HEPSI) }
     var yolFormu by rememberSaveable { mutableStateOf(false) }
 
-    /** Menüden geçiş: yığın büyümez, geri tuşu haritaya döner. */
-    fun git(rota: String) {
-        // Harita başlangıç sayfası: ona restoreState ile gidilirse altında saklanan sekme yığını (ör. saha) geri gelir.
-        if (rota == Rotalar.HERKES) { nav.navigate(rota) { popUpTo(nav.graph.findStartDestination().id) { inclusive = true } }; return }
-        nav.navigate(rota) {
-            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
+    /**
+     * Menüden geçiş: yığın büyümez, geri tuşu haritaya döner. Sekmelerin durumu saklanıp geri getirilmez
+     * (saveState/restoreState): her ekran verisini kendisi yükler, saklanan yığın ise çıkıştan sonra önceki
+     * hesabın ekranını geri getirebiliyordu.
+     */
+    fun git(rota: String) = nav.navigate(rota) {
+        popUpTo(nav.graph.findStartDestination().id) { inclusive = rota == Rotalar.HERKES }
+        launchSingleTop = true
     }
 
-    /** Çıkış: haritaya dön, önceki hesabın saklanan sekmeleri de silinsin. */
+    /** Çıkış: haritaya dön. */
     fun cikistanSonra() {
         katman = HerkesKatmani.HEPSI
         yolFormu = false
         git(Rotalar.HERKES)
-        nav.clearBackStack(Rotalar.HERKES)
     }
 
     /** Giriş seçiminde rol seçildi: oturum bu rol için uygunsa doğrudan ekranına, değilse giriş ekranına. */
@@ -152,6 +151,11 @@ fun Navigasyon() {
             MenuOgesi.ONAYLAR -> git(Rotalar.KOORDINATOR)
             else -> git(Rotalar.HESAP)
         }
+    }
+
+    // Hesap kapandıysa (çıkış, oturum düştü) rol ekranında kalınmaz: menü ziyaretçiye döner, ekran da haritaya.
+    LaunchedEffect(hesap == null, suanki) {
+        if (hesap == null && suanki in setOf(Rotalar.SAHA, Rotalar.SOFOR, Rotalar.KOORDINATOR, Rotalar.HESAP)) cikistanSonra()
     }
 
     // Sunucu oturumu geçersiz saydı (Kübra'nın #126 incelemesi): kişi yeniden giriş yapması gerektiğini görsün.

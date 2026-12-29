@@ -1,6 +1,7 @@
 package com.yardimrota.app.data.remote
 
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.withLock
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -40,7 +41,16 @@ class SahteApiServisi(
             IhtiyacNoktasiDto("N03", "Yeşilvadi spor sahası", listOf(38.6600, 39.2100), 60, "normal",
                 Miktarlar(180.0, 12.0, 60.0, 3.0))
         ),
-        araclar = listOf(AracDto("A1", "D1", 1500.0, plaka = "23 AEK 147"), AracDto("A2", "D1", 1000.0, plaka = "23 BH 6021"))
+        araclar = listOf(AracDto("A1", "D1", 1500.0, hizKmsa = 30.0, plaka = "23 AEK 147"), AracDto("A2", "D1", 1000.0, hizKmsa = 30.0, plaka = "23 BH 6021")),
+        // Herkese açık ekran (#97): S1'deki konumlar, uydurma adlar
+        onemliYerler = listOf(
+            OnemliYerDto("H1", "Merkez Hastanesi", "hastane", listOf(38.680297, 39.224543), durum = "acik"),
+            OnemliYerDto("H2", "Doğu Hastanesi", "hastane", listOf(38.6665, 39.259421), durum = "acik"),
+            OnemliYerDto("H3", "Batı Sağlık Merkezi", "hastane", listOf(38.675249, 39.171564), durum = "bilinmiyor"),
+            OnemliYerDto("K1", "Merkez Karakolu", "karakol", listOf(38.669287, 39.233559), durum = "acik"),
+            OnemliYerDto("K2", "Kuzey Karakolu", "karakol", listOf(38.690753, 39.261506), durum = "acik"),
+            OnemliYerDto("K3", "Güney Karakolu", "karakol", listOf(38.667705, 39.209264), durum = "bilinmiyor")
+        )
     )
 
     private val rotalar = mapOf(
@@ -70,9 +80,28 @@ class SahteApiServisi(
         return AktifPlanDto("p-sahte", surum = 1, aracIdleri = rotalar.keys.toList())
     }
 
+    /** Sokak ağı verildiyse bir kez okunur; örnek rotalar sokaklar üzerinden hesaplanır (düz çizgi değil). */
+    private val sokakRotalari = kotlinx.coroutines.sync.Mutex()
+    private var sokakliRotalar: Map<String, RotaDto>? = null
+
+    private suspend fun sokakli(): Map<String, RotaDto>? {
+        val ac = sokakAgiAc ?: return null
+        return sokakRotalari.withLock {
+            sokakliRotalar ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                runCatching {
+                    val ag = ac().use { com.yardimrota.app.rota.SokakAgi.oku(it) }
+                    // Değişiklik yokken duraklariDegistir rotayı sokaklarla, öncelik sırasıyla baştan hesaplar
+                    rotalar.mapValues { (_, r) ->
+                        com.yardimrota.app.rota.CevrimdisiRota.duraklariDegistir(ag, senaryo, r, emptyList(), emptySet(), emptySet())
+                    }
+                }.getOrNull()
+            }.also { sokakliRotalar = it }
+        }
+    }
+
     override suspend fun rota(planId: String, aracId: String): RotaDto {
         delay(gecikmeMs)
-        return rotalar[aracId] ?: error("Sahte API: $aracId için rota yok")
+        return sokakli()?.get(aracId) ?: rotalar[aracId] ?: error("Sahte API: $aracId için rota yok")
     }
 
     /** Sokak ağı verilmediyse (birim testleri) yok: telefon internetsiz rota hesaplamaz, sunucunun rotasını kullanır. */

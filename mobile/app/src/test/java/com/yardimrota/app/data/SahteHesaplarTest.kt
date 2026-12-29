@@ -78,4 +78,14 @@ class SahteHesaplarTest {
         assertFalse(depo.guncelle())  // ETag aynı: yeniden indirilmez
         assertEquals(404, SahteApiServisi(0).sokakAgi(null).code())  // testlerdeki sahte sunucuda ağ yok
     }
+
+    @Test
+    fun gosterimde_ornek_rota_sokaklardan_gecer() = runTest {
+        val gz = File(File("../..").canonicalFile, "backend/app/planlama/veri/sokak_agi.json.gz")
+        val api = SahteApiServisi(0, sokakAgiAc = { java.util.zip.GZIPInputStream(gz.inputStream()) })
+        val rota = api.rota("p-sahte", "A1")
+        assertTrue(rota.duraklar.all { (it.yolCizgisi?.size ?: 0) > 2 })  // düz çizgi değil
+        assertEquals("N01", rota.duraklar.first().noktaId)  // kritik nokta önce
+        assertTrue(SahteApiServisi(0).rota("p-sahte", "A1").duraklar.all { it.yolCizgisi == null })  // testlerde eski örnek
+    }
 }
