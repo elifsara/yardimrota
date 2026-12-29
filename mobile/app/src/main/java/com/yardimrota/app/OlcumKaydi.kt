@@ -22,6 +22,8 @@ object OlcumKaydi {
     const val TELSIZ_ALINDI = "telsiz_alindi"
     const val IHTIYAC_KAYDEDILDI = "ihtiyac_kaydedildi"
     const val IHTIYAC_ILETILDI = "ihtiyac_iletildi"
+    const val TESLIMAT_KAYDEDILDI = "teslimat_kaydedildi"
+    const val TESLIMAT_ILETILDI = "teslimat_iletildi"
     /** Sunucu 4xx ile reddetti; kayıt tekrar gönderilmez. Ayrıntı: id, tur, http. */
     const val KAYIT_REDDEDILDI = "kayit_reddedildi"
 

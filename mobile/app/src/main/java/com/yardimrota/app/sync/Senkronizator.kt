@@ -48,9 +48,9 @@ class Senkronizator(
                     val olay = when (kayit.tur) {
                         KayitTuru.YOL_KAPANMASI -> OlcumKaydi.YOL_KAPANMASI_ILETILDI
                         KayitTuru.IHTIYAC -> OlcumKaydi.IHTIYAC_ILETILDI
-                        KayitTuru.TESLIMAT -> null
+                        KayitTuru.TESLIMAT -> OlcumKaydi.TESLIMAT_ILETILDI
                     }
-                    olay?.let { OlcumKaydi.olay(it, "id=${kayit.cihazKayitId} http=${yanit.code()}") }
+                    OlcumKaydi.olay(olay, "id=${kayit.cihazKayitId} http=${yanit.code()}")
                 }
                 in 400..499 -> {
                     val mesaj = HataCevirici.kullaniciMesaji(yanit.code(), yanit.errorBody()?.string())
