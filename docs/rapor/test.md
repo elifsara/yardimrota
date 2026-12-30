@@ -36,6 +36,14 @@ Resmî ölçümde her senaryo için 10 tekrarda talep oranları ve teslim sürel
 
 S2 süreleri T2 kapsamı dışındadır. Beş saniyelik arama sınırı optimize planın farklı rotalar üretmesine izin verir. S3 basit plandaki 0,1 dakikalık farkın nedeni belirlenmedi. Tekrarda en uzun plan üretimi 9,37 saniye sürdü. Bu süre telefonla ölçülecek T3 gecikmesinden ayrıdır.
 
+## Sonuçları nasıl okumalı
+
+İki hedef de geçti, ama ikisinin de sınırı var. Bunları açıkça yazıyoruz. Sayılar sokak ağıyla yapılan güncel ölçümden (K9).
+
+- **T1 sınırda geçti ve yöntemleri ayırmıyor.** Ortalama tam %90 çıktı. Bu değeri yöntem değil stok belirliyor. S1 ve S3'te stok talebin %115'i olduğu için iki yöntem de talebin tamamını karşıladı. S2'de stok talebin %70'i olduğu için hiçbir plan %70'i aşamaz. Ortalama bu yüzden (100 + 70 + 100) / 3 = %90 oluyor; basit plan da aynı sonucu alıyor. Stok biraz daha az olsaydı hedef tutmazdı. Yöntemler arasındaki asıl fark kritik talepte: S2'de basit plan kritik talebin %46,4'ünü, optimize plan tamamını karşıladı.
+- **T2'deki rakip zayıf.** Basit plan önceliğe hiç bakmıyor, ilk boşalan araç en yakın noktaya gidiyor. Kritik noktaları önce gözeten her yöntem kritik teslimde ona karşı kazanır; %61–63'lük kazancın bir kısmı bundan geliyor. Daha adil bir karşılaştırma için önceliği gözeten basit bir kural da denenmeli. Örneğin araç önce en yakın kritik noktaya, sonra en yakın diğer noktaya gidebilir. Bu karşılaştırmayı yapmadık.
+- **Tüm noktaların ortalaması uzadı.** S1'de 1,7, S3'te 2,3 dakika uzadı. Kritik noktalara erken gitmenin bedeli diğer noktaların biraz beklemesi oldu.
+
 ## İlk ölçüm · 27 Aralık 2026
 
 İlk ölçümde mesafe kuş uçuşu uzaklığın 1,3 katıydı. K9 ile yol ağı ve beş konum birlikte değiştiği için aşağıdaki sonuçlar tarihsel karşılaştırma amacıyla saklanıyor.

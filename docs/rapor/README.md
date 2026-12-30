@@ -36,6 +36,8 @@ Kritik noktalara ortalama teslim süresi temel senaryoda (S1) %62,6, yol kapanma
 
 Ölçümlerde önceliklendirme, sınırlı stoğun kritik noktalara ulaşan payını artırdı. Bu kazanımın diğer teslimatlara etkisini değerlendirmek için kritik noktaların ve tüm noktaların sürelerini birlikte raporluyoruz.
 
+Hedeflerin ikisi de geçti, ama sınırları var ([ayrıntı](test.md#sonuçları-nasıl-okumalı)). T1'deki %90 tam sınırda ve bu değeri yöntem değil stok belirliyor: basit plan da %90 alıyor. Yöntemlerin farkı kıtlıkta, kritik talepte görülüyor (%46,4'e karşı %100). T2'de karşılaştırdığımız basit plan önceliğe hiç bakmıyor, yani zayıf bir rakip. Önceliği gözeten basit bir kurala karşı ölçüm yapmadık.
+
 Mesafeler [OpenStreetMap](https://www.openstreetmap.org/copyright) sokak ağı üzerinden hesaplanır. Konumlar temsilidir. Model canlı trafik ve değişen yol koşullarını hesaba katmaz. Her kapanma bildirimi yalnızca iki kavşak arasındaki bir sokak parçasını kapsar. Birden fazla sokağı etkileyen bir olay için ayrı bildirimler gerekir.
 
 Samsung Galaxy A24'te uçak modunda oluşturulan 20 ihtiyaç kaydının tamamı bağlantı döndükten sonra 4 saniye içinde sunucuya ulaştı. Kayıp veya çift kayıt görülmedi. Bu sonuç tek cihazdaki ihtiyaç bildirimlerini kapsar. Yol kapanması ve teslimat kayıtlarının telefonda doğrulanması ile iki telefonlu T3 ölçümü bekleniyor.
